@@ -59,7 +59,7 @@ def hn_to_date(hn):
 
 def display_game_number(hn):
     d = hn_to_date(hn)
-    return f"{d.year % 100}{d.timetuple().tm_yday}"
+    return f"{d.year % 100}{d.timetuple().tm_yday:03d}"
 
 def sb_get(path):
     req = urllib.request.Request(
