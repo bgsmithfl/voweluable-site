@@ -52,6 +52,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Pirata+One&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="visits.js" defer></script>
 <style>
   :root{
     --ink:#0B1220;
@@ -859,6 +860,15 @@
     margin-bottom:20px;
     text-align:center;
   }
+  .optin{ display:flex; gap:9px; align-items:flex-start; font-size:13px; line-height:1.45; margin:4px 0 12px; cursor:pointer; text-align:left; }
+  .optin input{ width:18px; height:18px; margin:1px 0 0; flex-shrink:0; accent-color:var(--gold); }
+  #accountOptinRow{ margin:8px 0 0; }
+  .code-row{ display:flex; gap:8px; margin-top:10px; }
+  .code-row input{ flex:1; min-width:0; font-size:18px; letter-spacing:2px; padding:10px 12px; border-radius:10px; border:1px solid rgba(219,181,84,0.5); background:#0B1220; color:#F5EFE0; }
+  .code-row input::placeholder{ font-size:14px; letter-spacing:0; }
+  .code-row .acct-btn{ flex-shrink:0; width:auto; }
+  .home-pitch{ font-family:'Space Grotesk',sans-serif; font-size:23px; line-height:1.2; margin:0 0 8px; text-align:center; }
+  .home-pitch-sub{ font-size:14px; line-height:1.5; margin:0 0 14px; text-align:center; opacity:0.85; }
   .choice-panel h2, .locked-panel h2{
     font-family:'Space Grotesk',sans-serif;
     font-size:17px;
@@ -1045,7 +1055,7 @@
 
 <div class="header-bar">
 <header>
-  <img class="brand-banner" src="banner.png" alt="Voweluable — where vowels cost fake money">
+  <img class="brand-banner" src="banner.webp" width="2169" height="725" alt="Voweluable — where vowels cost fake money">
 </header>
 <div class="header-meta">
   <span id="hdrDate"></span>
@@ -1058,6 +1068,7 @@
   <div class="status-box">
     <div id="topSignedInStatus" style="display:none;">✓ Signed in as <b id="topSignedInName"></b>
       <span id="topSignOutBtn" style="color:var(--gold); text-decoration:underline; cursor:pointer; margin-left:8px;">(sign out)</span>
+      <label class="optin" id="accountOptinRow" style="display:none;"><input type="checkbox" id="accountOptin"> <span>Send me occasional Voweluable emails</span></label>
     </div>
     <div class="hand-label" id="handLabelHeader">GAME #...</div>
   </div>
@@ -1080,14 +1091,12 @@
 
 
 <div class="choice-panel" id="choicePanel">
-    <h2>Ready to play?</h2>
+    <h1 class="home-pitch">The daily word game where vowels cost fake money</h1>
+    <p class="home-pitch-sub">Spend $10 in Vowel Bucks on vowels, then build as many words as you can in 3 minutes. Everyone gets the same letters, and there's a new board every midnight.</p>
     <button class="acct-btn play-btn" id="playOfficialBtn" style="width:100%; margin-bottom:10px;">🎮 Play today's official game</button>
     <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Play a practice game</button>
     <div class="acct-error" id="playLockNote" style="display:none; margin-top:8px;"></div>
-    <p class="shop-hint" style="margin-top:10px; margin-bottom:10px;">No account needed. You get one official game a day — add your email afterward if you want your score on the leaderboard. Practice as many times as you like. Vowel Bucks are play money and are never sold.</p>
-    <button class="acct-btn ghost" id="shareFacebookBtn" style="width:100%;">📣 Share on Facebook — invite your friends!</button>
-    <a href="https://www.facebook.com/share/1E9r2yNthm/?mibextid=wwXIfr" target="_blank" rel="noopener" class="acct-btn ghost" style="width:100%; display:block; box-sizing:border-box; text-align:center; text-decoration:none; margin-top:10px;">👍 Like us on Facebook</a>
-    <p class="shop-hint" style="margin-top:12px; margin-bottom:0; text-align:center;">Like Voweluable? <a href="https://votekicker.com/projects/voweluable" target="_blank" rel="noopener" style="color:var(--gold); font-weight:bold;">⭐ Vote for us on Votekicker</a></p>
+    <p class="shop-hint" style="margin-top:10px; margin-bottom:0;">No account needed. You get one official game a day — add your email afterward if you want your score on the leaderboard. Practice as many times as you like. Vowel Bucks are play money and are never sold.</p>
   </div>
 
 <div class="locked-panel" id="lockedPanel" style="display:none;">
@@ -1096,10 +1105,10 @@
     <p class="shop-hint" id="lockedGuestNote" style="display:none; color:var(--gold); font-weight:700;"></p>
     <p class="shop-hint" id="lockedSavingsLine" style="display:none;">🏦 Your savings bank: <b style="color:var(--mint);"></b></p>
     <button class="acct-btn ghost" id="lockedPracticeBtn" style="width:100%; margin-top:10px;">🃏 Play a practice game</button>
-    <button class="acct-btn" id="lockedShareResultBtn" style="width:100%; margin-top:10px;">📋 Share your result</button>
-    <button class="acct-btn" id="lockedFbShareBtn" style="width:100%; margin-top:8px;">📘 Share to Facebook</button>
-    <button class="acct-btn" id="lockedChallengeBtn" style="width:100%; margin-top:8px;">⚔️ Challenge a friend</button>
+    <button class="acct-btn" id="lockedChallengeBtn" style="width:100%; margin-top:10px;">⚔️ Challenge a friend</button>
     <div class="shop-hint" id="lockedChallengeCopied" style="display:none; margin-top:6px;"></div>
+    <button class="acct-btn" id="lockedShareResultBtn" style="width:100%; margin-top:8px;">📋 Share your result</button>
+    <button class="acct-btn" id="lockedFbShareBtn" style="width:100%; margin-top:8px;">📘 Share to Facebook</button>
   </div>
 
 <div class="acct-panel" id="acctPanel">
@@ -1108,11 +1117,16 @@
     <div id="acctStepSignup">
       <div class="acct-field"><label>Display name</label><input id="acctName" placeholder="e.g. WordWolf"></div>
       <div class="acct-field"><label>Email</label><input id="acctEmail" type="email" placeholder="you@example.com"></div>
-      <button class="acct-btn" id="sendLinkBtn">Send sign-in link</button>
+      <label class="optin"><input type="checkbox" id="acctOptin"> <span>Send me occasional Voweluable emails about new features and challenges. Unsubscribe any time.</span></label>
+      <button class="acct-btn" id="sendLinkBtn">Email me a sign-in code</button>
       <div class="acct-error" id="acctError"></div>
     </div>
     <div id="acctStepWaiting" style="display:none;">
-      <div class="acct-note">Check your email — we sent a sign-in link to <b id="sentToEmail"></b>. Open it on this device, in this same browser, to finish signing in.</div>
+      <div class="acct-note">Check your email — we sent a sign-in code to <b id="sentToEmail"></b>. Type it here, or tap the link in the email.</div>
+      <div class="code-row" id="acctCodeRow">
+        <input id="acctCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" aria-label="Sign-in code from the email">
+        <button class="acct-btn" id="acctCodeBtn">Sign in</button>
+      </div>
       <p class="shop-hint" style="margin-top:8px;">Don't see it after a minute or two? Check your spam or junk folder — it can sometimes land there, especially the first time you sign in on a new device.</p>
       <button class="acct-btn ghost" id="resendLinkBtn" style="margin-top:10px;">Send it again</button>
       <div class="acct-error" id="waitingError"></div>
@@ -1167,7 +1181,7 @@
 
   <div class="board-preview">
     <h2 class="sr-only">How the board works</h2>
-    <img class="board-tutorial-img" src="board-tutorial.png" alt="How the Voweluable board works: orange tiles are consonants, the cream dashed tile is your auto vowel where guessing begins, and green tiles are purchased vowels (bold better, price tag). Come back tomorrow to keep your streak alive.">
+    <img class="board-tutorial-img" src="board-tutorial.webp" width="1672" height="941" loading="lazy" alt="How the Voweluable board works: orange tiles are consonants, the cream dashed tile is your auto vowel where guessing begins, and green tiles are purchased vowels (bold better, price tag). Come back tomorrow to keep your streak alive.">
     <svg viewBox="0 0 480 210" width="100%" style="display:none; margin:0 auto; max-width:480px;">
       <defs>
         <pattern id="billTextureA" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
@@ -1230,9 +1244,16 @@
     <p style="display:none; text-align:center; color:var(--orange); font-weight:700; font-size:13px; margin-top:14px;">Come back tomorrow to keep your streak alive 🔥</p>
   </div>
 
+  <div class="choice-panel" id="spreadPanel">
+    <h2>Enjoying Voweluable?</h2>
+    <button class="acct-btn ghost" id="shareFacebookBtn" style="width:100%;">📣 Share on Facebook — invite your friends!</button>
+    <a href="https://www.facebook.com/share/1E9r2yNthm/?mibextid=wwXIfr" target="_blank" rel="noopener" class="acct-btn ghost" style="width:100%; display:block; box-sizing:border-box; text-align:center; text-decoration:none; margin-top:10px;">👍 Like us on Facebook</a>
+    <p class="shop-hint" style="margin-top:12px; margin-bottom:0; text-align:center;"><a href="https://votekicker.com/projects/voweluable" target="_blank" rel="noopener" style="color:var(--gold); font-weight:bold;">⭐ Vote for us on Votekicker</a></p>
+  </div>
+
   <div class="intro" id="introBox">
     <p style="color:var(--orange); font-weight:700;">Play daily. Build your streak. Every missed day resets it to zero.</p>
-    <p><b>Voweluable is 100% free to play.</b> There's no cost to play, no in-app purchases, and no real money anywhere in the game. "Vowel Bucks" are a made-up, play-money budget used only to keep score — they have no cash value and can never be bought, sold, or redeemed for anything real.</p>
+    <p><b>Voweluable is 100% free to play.</b> There's no cost to play and nothing in the game costs real money. The only thing for sale is an optional supporter badge, which has no effect on play. "Vowel Bucks" are a made-up, play-money budget used only to keep score — they have no cash value and can never be bought, sold, or redeemed for anything real.</p>
     <p><b>Today's letters:</b> everyone gets the exact same 3 consonants plus 1 auto-selected vowel today. Same letters, same order — the only thing that changes is what you build from them.</p>
     <p><b>Your clock starts the moment you begin</b> — you have 3 minutes to build as many words as you can.</p>
     <p><b>Each letter can only be used once per word</b> — tap it, and it locks until you clear or submit that word, then it's free again for your next one.</p>
@@ -1305,7 +1326,7 @@
   </div>
 
   <div class="shop-panel" id="shopPanel">
-    <div class="shop-callout" style="font-weight:700;">🎟️ Vowel Bucks are play money. Nothing here costs real money — ever.</div>
+    <div class="shop-callout" style="font-weight:700;">🎟️ Vowel Bucks are play money. They are free and never sold.</div>
     <div class="shop-balance" id="shopBalance">Vowel Bucks to spend: $10.00</div>
     <h2 id="shopHeading">Your auto vowel is locked in — ...</h2>
     <div class="shop-callout">👆 Tap below to spend Vowel Bucks on a vowel, or skip it for a free consonant instead.</div>
@@ -1351,18 +1372,23 @@
         <div style="font-weight:700; color:var(--gold); margin-bottom:8px;">🏆 Put this score on the leaderboard</div>
         <div class="acct-field"><label for="guestName">Display name</label><input id="guestName" maxlength="24" placeholder="e.g. WordWolf"></div>
         <div class="acct-field"><label for="guestEmail">Email</label><input id="guestEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <label class="optin"><input type="checkbox" id="guestOptin"> <span>Send me occasional Voweluable emails about new features and challenges. Unsubscribe any time.</span></label>
         <button class="acct-btn" id="guestSaveBtn" style="width:100%;">Save my score</button>
-        <div class="shop-hint" style="margin-top:6px;">We'll email you a sign-in link, no password needed. Already have an account? Use the same email.</div>
+        <div class="shop-hint" style="margin-top:6px;">We'll email you a sign-in code, no password needed. Already have an account? Use the same email.</div>
       </div>
       <div class="acct-error" id="guestSaveError"></div>
       <div class="acct-note" id="guestSaveNote" style="display:none;"></div>
+      <div class="code-row" id="guestCodeRow" style="display:none;">
+        <input id="guestCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" aria-label="Sign-in code from the email">
+        <button class="acct-btn" id="guestCodeBtn">Sign in</button>
+      </div>
     </div>
     <div id="sharePreview" class="share-preview" style="display:none;"></div>
-    <button class="acct-btn share-cta" id="shareResultBtn" style="display:none; width:100%; margin-top:12px;">📋 Share your result</button>
+    <button class="acct-btn share-cta" id="challengeBtn" style="display:none; width:100%; margin-top:12px;">⚔️ Challenge a friend</button>
+    <div class="shop-hint" id="challengeCopied" style="display:none; margin-top:6px;"></div>
+    <button class="acct-btn" id="shareResultBtn" style="display:none; width:100%; margin-top:8px;">📋 Share your result</button>
     <button class="acct-btn" id="fbShareBtn" style="display:none; width:100%; margin-top:8px;">📘 Share to Facebook</button>
     <button class="acct-btn" id="shareImageBtn" style="display:none; width:100%; margin-top:8px;">🖼️ Share result image</button>
-    <button class="acct-btn" id="challengeBtn" style="display:none; width:100%; margin-top:8px;">⚔️ Challenge a friend</button>
-    <div class="shop-hint" id="challengeCopied" style="display:none; margin-top:6px;"></div>
     <button class="acct-btn ghost" id="backToBoardBtn" style="display:none; width:100%; margin-top:10px;">🏆 Back to the leaderboard</button>
   </div>
 
@@ -1370,7 +1396,7 @@
   </div>
 
   <footer style="text-align:center; padding:24px 0 8px; font-size:12px; color:#5B6B85;">
-    © 2026 Voweluable. All rights reserved. · <a href="/archive/" style="color:#5B6B85;">Board Archive</a> · <a href="privacy-policy.html" style="color:#5B6B85;">Privacy Policy</a>
+    © 2026 Voweluable. All rights reserved. · <a href="/guides/" style="color:#5B6B85;">Word Game Guides</a> · <a href="/archive/" style="color:#5B6B85;">Board Archive</a> · <a href="privacy-policy.html" style="color:#5B6B85;">Privacy Policy</a>
   </footer>
 
 </div>
@@ -1437,6 +1463,7 @@
       if (event === 'SIGNED_IN' && session && session.user){
         hydrateProfile(session.user).then(()=>{
           renderAccountUI();
+          loadOptin();
           claimGuestResult();
         });
       }
@@ -1672,12 +1699,75 @@
     return true;
   }
 
+  // Sign in with the code from the email. Works even when the emailed link would
+  // open in a different browser (the Facebook app is the usual case).
+  // onAuthStateChange does the rest: profile, screen and any waiting guest score.
+  function wireSignInCode(id, errId){
+    const input = document.getElementById(id + 'Input');
+    const btn = document.getElementById(id + 'Btn');
+    const errEl = document.getElementById(errId);
+    const submit = async () => {
+      const token = input.value.replace(/\D/g, '');
+      if (token.length < 6){ errEl.textContent = 'Type the whole code from the email.'; return; }
+      if (btn.disabled) return;
+      btn.disabled = true;
+      errEl.textContent = 'Signing in…';
+      try {
+        const { error } = await sbClient.auth.verifyOtp({ email: pendingEmail, token: token, type: 'email' });
+        errEl.textContent = error ? "That code didn't work. Check it, or send a new one." : '';
+        if (!error){ input.value = ''; document.getElementById(id + 'Row').style.display = 'none'; }
+      } catch(e){ errEl.textContent = "Couldn't sign in. Check your connection and try again."; }
+      btn.disabled = false;
+    };
+    btn.addEventListener('click', submit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  }
+  wireSignInCode('acctCode', 'waitingError');
+  wireSignInCode('guestCode', 'guestSaveError');
+
+  // ---- Email list: opt-in only, kept apart from the sign-in address ----
+  function rememberOptin(boxId, email){
+    try {
+      if (document.getElementById(boxId).checked) localStorage.setItem('vb_optin_email', email.toLowerCase());
+      else localStorage.removeItem('vb_optin_email');
+    } catch(e){}
+  }
+  async function setOptin(on){
+    const { error } = await sbClient.from('email_optins')
+      .upsert({ user_id: account.id, opted_in: on, updated_at: new Date().toISOString() });
+    return !error;
+  }
+  async function loadOptin(){
+    const row = document.getElementById('accountOptinRow');
+    if (!account || !sbClient){ row.style.display = 'none'; return; }
+    try {
+      const wanted = localStorage.getItem('vb_optin_email');
+      if (wanted && wanted === String(account.email || '').toLowerCase() && await setOptin(true)){
+        localStorage.removeItem('vb_optin_email');
+      }
+      const { data, error } = await sbClient.from('email_optins').select('opted_in').eq('user_id', account.id).maybeSingle();
+      if (error || !account) return;
+      document.getElementById('accountOptin').checked = !!(data && data.opted_in);
+      row.style.display = 'flex';
+    } catch(e){ /* the list is a bonus; never block sign-in */ }
+  }
+  document.getElementById('accountOptin').addEventListener('change', async e => {
+    const box = e.target;
+    box.disabled = true;
+    let ok = false;
+    try { ok = await setOptin(box.checked); } catch(err){}
+    if (!ok) box.checked = !box.checked;
+    box.disabled = false;
+  });
+
   document.getElementById('sendLinkBtn').addEventListener('click', async ()=>{
     const name = document.getElementById('acctName').value.trim();
     const email = document.getElementById('acctEmail').value.trim();
     const errEl = document.getElementById('acctError');
     const ok = await sendMagicLink(name, email, errEl);
     if (!ok) return;
+    rememberOptin('acctOptin', email);
+    document.getElementById('acctCodeRow').style.display = 'flex';
     document.getElementById('sentToEmail').textContent = email;
     document.getElementById('acctStepSignup').style.display = 'none';
     document.getElementById('acctStepWaiting').style.display = 'block';
@@ -1755,6 +1845,7 @@
     await sbClient.auth.signOut();
     account = null;
     pendingAuthUser = null;
+    loadOptin();
     document.getElementById('acctName').value = '';
     document.getElementById('acctEmail').value = '';
     renderAccountUI();
@@ -1933,6 +2024,7 @@
       if (failed){ document.getElementById('guestSaveError').textContent = "Couldn't save your score: " + formatSupaError(out.error); return; }
       if (!g || !g.status) return;
       document.getElementById('guestSaveForm').style.display = 'none';
+      document.getElementById('guestCodeRow').style.display = 'none';
       document.getElementById('guestSaveError').textContent = '';
       const note = document.getElementById('guestSaveNote');
       note.textContent = guestClaimText(g);
@@ -1978,6 +2070,7 @@
     const canSave = result.hn === handNumber() && !!sbClient;
     document.getElementById('guestSaveForm').style.display = 'block';
     document.getElementById('guestSaveNote').style.display = 'none';
+    document.getElementById('guestCodeRow').style.display = 'none';
     document.getElementById('guestSaveError').textContent = '';
     document.getElementById('guestSavePanel').style.display = canSave ? 'block' : 'none';
     resultText.textContent = 'You scored ' + score + ' pts today!';
@@ -2018,8 +2111,10 @@
     catch(e){ errEl.textContent = "Couldn't send the link — check your connection and try again."; }
     btn.disabled = false;
     if (!ok) return;
+    rememberOptin('guestOptin', email);
     const note = document.getElementById('guestSaveNote');
-    note.textContent = '📬 Check ' + email + ' for your sign-in link. Open it on this device, in this same browser, before midnight and your score is saved. Not there? Check your spam folder.';
+    note.textContent = '📬 We sent a sign-in code to ' + email + '. Type it below before midnight and your score is saved. Not there? Check your spam folder.';
+    document.getElementById('guestCodeRow').style.display = 'flex';
     note.style.display = 'block';
     btn.textContent = 'Send it again';
   });
@@ -2141,6 +2236,7 @@
       await hydrateProfile(session.user);
     }
     renderAccountUI();
+    loadOptin();
     claimGuestResult();
   }
 
@@ -2780,7 +2876,7 @@
     if (r.streak >= 1){
       lines.push('🔥 ' + r.streak + '-day streak');
     }
-    lines.push('Can you beat it? voweluable.com');
+    lines.push('Can you beat it? ' + buildChallengeLink(r.hn, r.score));
     return lines.join('\n');
   }
 
@@ -2996,6 +3092,7 @@
       combinedScore: combinedScore, words: foundWords.map(w => w.word),
       tiles: getTileTypeEmojis(), rulesVersion: RULES_VERSION
     };
+    if (window.vbVisitFinished) window.vbVisitFinished();
     if (guestRound || !account || !sbClient){ await finishGuestRound(result); return; }
     document.getElementById('guestSavePanel').style.display = 'none';
 
@@ -3101,7 +3198,7 @@
 
     if (navigator.share){
       try{
-        await navigator.share({ text: text, url: 'https://voweluable.com' });
+        await navigator.share({ text: text });
         return;
       } catch(e){
         // user canceled the native share sheet, or it failed — fall through to clipboard
