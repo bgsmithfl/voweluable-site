@@ -3,8 +3,8 @@
 
 Usage: facebook_post.py [check | post | post-record]
   check        test the token and show the caption; posts nothing (default)
-  post         post, unless the day is a new record (held for the audit)
-  post-record  post a record card once the audit is done
+  post         post; a new record must first pass the word-by-word audit
+  post-record  post a record the audit held, once you have looked at it
 
 Safe to run repeatedly: it reads the Page's recent posts first and skips a day
 that is already there, including one posted by hand with the archive link.
@@ -12,6 +12,8 @@ Needs FB_PAGE_TOKEN, a Page access token for the Voweluable Page.
 """
 import os, sys, json, uuid, datetime, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(__file__))
 
 GRAPH = "https://graph.facebook.com/v26.0"
 AUDIT_MARK = "COMMISSIONER:"   # line daily_champion.py adds to record posts
@@ -82,6 +84,22 @@ def publish(page_id, token, image, caption):
                 content_type=f"multipart/form-data; boundary={boundary}")
 
 
+def record_problem(hn, caption):
+    """Why a record can't be announced yet, or None when it checks out."""
+    # Imported here so ordinary days don't depend on Supabase at all.
+    try:
+        import record_audit
+        score, count, problems = record_audit.audit_day(int(hn))
+    except Exception as e:   # any surprise must hold the record, never post it
+        return f"The check could not run: {e or type(e).__name__}"
+    if f"{score:,} points" not in caption:
+        problems.append(f"the card doesn't show the saved winning score of {score:,}")
+    if problems:
+        return "The check found: " + "; ".join(problems)
+    print(f"Record check passed: {count} words and {score:,} points all add up.")
+    return None
+
+
 def run(mode, token, today=None):
     if not token:
         if mode == "post":
@@ -111,16 +129,20 @@ def run(mode, token, today=None):
     caption = "\n\n".join(p for p in paras if AUDIT_MARK not in p)
     posted = already_posted(page["id"], token, hn)
 
+    problem = None
+    if is_record and mode != "post-record" and not posted:
+        problem = record_problem(hn, caption)
+
     if mode == "check":
         state = ("already on the Page" if posted
-                 else "a new record, held until you check it" if is_record
+                 else f"a new record, held. {problem}" if problem
                  else "ready to post")
         print(f"Card for {hn}: {state}. Nothing was posted.\n\n{caption}")
     elif posted:
         print(f"{hn} is already on the Page. Skipping.")
-    elif is_record and mode != "post-record":
-        raise PostError(f"{hn} is a NEW RECORD, so it was not posted. Audit the words, "
-                        "then run this workflow with 'Post a record I have checked'.")
+    elif problem:
+        raise PostError(f"{hn} is a NEW RECORD and was not posted. {problem}. If the score is "
+                        "fine, run this workflow with 'Post a record I have checked'.")
     else:
         result = publish(page["id"], token, open(card, "rb").read(), caption)
         print(f"Posted: https://www.facebook.com/{result.get('post_id', result['id'])}")
