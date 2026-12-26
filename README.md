@@ -35,9 +35,19 @@ The live voweluable.com site **plus** the nightly automation that keeps it fed:
    `https://voweluable.com/sitemap.xml`. This is what makes the archive
    pages start earning search traffic.
 
+## Facebook posts
+`.github/workflows/facebook.yml` runs `scripts/facebook_post.py` after each nightly
+build and posts yesterday's card and `post.txt` to the Voweluable Page.
+- Needs one Actions secret, `FB_PAGE_TOKEN` (a never-expiring Page access token).
+  Until it exists, nothing is posted.
+- A day that is already on the Page is skipped, so posting by hand is still fine.
+- New records are held, and the run shows as failed. Audit the words, then
+  Actions → "Facebook champion post" → Run workflow → "Post a record I have checked"
+  (the same day, because it always posts yesterday's card).
+- "Check the connection" in the same menu tests the token without posting.
+
 ## Daily routine after setup
-8 AM: open `output/latest/` on your phone → save `champion.png`, copy `post.txt`,
-post to Facebook. Everything else is automatic.
+Nothing, except auditing a new record before you release its post (see above).
 
 ## Updating the game itself
 Edit `index.html` in GitHub (or upload a replacement), **bump CACHE_NAME in

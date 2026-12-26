@@ -1,0 +1,40 @@
+name: Facebook champion post
+on:
+  # Runs after each nightly build. The nightly runs twice; the script skips a
+  # day that is already on the Page, so the second run is only a retry.
+  workflow_run:
+    workflows: ["Nightly archive + champion card"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        default: Check the connection (posts nothing)
+        options:
+          - Check the connection (posts nothing)
+          - Post yesterday's card
+          - Post a record I have checked
+permissions:
+  contents: read
+concurrency:
+  group: facebook-post
+  cancel-in-progress: false
+jobs:
+  post:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Facebook
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          case "$ACTION" in
+            "Check"*)         mode=check ;;
+            "Post a record"*) mode=post-record ;;
+            *)                mode=post ;;
+          esac
+          python3 scripts/facebook_post.py "$mode"
