@@ -1082,9 +1082,9 @@
 <div class="choice-panel" id="choicePanel">
     <h2>Ready to play?</h2>
     <button class="acct-btn play-btn" id="playOfficialBtn" style="width:100%; margin-bottom:10px;">🎮 Play today's official game</button>
-    <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Play a practice game — no account needed</button>
+    <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Play a practice game</button>
     <div class="acct-error" id="playLockNote" style="display:none; margin-top:8px;"></div>
-    <p class="shop-hint" style="margin-top:10px; margin-bottom:10px;">Official games count toward the leaderboard — one per day, sign-in required. Practice games are open to everyone, no account needed — play as many as you like. Vowel Bucks are play money; there is nothing to buy, ever.</p>
+    <p class="shop-hint" style="margin-top:10px; margin-bottom:10px;">No account needed. You get one official game a day — add your email afterward if you want your score on the leaderboard. Practice as many times as you like. Vowel Bucks are play money and are never sold.</p>
     <button class="acct-btn ghost" id="shareFacebookBtn" style="width:100%;">📣 Share on Facebook — invite your friends!</button>
     <a href="https://www.facebook.com/share/1E9r2yNthm/?mibextid=wwXIfr" target="_blank" rel="noopener" class="acct-btn ghost" style="width:100%; display:block; box-sizing:border-box; text-align:center; text-decoration:none; margin-top:10px;">👍 Like us on Facebook</a>
     <p class="shop-hint" style="margin-top:12px; margin-bottom:0; text-align:center;">Like Voweluable? <a href="https://votekicker.com/projects/voweluable" target="_blank" rel="noopener" style="color:var(--gold); font-weight:bold;">⭐ Vote for us on Votekicker</a></p>
@@ -1093,6 +1093,7 @@
 <div class="locked-panel" id="lockedPanel" style="display:none;">
     <h2>You've already played today's official game</h2>
     <p class="shop-hint">Your score is locked in: <b id="lockedScore" style="color:var(--gold);"></b>. Come back tomorrow for a new game, or play a practice round below.</p>
+    <p class="shop-hint" id="lockedGuestNote" style="display:none; color:var(--gold); font-weight:700;"></p>
     <p class="shop-hint" id="lockedSavingsLine" style="display:none;">🏦 Your savings bank: <b style="color:var(--mint);"></b></p>
     <button class="acct-btn ghost" id="lockedPracticeBtn" style="width:100%; margin-top:10px;">🃏 Play a practice game</button>
     <button class="acct-btn" id="lockedShareResultBtn" style="width:100%; margin-top:10px;">📋 Share your result</button>
@@ -1102,8 +1103,8 @@
   </div>
 
 <div class="acct-panel" id="acctPanel">
-    <h2 id="acctHeading">Sign in to play today's official game</h2>
-    <p class="shop-hint" id="acctHint" style="margin-top:4px;">Just looking? The <b>practice game above is open to everyone</b> — sign in when you're ready to compete on the leaderboard.</p>
+    <h2 id="acctHeading">Join the leaderboard</h2>
+    <p class="shop-hint" id="acctHint" style="margin-top:4px;">You can <b>play today's game without an account</b>. Sign in to save your scores, build a streak and compete on the leaderboard.</p>
     <div id="acctStepSignup">
       <div class="acct-field"><label>Display name</label><input id="acctName" placeholder="e.g. WordWolf"></div>
       <div class="acct-field"><label>Email</label><input id="acctEmail" type="email" placeholder="you@example.com"></div>
@@ -1111,7 +1112,7 @@
       <div class="acct-error" id="acctError"></div>
     </div>
     <div id="acctStepWaiting" style="display:none;">
-      <div class="acct-note">Check your email — we sent a sign-in link to <b id="sentToEmail"></b>. Open it on this device to finish signing in.</div>
+      <div class="acct-note">Check your email — we sent a sign-in link to <b id="sentToEmail"></b>. Open it on this device, in this same browser, to finish signing in.</div>
       <p class="shop-hint" style="margin-top:8px;">Don't see it after a minute or two? Check your spam or junk folder — it can sometimes land there, especially the first time you sign in on a new device.</p>
       <button class="acct-btn ghost" id="resendLinkBtn" style="margin-top:10px;">Send it again</button>
       <div class="acct-error" id="waitingError"></div>
@@ -1345,6 +1346,17 @@
   <div class="result-note" id="officialResultPanel" style="display:none; margin-top:14px;">
     <span id="officialResultText"></span>
     <div id="streakCallout" style="display:none; margin-top:8px; color:var(--orange); font-weight:700; font-size:14px;"></div>
+    <div id="guestSavePanel" style="display:none; margin-top:14px; text-align:left;">
+      <div id="guestSaveForm">
+        <div style="font-weight:700; color:var(--gold); margin-bottom:8px;">🏆 Put this score on the leaderboard</div>
+        <div class="acct-field"><label for="guestName">Display name</label><input id="guestName" maxlength="24" placeholder="e.g. WordWolf"></div>
+        <div class="acct-field"><label for="guestEmail">Email</label><input id="guestEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <button class="acct-btn" id="guestSaveBtn" style="width:100%;">Save my score</button>
+        <div class="shop-hint" style="margin-top:6px;">We'll email you a sign-in link, no password needed. Already have an account? Use the same email.</div>
+      </div>
+      <div class="acct-error" id="guestSaveError"></div>
+      <div class="acct-note" id="guestSaveNote" style="display:none;"></div>
+    </div>
     <div id="sharePreview" class="share-preview" style="display:none;"></div>
     <button class="acct-btn share-cta" id="shareResultBtn" style="display:none; width:100%; margin-top:12px;">📋 Share your result</button>
     <button class="acct-btn" id="fbShareBtn" style="display:none; width:100%; margin-top:8px;">📘 Share to Facebook</button>
@@ -1425,7 +1437,7 @@
       if (event === 'SIGNED_IN' && session && session.user){
         hydrateProfile(session.user).then(()=>{
           renderAccountUI();
-          checkAlreadyPlayed();
+          claimGuestResult();
         });
       }
     });
@@ -1581,6 +1593,8 @@
     } else {
       if (acctPanelEl) acctPanelEl.style.display = '';
       stepSignup.style.display = 'block';
+      const waitingScore = guestResultToday();
+      document.getElementById('acctHeading').textContent = waitingScore && !waitingScore.status ? "Save today's score" : 'Join the leaderboard';
       stepWaiting.style.display = 'none';
       stepDone.style.display = 'none';
       stepNeedsName.style.display = 'none';
@@ -1734,7 +1748,7 @@
       lastPlayedHand: inserted.last_played_hand || null
     };
     renderAccountUI();
-    checkAlreadyPlayed();
+    claimGuestResult();
   });
 
   async function signOutUser(){
@@ -1807,8 +1821,214 @@
     }
   }
 
+  // ---------- Guest play ----------
+  // Anyone can play today's official board without an account. A guest's result
+  // waits in this browser; signing in before midnight moves it to the
+  // leaderboard. It also locks the board, so a guest gets one try a day too.
+  const GUEST_RESULT_KEY = 'vb_guest_result';
+  let guestRound = false;      // this official round was started without an account
+  let accountReady = null;     // resolves once a saved session has been checked
+
+  function guestResultToday(){
+    try {
+      const g = JSON.parse(localStorage.getItem(GUEST_RESULT_KEY) || 'null');
+      return g && g.hn === handNumber() ? g : null;
+    } catch(e){ return null; }
+  }
+  function storeGuestResult(g){
+    try { localStorage.setItem(GUEST_RESULT_KEY, JSON.stringify(g)); } catch(e){}
+  }
+
+  // A returning player can tap Play before their session has loaded. Wait
+  // briefly so they are not mistaken for a guest.
+  function waitForAccount(){
+    return Promise.race([accountReady, new Promise(res => setTimeout(res, 4000))]);
+  }
+
+  function insertOfficialEntry(r){
+    return sbClient.from('leaderboard_entries').insert({
+      hand_number: r.hn,
+      user_id: account.id,
+      name: account.name,
+      email: account.email,
+      word_points: r.wordPoints,
+      leftover_cash: r.leftoverCash,
+      cash_bonus_points: r.bonusPoints,
+      combined_score: r.combinedScore,
+      words_found: r.words,
+      tile_emojis: r.tiles,
+      rules_version: r.rulesVersion
+    });
+  }
+
+  async function crownIfBest(hn, score){
+    const { data: champRow } = await sbClient
+      .from('daily_champions')
+      .select('champion_score')
+      .eq('hand_number', hn)
+      .maybeSingle();
+    if (!champRow || score > champRow.champion_score){
+      await sbClient.from('daily_champions').upsert({
+        hand_number: hn,
+        champion_user_id: account.id,
+        champion_name: account.name,
+        champion_score: score
+      });
+    }
+  }
+
+  // Move a waiting guest result onto the leaderboard. The sign-in link opens a
+  // second tab and both tabs hear about it, so only one may save at a time.
+  let claimQueue = Promise.resolve();
+  async function claimGuestResult(){
+    if (!account || !sbClient) return;
+    const waiting = guestResultToday();
+    if (!waiting) return;
+    const save = async () => {
+      const g = guestResultToday();
+      if (!g || g.status) return null;
+      const prior = await checkAlreadyPlayed();
+      if (prior.played){
+        // One official game a day: the score already saved stands.
+        g.status = 'earlier';
+        storeGuestResult(g);
+        return g;
+      }
+      const { error } = await insertOfficialEntry(g);
+      if (error) return { error: error };
+      g.status = 'saved';
+      storeGuestResult(g);
+      await updateStreak(g.hn);
+      await depositSavings(g.leftoverCash);
+      await crownIfBest(g.hn, g.combinedScore);
+      return g;
+    };
+    let out = null;
+    try {
+      if (navigator.locks) out = await navigator.locks.request('vb-guest-claim', save);
+      else {
+        const turn = claimQueue.then(save);
+        claimQueue = turn.catch(() => {});
+        out = await turn;
+      }
+    } catch(e){ out = { error: e }; }
+    showGuestClaim(out);
+    if (out && out.status) renderLeaderboard(handNumber());
+  }
+
+  function guestClaimText(g){
+    return g.status === 'saved'
+      ? '✅ Saved! Your ' + Math.round(g.combinedScore) + " pts are on today's leaderboard."
+      : "You're signed in. You had already played today, so your earlier score stands.";
+  }
+
+  function showGuestClaim(out){
+    const inGame = document.body.classList.contains('in-game');
+    const panel = document.getElementById('guestSavePanel');
+    const failed = out && out.error;
+    const g = guestResultToday();
+    if (inGame){
+      // Only the finished round's own screen shows this, never a round in play.
+      if (panel.style.display === 'none') return;
+      if (failed){ document.getElementById('guestSaveError').textContent = "Couldn't save your score: " + formatSupaError(out.error); return; }
+      if (!g || !g.status) return;
+      document.getElementById('guestSaveForm').style.display = 'none';
+      document.getElementById('guestSaveError').textContent = '';
+      const note = document.getElementById('guestSaveNote');
+      note.textContent = guestClaimText(g);
+      note.style.display = 'block';
+      return;
+    }
+    // Either tab may have done the saving, so go by the result, and say it once.
+    if (!failed && (!g || !g.status || g.announced)) return;
+    checkAlreadyPlayed().then(result => {
+      if (!failed && !result.played) return;
+      if (!failed){ g.announced = true; storeGuestResult(g); }
+      showLockedPanel(failed ? guestResultToday().combinedScore : result.combinedScore);
+      const line = document.getElementById('lockedGuestNote');
+      line.textContent = failed ? "Couldn't save your score: " + formatSupaError(out.error) + ' Refresh the page to try again.' : guestClaimText(g);
+      line.style.display = 'block';
+    });
+  }
+
+  function showLockedPanel(score){
+    document.getElementById('choicePanel').style.display = 'none';
+    document.getElementById('lockedPanel').style.display = 'block';
+    document.getElementById('lockedScore').textContent = Number(score).toFixed(1) + ' pts';
+    const guestLine = document.getElementById('lockedGuestNote');
+    guestLine.textContent = "Your score isn't on the leaderboard yet. Sign in below before midnight to add it.";
+    const waiting = guestResultToday();
+    guestLine.style.display = !account && waiting && !waiting.status ? 'block' : 'none';
+    const savLine = document.getElementById('lockedSavingsLine');
+    if (account && account.savings > 0){
+      savLine.querySelector('b').textContent = '$' + account.savings.toFixed(2);
+      savLine.style.display = 'block';
+    } else {
+      savLine.style.display = 'none';
+    }
+  }
+
+  // End screen for a guest's official round.
+  async function finishGuestRound(result){
+    const resultText = document.getElementById('officialResultText');
+    const score = Math.round(result.combinedScore);
+    storeGuestResult(result);
+    lastOfficialResult = guestShareResult(result);
+
+    const canSave = result.hn === handNumber() && !!sbClient;
+    document.getElementById('guestSaveForm').style.display = 'block';
+    document.getElementById('guestSaveNote').style.display = 'none';
+    document.getElementById('guestSaveError').textContent = '';
+    document.getElementById('guestSavePanel').style.display = canSave ? 'block' : 'none';
+    resultText.textContent = 'You scored ' + score + ' pts today!';
+    document.getElementById('officialResultPanel').style.display = 'block';
+    revealOfficialShare();
+    renderAccountUI();
+    if (activeChallenge && activeChallenge.hn === result.hn) showChallengeOutcome(result.combinedScore);
+
+    if (account){ claimGuestResult(); return; }   // signed in while playing
+    if (!sbClient) return;
+    try {
+      const { count, error } = await sbClient
+        .from('leaderboard_public')
+        .select('*', { count: 'exact', head: true })
+        .eq('hand_number', result.hn)
+        .gt('combined_score', result.combinedScore);
+      if (!error && typeof count === 'number' && lastOfficialResult){
+        resultText.textContent = 'You scored ' + score + ' pts — good for #' + (count + 1) + ' today!';
+      }
+    } catch(e){ /* the rank is a bonus */ }
+  }
+
+  function guestShareResult(g){
+    return {
+      hn: g.hn, score: g.combinedScore, rank: null, wordCount: g.words.length,
+      maxWordLen: g.words.length ? Math.max(...g.words.map(w => w.length)) : 0,
+      streak: 0, leftoverCash: g.leftoverCash, tiles: g.tiles
+    };
+  }
+
+  document.getElementById('guestSaveBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('guestSaveBtn');
+    const email = document.getElementById('guestEmail').value.trim();
+    const errEl = document.getElementById('guestSaveError');
+    btn.disabled = true;
+    let ok = false;
+    try { ok = await sendMagicLink(document.getElementById('guestName').value.trim(), email, errEl); }
+    catch(e){ errEl.textContent = "Couldn't send the link — check your connection and try again."; }
+    btn.disabled = false;
+    if (!ok) return;
+    const note = document.getElementById('guestSaveNote');
+    note.textContent = '📬 Check ' + email + ' for your sign-in link. Open it on this device, in this same browser, before midnight and your score is saved. Not there? Check your spam folder.';
+    note.style.display = 'block';
+    btn.textContent = 'Send it again';
+  });
+
   async function checkAlreadyPlayed(){
-    if (!account) return {played:false};
+    if (!account){
+      const g = guestResultToday();
+      return g ? {played:true, combinedScore:g.combinedScore} : {played:false};
+    }
     const hn = handNumber();
     const { data, error } = await sbClient
       .from('leaderboard_entries')
@@ -1921,6 +2141,7 @@
       await hydrateProfile(session.user);
     }
     renderAccountUI();
+    claimGuestResult();
   }
 
   function showGameArea(){
@@ -1941,7 +2162,7 @@
 
   function hideRoundExtras(){
     ['challengeBtn','backToBoardBtn','backToBoardBtn2','challengeResult','challengeCopied',
-     'roundChallengeBtn','roundShareBtn','roundShareNote'].forEach(id => {
+     'roundChallengeBtn','roundShareBtn','roundShareNote','guestSavePanel'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
   }
@@ -1978,42 +2199,20 @@
   function showPlayLockNote(){
     const el = document.getElementById('playLockNote');
     if (!el) return;
-    el.textContent = "You've already played today's board as a challenge round on this device — the official game unlocks at midnight. Practice is open anytime.";
+    el.textContent = "You've already played today's board as a challenge round on this device — the next board opens at midnight. Practice is open anytime.";
     el.style.display = 'block';
   }
 
   document.getElementById('playOfficialBtn').addEventListener('click', async ()=>{
-    if (!requireSignIn()) return;
+    await waitForAccount();
     if (challengeLockedToday()){ showPlayLockNote(); return; }
     const result = await checkAlreadyPlayed();
-    if (result.played){
-      document.getElementById('choicePanel').style.display = 'none';
-      document.getElementById('lockedPanel').style.display = 'block';
-      document.getElementById('lockedScore').textContent = Number(result.combinedScore).toFixed(1) + ' pts';
-      const savLine = document.getElementById('lockedSavingsLine');
-      if (account && account.savings > 0){
-        savLine.querySelector('b').textContent = '$' + account.savings.toFixed(2);
-        savLine.style.display = 'block';
-      } else {
-        savLine.style.display = 'none';
-      }
-      return;
-    }
+    if (result.played){ showLockedPanel(result.combinedScore); return; }
     gameMode = 'official';
     generateRound();
     renderShop();
     showGameArea();
   });
-
-  function requireSignIn(){
-    if (account) return true;
-    if (document.body.classList.contains('in-game')) resetSessionState();
-    const errEl = document.getElementById('acctError');
-    if (errEl) errEl.textContent = 'Sign in to play the official game — it\'s free, and it puts you on the leaderboard. (Practice rounds don\'t need an account.)';
-    const acctPanel = document.getElementById('acctPanel');
-    if (acctPanel && acctPanel.scrollIntoView) acctPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return false;
-  }
 
   document.getElementById('playPracticeBtn').addEventListener('click', ()=>{
     gameMode = 'practice';
@@ -2038,7 +2237,7 @@
   document.getElementById('billSerialBL').textContent = formatBillSerial(handNumber());
   document.getElementById('lbHeading').textContent = "Today's leaderboard — Voweluable #" + displayGameNumber(handNumber());
 
-  loadAccount();
+  accountReady = loadAccount().catch(() => {});
   renderChampBanner();
   renderWeeklyChampions();
   renderAlltimeBest();
@@ -2254,6 +2453,7 @@
   function startRound(){
     document.getElementById('startRoundBtn').disabled = true;
     roundActive = true;
+    guestRound = gameMode === 'official' && !account;
     document.getElementById('gameCloseBtn').style.display = 'none';
     if (gameMode === 'practice') logPracticeEvent('start');
     // Guarantee a clean start every time, regardless of how a previous round
@@ -2336,25 +2536,18 @@
           document.getElementById('playAgainBtn').style.display = 'block';
           document.getElementById('backToBoardBtn2').style.display = 'block';
           const tryBtn = document.getElementById('tryOfficialBtn');
-          if (!account){
-            tryBtn.textContent = (activeChallenge && activeChallenge.hn === handNumber())
-              ? '🎮 Sign in to join the leaderboard — official games unlock at midnight'
-              : "🎮 Sign in to play today's official game & join the leaderboard";
-            tryBtn.style.display = 'block';
-          } else {
-            checkAlreadyPlayed().then((r) => {
-              tryBtn.textContent = "🎮 Ready to try today's official game?";
-              tryBtn.style.display = r.played ? 'none' : 'block';
-            });
-          }
+          checkAlreadyPlayed().then((r) => {
+            tryBtn.textContent = "🎮 Play today's official game";
+            tryBtn.style.display = r.played || challengeLockedToday() ? 'none' : 'block';
+          });
         } else if (gameMode === 'practice'){
           logPracticeRound();
           document.getElementById('backToBoardBtn2').style.display = 'block';
           document.getElementById('playAgainBtn').style.display = 'block';
           checkAlreadyPlayed().then((result) => {
             const tryBtn = document.getElementById('tryOfficialBtn');
-            tryBtn.textContent = account ? "🎮 Ready to try today's official game?" : "🎮 Sign in to play today's official game & join the leaderboard";
-            tryBtn.style.display = result.played ? 'none' : 'block';
+            tryBtn.textContent = "🎮 Ready to try today's official game?";
+            tryBtn.style.display = result.played || challengeLockedToday() ? 'none' : 'block';
           });
         }
       }
@@ -2518,6 +2711,7 @@
     if (!activeChallenge) return;
     const note = document.getElementById('challengeBannerNote');
     const today = handNumber();
+    if (activeChallenge.hn === today) await waitForAccount();
     if (activeChallenge.hn === today && account){
       const r = await checkAlreadyPlayed();
       if (r.played){
@@ -2529,12 +2723,15 @@
         return;
       }
       gameMode = 'official';
-    } else {
-      if (activeChallenge.hn === today && challengeLockedToday()){
-        note.textContent = "You've already played today's board as a challenge on this device — the board resets at midnight.";
+    } else if (activeChallenge.hn === today){
+      // Today's board is a guest's official game for the day, so it can be saved.
+      if (challengeLockedToday() || guestResultToday()){
+        note.textContent = "You've already played today's board on this device — the next one opens at midnight.";
         note.style.display = 'block';
         return;
       }
+      gameMode = 'official';
+    } else {
       gameMode = 'challenge';
     }
     generateRound();
@@ -2766,6 +2963,25 @@
     renderLeaderboard(handNumber(), 'savers');
   });
 
+  function revealOfficialShare(){
+    document.getElementById('shareResultBtn').style.display = 'block';
+    document.getElementById('fbShareBtn').style.display = 'block';
+    document.getElementById('shareImageBtn').style.display = 'block';
+    document.getElementById('challengeBtn').style.display = 'block';
+    document.getElementById('backToBoardBtn').style.display = 'block';
+    // Wordle-style visual share preview (grid + score) so every official finish ends with an obvious share moment
+    try {
+      const sp = document.getElementById('sharePreview');
+      if (sp){
+        const L = buildShareText().split('\n');
+        sp.innerHTML = '<div class="sp-title">Your result — share it 👇</div>' +
+          '<div class="sp-bar">' + (L[1] || '') + '</div>' +
+          '<div class="sp-stat">' + (L[2] || '') + '</div>';
+        sp.style.display = 'block';
+      }
+    } catch(e){}
+  }
+
   async function submitOfficialResult(){
     const wordPoints = foundWords.reduce((sum, w) => sum + w.points, 0);
     const leftoverCash = BUDGET - moneySpent();
@@ -2775,11 +2991,13 @@
     const resultPanel = document.getElementById('officialResultPanel');
     const resultText = document.getElementById('officialResultText');
 
-    if (!account || !sbClient){
-      resultText.textContent = 'Sign in to save this score to today\'s official leaderboard.';
-      resultPanel.style.display = 'block';
-      return;
-    }
+    const result = {
+      hn: hn, wordPoints: wordPoints, leftoverCash: leftoverCash, bonusPoints: bonusPoints,
+      combinedScore: combinedScore, words: foundWords.map(w => w.word),
+      tiles: getTileTypeEmojis(), rulesVersion: RULES_VERSION
+    };
+    if (guestRound || !account || !sbClient){ await finishGuestRound(result); return; }
+    document.getElementById('guestSavePanel').style.display = 'none';
 
     const { data: existing } = await sbClient
       .from('leaderboard_entries')
@@ -2792,19 +3010,7 @@
     let improved = true;
 
     if (!existing){
-      const { error: insertError } = await sbClient.from('leaderboard_entries').insert({
-        hand_number: hn,
-        user_id: account.id,
-        name: account.name,
-        email: account.email,
-        word_points: wordPoints,
-        leftover_cash: leftoverCash,
-        cash_bonus_points: bonusPoints,
-        combined_score: combinedScore,
-        words_found: foundWords.map(w => w.word),
-        tile_emojis: getTileTypeEmojis(),
-        rules_version: RULES_VERSION
-      });
+      const { error: insertError } = await insertOfficialEntry(result);
       if (insertError){
         resultText.textContent = "Couldn't save your score: " + formatSupaError(insertError);
         resultPanel.style.display = 'block';
@@ -2835,19 +3041,7 @@
       improved = false;
     }
 
-    const { data: champRow } = await sbClient
-      .from('daily_champions')
-      .select('champion_score')
-      .eq('hand_number', hn)
-      .maybeSingle();
-    if (!champRow || savedScore > champRow.champion_score){
-      await sbClient.from('daily_champions').upsert({
-        hand_number: hn,
-        champion_user_id: account.id,
-        champion_name: account.name,
-        champion_score: savedScore
-      });
-    }
+    await crownIfBest(hn, savedScore);
 
     // Query leaderboard_public here, not leaderboard_entries directly — the
     // underlying table's RLS only lets a player see their own row, which
@@ -2895,22 +3089,7 @@
       leftoverCash: leftoverCash,
       tiles: getTileTypeEmojis()
     };
-    document.getElementById('shareResultBtn').style.display = 'block';
-    document.getElementById('fbShareBtn').style.display = 'block';
-    document.getElementById('shareImageBtn').style.display = 'block';
-    document.getElementById('challengeBtn').style.display = 'block';
-    document.getElementById('backToBoardBtn').style.display = 'block';
-    // Wordle-style visual share preview (grid + score) so every official finish ends with an obvious share moment
-    try {
-      const sp = document.getElementById('sharePreview');
-      if (sp){
-        const L = buildShareText().split('\n');
-        sp.innerHTML = '<div class="sp-title">Your result — share it 👇</div>' +
-          '<div class="sp-bar">' + (L[1] || '') + '</div>' +
-          '<div class="sp-stat">' + (L[2] || '') + '</div>';
-        sp.style.display = 'block';
-      }
-    } catch(e){}
+    revealOfficialShare();
     if (activeChallenge && activeChallenge.hn === hn) showChallengeOutcome(savedScore);
 
     await renderLeaderboard(hn);
@@ -2945,7 +3124,12 @@
   });
 
   async function loadOfficialResultFromDb(){
-    if (!account || !sbClient) return false;
+    if (!account){
+      const g = guestResultToday();
+      if (g) lastOfficialResult = guestShareResult(g);
+      return !!g;
+    }
+    if (!sbClient) return false;
     const hn = handNumber();
 
     const { data, error } = await sbClient
@@ -2982,7 +3166,7 @@
   document.getElementById('lockedShareResultBtn').addEventListener('click', async ()=>{
     const btn = document.getElementById('lockedShareResultBtn');
     const originalLabel = '📋 Share your result';
-    if (!account || !sbClient) return;
+    if (!account && !guestResultToday()) return;
 
     btn.disabled = true;
     const ok = await loadOfficialResultFromDb();
@@ -3160,7 +3344,7 @@
   document.getElementById('lockedFbShareBtn').addEventListener('click', async ()=>{
     const btn = document.getElementById('lockedFbShareBtn');
     const originalLabel = '📘 Share to Facebook';
-    if (!account || !sbClient) return;
+    if (!account && !guestResultToday()) return;
 
     // Popup must open before the DB awaits (user-gesture rule), so we
     // open first, then reconstruct the result and copy the text.
@@ -3230,7 +3414,7 @@
   document.getElementById('playAgainBtn').addEventListener('click', playAgain);
 
   async function tryOfficialFromPractice(){
-    if (!requireSignIn()) return;
+    await waitForAccount();
     if (challengeLockedToday()){ exitGame(); showPlayLockNote(); return; }
     hideRoundExtras();
     const result = await checkAlreadyPlayed();
