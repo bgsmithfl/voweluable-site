@@ -134,6 +134,10 @@ today = datetime.datetime.now(ET).strftime("%Y-%m-%d")
 urls = ['<url><loc>https://voweluable.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>',
         '<url><loc>https://voweluable.com/archive/</loc><changefreq>daily</changefreq><priority>0.8</priority></url>',
         '<url><loc>https://voweluable.com/privacy-policy.html</loc><priority>0.2</priority></url>']
+# Hand-written guides: list whatever is in guides/ so the nightly rebuild keeps them.
+guides = sorted(f for f in os.listdir("guides") if f.endswith(".html")) if os.path.isdir("guides") else []
+urls += [f'<url><loc>https://voweluable.com/guides/{"" if f == "index.html" else f}</loc><priority>0.7</priority></url>'
+         for f in guides]
 urls += [f'<url><loc>https://voweluable.com/archive/{hn}.html</loc><lastmod>{hn_to_date(hn).isoformat()}</lastmod></url>'
          for hn in hands]
 open("sitemap.xml", "w").write(

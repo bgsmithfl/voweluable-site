@@ -1,7 +1,7 @@
 // Voweluable service worker
 // Bump CACHE_NAME on every deploy that changes index.html or any cached asset,
 // so returning players get the new version instead of a stale cached one.
-const CACHE_NAME = 'voweluable-v23';
+const CACHE_NAME = 'voweluable-v24';
 
 // Static assets that rarely change — safe to serve cache-first for speed.
 const APP_SHELL = [
@@ -14,8 +14,8 @@ const APP_SHELL = [
   '/favicon-192.png',
   '/favicon-512.png',
   '/social-share.png',
-  '/board-tutorial.png',
-  '/banner.png'
+  '/board-tutorial.webp',
+  '/banner.webp'
 ];
 
 self.addEventListener('install', (event) => {
