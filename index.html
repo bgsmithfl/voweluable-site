@@ -1523,8 +1523,11 @@
     return parseInt(`${yy}${mm}${dd}`, 10);
   }
 
+  // Name them all: the database refuses select('*') here (sql/profile_privacy.sql).
+  const PROFILE_COLUMNS = 'id,name,current_streak,longest_streak,last_played_hand,savings';
+
   async function hydrateProfile(user){
-    let { data: profile } = await sbClient.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    let { data: profile } = await sbClient.from('profiles').select(PROFILE_COLUMNS).eq('id', user.id).maybeSingle();
     if (!profile){
       let nameToUse = null;
       if (pendingName && pendingEmail && pendingEmail.toLowerCase() === user.email.toLowerCase()){
@@ -1540,12 +1543,12 @@
       if (nameToUse){
         let { data: inserted, error: insertError } = await sbClient.from('profiles')
           .insert({ id: user.id, name: nameToUse, email: user.email })
-          .select().maybeSingle();
+          .select(PROFILE_COLUMNS).maybeSingle();
         if (insertError && insertError.code === '23505'){
           const fallbackName = nameToUse + '-' + Math.floor(1000 + Math.random()*9000);
           const retry = await sbClient.from('profiles')
             .insert({ id: user.id, name: fallbackName, email: user.email })
-            .select().maybeSingle();
+            .select(PROFILE_COLUMNS).maybeSingle();
           inserted = retry.data;
         }
         profile = inserted;
@@ -1554,7 +1557,7 @@
     }
     if (profile){
       account = {
-        id: user.id, name: profile.name, email: profile.email,
+        id: user.id, name: profile.name, email: user.email,
         currentStreak: profile.current_streak || 0,
         longestStreak: profile.longest_streak || 0,
         lastPlayedHand: profile.last_played_hand || null,
@@ -1661,24 +1664,15 @@
     // name will be used once they're authenticated regardless of what's typed
     // here, so re-checking name availability against their own existing name
     // only produces a false "already taken" error.
-    const { data: existingByEmail, error: emailCheckError } = await sbClient
-      .from('profiles').select('id').ilike('email', email).maybeSingle();
-    if (emailCheckError){
-      errEl.textContent = 'Could not verify your account: ' + formatSupaError(emailCheckError);
+    const { data: nameOk, error: nameCheckError } = await sbClient
+      .rpc('can_use_name', { p_name: name, p_email: email });
+    if (nameCheckError){
+      errEl.textContent = 'Could not check name availability: ' + formatSupaError(nameCheckError);
       return false;
     }
-
-    if (!existingByEmail){
-      const { data: nameTaken, error: nameCheckError } = await sbClient
-        .from('profiles').select('id').ilike('name', name).maybeSingle();
-      if (nameCheckError){
-        errEl.textContent = 'Could not check name availability: ' + formatSupaError(nameCheckError);
-        return false;
-      }
-      if (nameTaken){
-        errEl.textContent = `"${name}" is already taken — pick a different display name.`;
-        return false;
-      }
+    if (!nameOk){
+      errEl.textContent = `"${name}" is already taken — pick a different display name.`;
+      return false;
     }
 
     errEl.textContent = '';
@@ -1823,7 +1817,7 @@
     const user = sessionCheck.user;
     const { data: inserted, error: insertError } = await sbClient.from('profiles')
       .insert({ id: user.id, name: name, email: user.email })
-      .select().maybeSingle();
+      .select(PROFILE_COLUMNS).maybeSingle();
     if (insertError){
       errEl.textContent = "Couldn't save your name: " + formatSupaError(insertError);
       return;
@@ -1831,7 +1825,7 @@
     errEl.textContent = '';
     pendingAuthUser = null;
     account = {
-      id: user.id, name: inserted.name, email: inserted.email,
+      id: user.id, name: inserted.name, email: user.email,
       currentStreak: inserted.current_streak || 0,
       longestStreak: inserted.longest_streak || 0,
       savings: Number(inserted.savings) || 0,
