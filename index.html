@@ -1333,8 +1333,11 @@
     <div id="wordList">
       <div class="shop-hint" id="noWordsHint">No words yet — tap letters to build one.</div>
     </div>
-    <button class="acct-btn" id="playAgainBtn" style="display:none; width:100%; margin-top:14px;">🔁 Play again</button>
     <div class="challenge-result" id="challengeResult" style="display:none;"></div>
+    <button class="acct-btn share-cta" id="roundChallengeBtn" style="display:none; width:100%; margin-top:12px;">⚔️ Challenge a friend</button>
+    <button class="acct-btn" id="roundShareBtn" style="display:none; width:100%; margin-top:8px;">📋 Share your result</button>
+    <div class="shop-hint" id="roundShareNote" style="display:none; margin-top:6px;"></div>
+    <button class="acct-btn" id="playAgainBtn" style="display:none; width:100%; margin-top:14px;">🔁 Play again</button>
     <button class="acct-btn ghost" id="tryOfficialBtn" style="display:none; width:100%; margin-top:10px;">🎮 Ready to try today's official game?</button>
     <button class="acct-btn ghost" id="backToBoardBtn2" style="display:none; width:100%; margin-top:10px;">🏆 Back to the leaderboard</button>
   </div>
@@ -1937,7 +1940,8 @@
   }
 
   function hideRoundExtras(){
-    ['challengeBtn','backToBoardBtn','backToBoardBtn2','challengeResult','challengeCopied'].forEach(id => {
+    ['challengeBtn','backToBoardBtn','backToBoardBtn2','challengeResult','challengeCopied',
+     'roundChallengeBtn','roundShareBtn','roundShareNote'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
   }
@@ -2325,6 +2329,7 @@
           const wordPts = foundWords.reduce((sum, w) => sum + w.points, 0);
           const total = wordPts + cashBonusPoints(BUDGET - moneySpent());
           showChallengeOutcome(total);
+          showChallengeShare(total);
           if (activeChallenge && activeChallenge.hn === handNumber()){
             try { localStorage.setItem('vb_challenge_played_' + activeChallenge.hn, '1'); } catch(e){}
           }
@@ -2463,6 +2468,51 @@
     el.innerHTML = msg;
     el.style.display = 'block';
   }
+
+  // Share buttons for a finished challenge round. These rounds never save an
+  // official result, so keep what the buttons need here. Works signed out.
+  let lastChallengeRound = null;
+
+  function showChallengeShare(myScore){
+    const mine = Math.round(myScore);
+    if (!activeChallenge || !foundWords.length) return;   // nothing worth sharing
+    lastChallengeRound = {
+      hn: activeChallenge.hn, score: mine, target: activeChallenge.score, by: activeChallenge.by,
+      tiles: getTileTypeEmojis(), wordCount: foundWords.length
+    };
+    document.getElementById('roundChallengeBtn').style.display = 'block';
+    document.getElementById('roundShareBtn').style.display = 'block';
+  }
+
+  function buildChallengeShareText(r){
+    const game = 'Voweluable #' + displayGameNumber(r.hn);
+    const headline = r.score > r.target ? '🏆 I beat ' + r.by + ' on ' + game + ', ' + r.score + ' to ' + r.target + '!'
+      : r.score === r.target ? '⚖️ I tied ' + r.by + ' on ' + game + ', ' + r.score + ' apiece!'
+      : '⚔️ I scored ' + r.score + ' pts on ' + game + '. ' + r.by + ' got ' + r.target + '.';
+    return [headline, r.tiles, r.wordCount + (r.wordCount === 1 ? ' word' : ' words') + ' in 3 minutes',
+      'Can you beat me? ' + buildChallengeLink(r.hn, r.score)].join('\n');
+  }
+
+  document.getElementById('roundChallengeBtn').addEventListener('click', () => {
+    if (!lastChallengeRound) return;
+    shareChallenge(lastChallengeRound.hn, lastChallengeRound.score, document.getElementById('roundShareNote'));
+  });
+  document.getElementById('roundShareBtn').addEventListener('click', async () => {
+    if (!lastChallengeRound) return;
+    const text = buildChallengeShareText(lastChallengeRound);
+    const note = document.getElementById('roundShareNote');
+    if (navigator.share){
+      try { await navigator.share({ text: text }); return; }
+      catch(e){ if (e && e.name === 'AbortError') return; /* unsupported: fall through */ }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      note.textContent = '✅ Result copied — paste it anywhere!';
+    } catch(e){
+      note.textContent = text;
+    }
+    note.style.display = 'block';
+  });
 
   async function startChallenge(){
     if (!activeChallenge) return;
