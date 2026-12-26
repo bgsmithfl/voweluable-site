@@ -41,13 +41,17 @@ build and posts yesterday's card and `post.txt` to the Voweluable Page.
 - Needs one Actions secret, `FB_PAGE_TOKEN` (a never-expiring Page access token).
   Until it exists, nothing is posted.
 - A day that is already on the Page is skipped, so posting by hand is still fine.
-- New records are held, and the run shows as failed. Audit the words, then
-  Actions → "Facebook champion post" → Run workflow → "Post a record I have checked"
-  (the same day, because it always posts yesterday's card).
+- New records are checked word by word first (`scripts/record_audit.py`): dictionary,
+  tiles, prices, points, repeats and game day. If all of it adds up, the record posts
+  itself. If not, it is held and the run shows as failed, with the reason. To post it
+  anyway: Actions → "Facebook champion post" → Run workflow → "Post a record I have
+  checked" (the same day, because it always posts yesterday's card).
+- The check needs `sql/champion_audit.sql` run once in Supabase. Until then, records are held.
+- "Re-check every past record" in the same menu audits all of them and posts nothing.
 - "Check the connection" in the same menu tests the token without posting.
 
 ## Daily routine after setup
-Nothing, except auditing a new record before you release its post (see above).
+Nothing. Only a record that fails its check needs you (see above).
 
 ## Updating the game itself
 Edit `index.html` in GitHub (or upload a replacement), **bump CACHE_NAME in

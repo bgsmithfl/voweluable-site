@@ -15,6 +15,7 @@ on:
           - Check the connection (posts nothing)
           - Post yesterday's card
           - Post a record I have checked
+          - Re-check every past record (posts nothing)
 permissions:
   contents: read
 concurrency:
@@ -31,7 +32,12 @@ jobs:
         env:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           ACTION: ${{ inputs.action }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          case "$ACTION" in
+            "Re-check"*) exec python3 scripts/record_audit.py ;;
+          esac
           case "$ACTION" in
             "Check"*)         mode=check ;;
             "Post a record"*) mode=post-record ;;
