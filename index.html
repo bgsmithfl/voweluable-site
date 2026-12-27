@@ -999,7 +999,7 @@
     text-shadow:0 1px 0 rgba(0,0,0,0.35);
   }
 
-  /* Founding Supporter badge on the leaderboard */
+  /* Supporter badge on the leaderboard */
   .lb-supporter{color:var(--gold); font-weight:700; white-space:nowrap;}
   .founder-badge{width:1.35em; height:1.35em; vertical-align:-0.22em; margin-right:2px;}
 
@@ -1016,7 +1016,7 @@
     filter:drop-shadow(0 1px 1px rgba(0,0,0,0.5));
   }
   .lb-table th{ color:#e9c45a; font-weight:700; border-bottom-color:rgba(227,178,60,0.35); text-shadow:0 1px 0 rgba(0,0,0,0.4); }
-  /* Founder row — glowing gold highlight (any row whose name carries the badge) */
+  /* Supporter row — glowing gold highlight (any row whose name carries the badge) */
   .lb-table tr:has(.lb-supporter) td{
     background:linear-gradient(180deg, rgba(227,178,60,0.22) 0%, rgba(227,178,60,0.07) 100%);
     border-top:1px solid rgba(243,203,103,0.55);
@@ -1054,7 +1054,7 @@
   .remind-card h2{ margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--gold); }
   .remind-card .shop-hint{ margin:0 0 12px; }
   #roundShareNote, #challengeCopied, #lockedChallengeCopied, #homeChallengeNote{ color:var(--gold); font-weight:700; font-size:14px; text-align:center; overflow-wrap:anywhere; }
-  /* Founding Supporter CTA card */
+  /* Voweluable Supporter offer card */
   .founding-card{
     background:linear-gradient(180deg,#1b2840 0%, #111a2c 100%);
     border:1px solid rgba(227,178,60,0.35);
@@ -1064,18 +1064,14 @@
   .founding-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:5px; flex-wrap:wrap;}
   .founding-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:var(--gold);}
   .founding-dollar{color:#f3c850; font-weight:800; text-shadow:0 1px 0 #fff6cf, 0 1px 2px rgba(0,0,0,0.45);}
-  .founding-count{font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--cream); white-space:nowrap;}
   .founding-sub{font-size:12.5px; color:var(--muted); line-height:1.5; margin-bottom:12px;}
-  .founding-bar{position:relative; height:10px; background:rgba(11,18,32,0.6); border:1px solid rgba(245,239,224,0.12); border-radius:999px; overflow:hidden; box-shadow:inset 0 2px 4px rgba(0,0,0,0.4); margin-bottom:12px;}
-  .founding-bar-fill{position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:999px; background:linear-gradient(180deg,#f3cb67 0%, #e3b23c 55%, #c2922c 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.45); transition:width 0.6s ease;}
   .founding-btn{display:block; text-align:center; background:linear-gradient(180deg,#f3cb67 0%, #e3b23c 52%, #c2922c 100%); color:var(--ink); text-decoration:none; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; padding:11px 18px; border-radius:10px; box-shadow:0 4px 0 #9a7220, 0 7px 14px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.55); transition:transform 0.08s ease, box-shadow 0.08s ease;}
   .founding-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #9a7220, 0 3px 8px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.5);}
   .founding-note{font-size:11px; color:var(--muted); text-align:center; margin-top:8px;}
-  .founding-full{text-align:center; font-weight:700; color:var(--gold); padding:8px 0;}
 </style>
 </head>
 <body>
-<!-- Founding Player badge (dollar + laurel), referenced anywhere via <use href="#founderBadge"> -->
+<!-- Supporter badge (gold dollar tile), referenced anywhere via <use href="#founderBadge"> -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="founderGold" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#f6d675"/><stop offset="0.55" stop-color="#e3b23c"/><stop offset="1" stop-color="#bf8f2b"/>
@@ -1455,13 +1451,11 @@
 
   <div class="founding-card" id="foundingCard" style="display:none; margin-top:14px;">
     <div class="founding-head">
-      <span class="founding-title"><span class="founding-dollar">$</span> Founding Supporter</span>
-      <span class="founding-count" id="foundingCount">0 of 10 spots claimed</span>
+      <span class="founding-title"><span class="founding-dollar">$</span> Voweluable Supporter</span>
     </div>
-    <div class="founding-sub">Voweluable is free. Want to support it? Claim 1 of 10 Founding Supporter badges: a one-time $10 puts a permanent gold <strong>$</strong> beside your name on every leaderboard. It has no effect on play.</div>
-    <div class="founding-bar"><div class="founding-bar-fill" id="foundingBarFill" style="width:0%"></div></div>
-    <div id="foundingAction">
-      <a class="founding-btn" id="foundingBtn" href="#" target="_blank" rel="noopener">Become a Founding Supporter — $10 →</a>
+    <div class="founding-sub">Voweluable is free. Want to support it? A one-time $10 puts a permanent gold <strong>$</strong> beside your name on every leaderboard. It has no effect on play.</div>
+    <div>
+      <a class="founding-btn" id="foundingBtn" href="#" target="_blank" rel="noopener">Become a Voweluable Supporter — $10 →</a>
       <div class="founding-note">After paying, leave your player name — your gold $ is added within a day.</div>
     </div>
   </div>
@@ -1482,49 +1476,46 @@
   let sbClient = null;
 
   /* ============================================================
-     FOUNDING SUPPORTER BADGE
-     - Limited to the first 10 players (FOUNDING_LIMIT).
-     - FOUNDING_PAYMENT_URL: where the "$10" button sends people
-       (e.g. a PayPal.me link like https://paypal.me/yourname/5).
+     VOWELUABLE SUPPORTER BADGE
+     - SUPPORTER_PAYMENT_URL: where the "$10" button sends people.
      - After someone pays, add their leaderboard display name to
        SUPPORTERS below (in quotes, comma after each) to give them
-       the permanent gold $. The counter updates automatically.
+       the permanent gold $.
+     - FOUNDING_SUPPORTERS bought the original founding badge and keep
+       that name. Nobody new is added there.
      ============================================================ */
-  const FOUNDING_LIMIT = 10;
-  const FOUNDING_PAYMENT_URL = 'https://buy.stripe.com/6oUbJ11PbePu5a1gUk4ZG00';   // live $10 Founding Supporter link
-  const SUPPORTERS = [
+  const SUPPORTER_PAYMENT_URL = 'https://buy.stripe.com/6oUbJ11PbePu5a1gUk4ZG00';   // live $10 link
+  const FOUNDING_SUPPORTERS = [
     'Brian',
   ];
-  const SUPPORTER_SET = new Set(SUPPORTERS.map(s => String(s).trim().toLowerCase()));
+  const SUPPORTERS = [
+  ];
+  const nameKey = name => String(name || '').trim().toLowerCase();
+  const FOUNDING_SET = new Set(FOUNDING_SUPPORTERS.map(nameKey));
+  const SUPPORTER_SET = new Set(SUPPORTERS.map(nameKey));
   function escHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-  // Founding Players get the permanent gold dollar-and-laurel badge wherever their name shows.
+  // What a player's badge is called, or '' for players without one.
+  function supporterTitle(name){
+    const key = nameKey(name);
+    return FOUNDING_SET.has(key) ? 'Founding Supporter' : SUPPORTER_SET.has(key) ? 'Voweluable Supporter' : '';
+  }
+  // Supporters get the permanent gold dollar badge wherever their name shows.
   function renderName(name){
     const safe = escHtml(name);
-    const isSup = name && SUPPORTER_SET.has(String(name).trim().toLowerCase());
-    if (!isSup) return safe;
-    return '<span class="lb-supporter" title="Founding Player">' +
+    const title = supporterTitle(name);
+    if (!title) return safe;
+    return '<span class="lb-supporter" title="' + title + '">' +
       '<svg class="founder-badge" aria-hidden="true"><use href="#founderBadge"></use></svg>' + safe + '</span>';
   }
-  function isFounder(name){ return !!(name && SUPPORTER_SET.has(String(name).trim().toLowerCase())); }
-  (function renderFoundingCard(){
-    const claimed = Math.min(SUPPORTERS.length, FOUNDING_LIMIT);
-    const left = Math.max(0, FOUNDING_LIMIT - claimed);
-    const pct = Math.round((claimed / FOUNDING_LIMIT) * 100);
-    const bar = document.getElementById('foundingBarFill');
-    const cnt = document.getElementById('foundingCount');
-    const action = document.getElementById('foundingAction');
-    const btn = document.getElementById('foundingBtn');
-    if (bar) bar.style.width = pct + '%';
-    if (cnt) cnt.textContent = claimed + ' of ' + FOUNDING_LIMIT + ' spots claimed';
-    if (btn) btn.setAttribute('href', FOUNDING_PAYMENT_URL);
-    if (action && left <= 0){
-      action.innerHTML = '<div class="founding-full">🏅 All ' + FOUNDING_LIMIT + ' founding spots are claimed — thank you!</div>';
-    }
-  })();
+  // The small line under a supporter's name on the leaderboard.
+  function supporterCaption(name){
+    const title = supporterTitle(name);
+    return title ? '<div class="founder-caption">' + title + '</div>' : '';
+  }
   // Offered only to signed-in players, once their official game is saved.
-  // (The gold badge still works for anyone added to SUPPORTERS above.)
-  function showFoundingOffer(){
-    if (!account || isFounder(account.name) || !FOUNDING_PAYMENT_URL || SUPPORTERS.length >= FOUNDING_LIMIT) return;
+  function showSupporterOffer(){
+    if (!account || supporterTitle(account.name)) return;
+    document.getElementById('foundingBtn').href = SUPPORTER_PAYMENT_URL;
     document.getElementById('foundingCard').style.display = 'block';
   }
   let account = null;
@@ -3288,7 +3279,7 @@
         const isMe = account && row.user_id === account.id;
         const streak = row.current_streak || 0;
         return '<tr' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
-          renderName(row.name) + (isFounder(row.name) ? '<div class="founder-caption">Founding Supporter</div>' : '') + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">$' +
+          renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">$' +
           Number(row.savings).toFixed(2) + '</td></tr>';
       }).join('');
       if (account && !data.some(r => r.user_id === account.id)){
@@ -3320,7 +3311,7 @@
         const alive = (row.last_played_hand || 0) >= hn - 1;
         const cur = alive ? (row.current_streak || 0) : 0;
         return '<tr' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
-          renderName(row.name) + (isFounder(row.name) ? '<div class="founder-caption">Founding Supporter</div>' : '') + '</td><td class="lb-streak">' + (cur > 0 ? '🔥 ' + cur : '—') + '</td><td class="lb-score">best: ' +
+          renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (cur > 0 ? '🔥 ' + cur : '—') + '</td><td class="lb-score">best: ' +
           (row.longest_streak || 0) + '</td></tr>';
       }).join('');
       if (account && !data.some(r => r.user_id === account.id)){
@@ -3349,7 +3340,7 @@
       const isMe = account && row.user_id === account.id;
       const streak = row.current_streak || 0;
       return '<tr' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
-        renderName(row.name) + (isFounder(row.name) ? '<div class="founder-caption">Founding Supporter</div>' : '') + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">' +
+        renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">' +
         Number(row.combined_score).toFixed(0) + ' pts</td></tr>';
     }).join('');
     if (account && !data.some(r => r.user_id === account.id)){
@@ -3503,7 +3494,7 @@
       tiles: getTileTypeEmojis()
     };
     revealOfficialShare();
-    showFoundingOffer();
+    showSupporterOffer();
     if (activeChallenge && activeChallenge.hn === hn) showChallengeOutcome(savedScore);
 
     await renderLeaderboard(hn);
