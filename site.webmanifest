@@ -4,6 +4,7 @@
   "description": "A new free daily word game, every midnight",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0B1220",
   "theme_color": "#E3B23C",
   "icons": [

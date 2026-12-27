@@ -50,6 +50,17 @@ build and posts yesterday's card and `post.txt` to the Voweluable Page.
 - "Re-check every past record" in the same menu audits all of them and posts nothing.
 - "Check the connection" in the same menu tests the token without posting.
 
+## Facebook Reels
+`.github/workflows/reels.yml` runs `scripts/facebook_reel.py`. To schedule a Reel, add two
+files to `reels/`, named for the Eastern publish time: `2026-12-27-1700.mp4` (vertical,
+3 to 90 seconds) and `2026-12-27-1700.txt` (the caption). Once they are on `main`, the
+Reel is handed to Facebook, which publishes it at that time.
+- Merge at least 20 minutes, and at most 29 days, before the publish time.
+- To change or cancel one after that, use Meta Business Suite. Editing the files does nothing.
+- A Reel is never sent twice: each one gets a `reel/<name>` tag, and a Reel whose caption
+  is already on the Page is skipped.
+- Files in `reels/` are public on the site as soon as they are merged.
+
 ## Challenge scores
 A signed-in player's first try at a past board (from a challenge link) goes on that day's
 Challenge scores list: after the round in `index.html`, and on the day's archive page via
