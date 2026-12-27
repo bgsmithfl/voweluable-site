@@ -1057,6 +1057,10 @@
   /* Player avatars */
   .avatar{width:28px; height:28px; flex:none; border-radius:50%; display:block;}
   .avatar-initial{display:flex; align-items:center; justify-content:center; box-sizing:border-box; background:#2a3852; border:1px solid rgba(245,239,224,0.25); color:var(--cream); font-size:13px; font-weight:700;}
+  .avatar-framed{position:relative; display:flex; align-items:center; justify-content:center; width:36px; height:36px; flex:none;}
+  .avatar-frame{position:absolute; inset:0; width:100%; height:100%;}
+  .saver-badge{display:block; width:fit-content; margin-top:3px; padding:1px 7px; border:1px solid #3fd08a; border-radius:99px; background:#0f3d2b; color:#7df0b8; font-size:11px; font-weight:700; white-space:nowrap;}
+  .saver-goal{margin:6px 0 0; text-align:left; font-size:13px; color:var(--muted);}
   .lb-who{display:flex; align-items:center; gap:8px;}
   .avatar-toggle{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:14px;}
   .avatar-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; max-width:320px;}
@@ -1197,6 +1201,16 @@
   <symbol id="av-tiger" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-tiger)"/><circle cx="16" cy="18" r="7" fill="#f59331"/><circle cx="48" cy="18" r="7" fill="#f59331"/><circle cx="16" cy="18" r="3.5" fill="#fffaf0"/><circle cx="48" cy="18" r="3.5" fill="#fffaf0"/><ellipse cx="32" cy="34" rx="21" ry="20" fill="#f9a03f"/><path d="M32 14V22M25.5 15.500L27 21.500M38.5 15.500L37 21.500M11.5 32H18M12.5 39L18.5 37.500M52.5 32H46M51.5 39L45.5 37.5" stroke="#0b1220" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="32" cy="43.5" rx="10.5" ry="8" fill="#fffaf0"/><circle cx="24" cy="31" r="3.2" fill="#0b1220"/><circle cx="40" cy="31" r="3.2" fill="#0b1220"/><circle cx="25.12" cy="29.88" r="1.056" fill="#fff"/><circle cx="41.12" cy="29.88" r="1.056" fill="#fff"/><path d="M28.5 38.500H35.500L32 42.500Z" fill="#0b1220"/><path d="M28 45q4 4.6 8 0" fill="none" stroke="#0b1220" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
 </defs></svg>
 
+<!-- Savings frames: rings around an avatar (see SAVINGS_REWARDS) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="frbg-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#f0b48a"/><stop offset="0.33" stop-color="#a8602f"/><stop offset="0.67" stop-color="#dd9562"/><stop offset="1.00" stop-color="#74401d"/></linearGradient>
+  <symbol id="frame-bronze" viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="none" stroke="#4a2811" stroke-width="8"/><circle cx="40" cy="40" r="35" fill="none" stroke="url(#frbg-bronze)" stroke-width="6"/></symbol>
+  <linearGradient id="frbg-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.33" stop-color="#aab4c0"/><stop offset="0.67" stop-color="#f3f6f9"/><stop offset="1.00" stop-color="#8791a0"/></linearGradient>
+  <symbol id="frame-silver" viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="none" stroke="#4d5766" stroke-width="8"/><circle cx="40" cy="40" r="35" fill="none" stroke="url(#frbg-silver)" stroke-width="6"/></symbol>
+  <linearGradient id="frbg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#fff0b0"/><stop offset="0.33" stop-color="#e3a92c"/><stop offset="0.67" stop-color="#ffe27a"/><stop offset="1.00" stop-color="#a86f12"/></linearGradient>
+  <symbol id="frame-gold" viewBox="0 0 80 80"><g fill="#8a5a0c"><circle cx="40.0" cy="4.0" r="3.6"/><circle cx="51.1" cy="5.8" r="3.6"/><circle cx="61.2" cy="10.9" r="3.6"/><circle cx="69.1" cy="18.8" r="3.6"/><circle cx="74.2" cy="28.9" r="3.6"/><circle cx="76.0" cy="40.0" r="3.6"/><circle cx="74.2" cy="51.1" r="3.6"/><circle cx="69.1" cy="61.2" r="3.6"/><circle cx="61.2" cy="69.1" r="3.6"/><circle cx="51.1" cy="74.2" r="3.6"/><circle cx="40.0" cy="76.0" r="3.6"/><circle cx="28.9" cy="74.2" r="3.6"/><circle cx="18.8" cy="69.1" r="3.6"/><circle cx="10.9" cy="61.2" r="3.6"/><circle cx="5.8" cy="51.1" r="3.6"/><circle cx="4.0" cy="40.0" r="3.6"/><circle cx="5.8" cy="28.9" r="3.6"/><circle cx="10.9" cy="18.8" r="3.6"/><circle cx="18.8" cy="10.9" r="3.6"/><circle cx="28.9" cy="5.8" r="3.6"/></g><circle cx="40" cy="40" r="35" fill="none" stroke="url(#frbg-gold)" stroke-width="6.5"/><g fill="#8a5a0c" opacity=".7"><circle cx="40.0" cy="5.0" r="1.5"/><circle cx="50.8" cy="6.7" r="1.5"/><circle cx="60.6" cy="11.7" r="1.5"/><circle cx="68.3" cy="19.4" r="1.5"/><circle cx="73.3" cy="29.2" r="1.5"/><circle cx="75.0" cy="40.0" r="1.5"/><circle cx="73.3" cy="50.8" r="1.5"/><circle cx="68.3" cy="60.6" r="1.5"/><circle cx="60.6" cy="68.3" r="1.5"/><circle cx="50.8" cy="73.3" r="1.5"/><circle cx="40.0" cy="75.0" r="1.5"/><circle cx="29.2" cy="73.3" r="1.5"/><circle cx="19.4" cy="68.3" r="1.5"/><circle cx="11.7" cy="60.6" r="1.5"/><circle cx="6.7" cy="50.8" r="1.5"/><circle cx="5.0" cy="40.0" r="1.5"/><circle cx="6.7" cy="29.2" r="1.5"/><circle cx="11.7" cy="19.4" r="1.5"/><circle cx="19.4" cy="11.7" r="1.5"/><circle cx="29.2" cy="6.7" r="1.5"/></g></symbol>
+</defs></svg>
+
 <div class="header-bar">
 <header>
   <img class="brand-banner" src="banner.webp" width="2169" height="725" alt="Voweluable — where vowels cost fake money">
@@ -1217,6 +1231,7 @@
       <!-- Shown once sql/player_avatars.sql has been run (see showMyAvatar). -->
       <div id="avatarBox" style="display:none;">
         <button type="button" class="link-btn avatar-toggle" id="avatarToggle" aria-expanded="false" aria-controls="avatarPicker"></button>
+        <p class="saver-goal" id="saverGoal"></p>
         <div id="avatarPicker" style="display:none;">
           <div class="avatar-grid" id="avatarGrid"></div>
           <div class="acct-error" id="avatarError"></div>
@@ -1352,7 +1367,7 @@
     <p class="shop-hint" style="margin-top:6px;">This pricing is officially known as <b>the Tater Rule</b> — adopted September 2026, after one player broke the all-time record four times in three weeks and the vowel market had to answer for it.</p>
     <p><b>Scoring:</b> word length pays off fast — 3 letters: 10 pts, 4 letters: 25 pts, 5 letters: 50 pts, 6 letters: 90 pts, 7 letters: 150 pts (the max, using every tile).</p>
     <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3 left over = 5 pts, $4 = 13 pts, $5 or more = 25 pts (the cap — saving beyond $5 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
-    <p><b>Under $3 leftover? It goes in your savings bank. 🏦</b> Small change earns no bonus points, but in official games it's deposited into your lifetime savings — a running total that never resets. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. (Savings are bragging rights only — they can never be spent on vowels.)</p>
+    <p><b>Under $3 leftover? It goes in your savings bank. 🏦</b> Small change earns no bonus points, but in official games it's deposited into your lifetime savings — a running total that never resets. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $5, silver at $15, gold at $40</b>. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
     </details>
   </div>
@@ -1643,13 +1658,34 @@
       ? '<svg class="avatar" aria-hidden="true"><use href="#av-' + key + '"></use></svg>'
       : '<span class="avatar avatar-initial" aria-hidden="true">' + escHtml(Array.from(String(name || '?').trim())[0] || '?').toUpperCase() + '</span>';
   }
-  // Fetches any avatars not seen yet. False if they can't be loaded.
+  // Lifetime savings earn a frame around the avatar. Looks only, highest first.
+  const SAVINGS_REWARDS = [
+    { at: 40, frame: 'gold', badge: 'Top Saver' },
+    { at: 15, frame: 'silver' },
+    { at: 5, frame: 'bronze' },
+  ];
+  const savingsOf = new Map();   // user id -> lifetime savings
+  function savingsReward(amount){ return SAVINGS_REWARDS.find(r => amount >= r.at) || null; }
+  function rewardFor(id){
+    return savingsReward(account && account.id === id ? account.savings : savingsOf.get(id) || 0);
+  }
+  function framedAvatarHtml(id, name){
+    const reward = rewardFor(id);
+    return '<span class="avatar-framed">' + avatarHtml(avatarOf.get(id), name) +
+      (reward ? '<svg class="avatar-frame" role="img" aria-label="' + reward.frame + ' savings frame"><use href="#frame-' + reward.frame + '"></use></svg>' : '') +
+      '</span>';
+  }
+  // Fetches any avatars and savings not seen yet. False if avatars can't be loaded.
   async function loadAvatars(ids){
     const missing = [...new Set(ids)].filter(id => id && !avatarOf.has(id));
     if (!missing.length) return true;
     try{
-      const { data, error } = await sbClient.from('player_avatars').select('user_id, avatar').in('user_id', missing);
+      const [{ data, error }, saved] = await Promise.all([
+        sbClient.from('player_avatars').select('user_id, avatar').in('user_id', missing),
+        sbClient.from('profiles').select('id, savings').in('id', missing),
+      ]);
       if (error) return false;
+      (saved.data || []).forEach(row => savingsOf.set(row.id, Number(row.savings) || 0));
       missing.forEach(id => { if (!avatarOf.has(id)) avatarOf.set(id, ''); });
       data.forEach(row => avatarOf.set(row.user_id, row.avatar));
       return true;
@@ -1672,8 +1708,11 @@
         cell.append(who);
       } else {
         who.firstElementChild.remove();
+        who.querySelectorAll('.saver-badge').forEach(el => el.remove());
       }
-      who.insertAdjacentHTML('afterbegin', avatarHtml(avatarOf.get(tr.dataset.uid), who.textContent));
+      who.insertAdjacentHTML('afterbegin', framedAvatarHtml(tr.dataset.uid, who.textContent));
+      const reward = rewardFor(tr.dataset.uid);
+      if (reward && reward.badge) who.lastElementChild.insertAdjacentHTML('beforeend', '<span class="saver-badge">🏦 ' + reward.badge + '</span>');
     });
   }
   // The signed-in player's own avatar and the picker under their name.
@@ -1681,7 +1720,10 @@
     const me = account;
     if (!me || !await loadAvatars([me.id]) || account !== me) return;
     const mine = avatarOf.get(me.id);
-    document.getElementById('avatarToggle').innerHTML = avatarHtml(mine, me.name) +
+    const next = SAVINGS_REWARDS.filter(r => r.at > me.savings).pop();
+    document.getElementById('saverGoal').textContent = '🏦 Savings bank: $' + me.savings.toFixed(2) +
+      (next ? '. Next: a ' + next.frame + ' frame at $' + next.at + '.' : '. You have the top frame!');
+    document.getElementById('avatarToggle').innerHTML = framedAvatarHtml(me.id, me.name) +
       (mine ? 'Change your avatar' : 'Pick a free avatar');
     document.getElementById('avatarGrid').innerHTML = AVATARS.map(key =>
       '<button type="button" class="avatar-pick" data-avatar="' + key + '" aria-pressed="' + (key === mine) + '">' +
@@ -3686,6 +3728,11 @@
       if (typeof savingsDeposited === 'number' && savingsDeposited > 0){
         resultText.textContent += ' — and $' + savingsDeposited.toFixed(2) +
           ' went into your savings bank 🏦 (total: $' + (account.savings || 0).toFixed(2) + ')';
+        const reward = savingsReward(account.savings);
+        if (reward && reward !== savingsReward(account.savings - savingsDeposited)){
+          resultText.textContent += '. You earned a ' + reward.frame + ' frame for your avatar!';
+        }
+        showMyAvatar();
       }
     } else {
       resultText.textContent = 'This round scored ' + combinedScore.toFixed(0) +
