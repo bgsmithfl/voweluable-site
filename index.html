@@ -1094,6 +1094,13 @@
   .founding-sub{font-size:12.5px; color:var(--muted); line-height:1.5; margin-bottom:12px;}
   .founding-btn{display:block; text-align:center; background:linear-gradient(180deg,#f3cb67 0%, #e3b23c 52%, #c2922c 100%); color:var(--ink); text-decoration:none; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; padding:11px 18px; border-radius:10px; box-shadow:0 4px 0 #9a7220, 0 7px 14px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.55); transition:transform 0.08s ease, box-shadow 0.08s ease;}
   .founding-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #9a7220, 0 3px 8px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.5);}
+  /* Homepage card for The Winning Guide */
+  .guide-card{ display:flex; gap:16px; align-items:center; }
+  .guide-card img{ flex:none; width:96px; height:auto; border-radius:5px; border:1px solid rgba(245,239,224,0.22); box-shadow:0 6px 14px rgba(0,0,0,0.45); }
+  .guide-card > div{ flex:1; min-width:0; }
+  .guide-card h2{ font-family:'Space Grotesk',sans-serif; font-size:18px; line-height:1.25; color:var(--gold); margin:0 0 4px; }
+  .guide-card .founding-sub{ font-size:14px; margin:0 0 10px; }
+  .guide-card .founding-note{ font-size:12px; line-height:1.4; }
   .founding-note{font-size:11px; color:var(--muted); text-align:center; margin-top:8px;}
   /* ===== Phone turned sideways: board on the left, everything else beside it =====
      min-width keeps an upright phone with its keyboard open (which also counts
@@ -1307,6 +1314,17 @@
     <div class="shop-hint" id="lockedChallengeCopied" style="display:none; margin-top:6px;"></div>
     <button class="acct-btn" id="lockedShareResultBtn" style="width:100%; margin-top:8px;">📋 Share your result</button>
     <button class="acct-btn" id="lockedFbShareBtn" style="width:100%; margin-top:8px;">📘 Share to Facebook</button>
+  </div>
+
+  <!-- Hidden for players who already have the guide or badge: see renderGuideCard. -->
+  <div class="founding-card guide-card" id="guideCard" style="display:none;">
+    <img src="winning-guide-cover.webp" width="264" height="342" alt="Cover of The Winning Guide">
+    <div>
+      <h2>Want a higher score?</h2>
+      <p class="founding-sub"><strong>The Winning Guide</strong> shows you which vowels to buy and where the big words hide. An 11-page PDF.</p>
+      <a class="founding-btn" id="guideBtn" href="#" target="_blank" rel="noopener">Get the guide — $4.99 →</a>
+      <div class="founding-note" id="guideGuestNote">No account yet? At checkout, type the player name you plan to use.</div>
+    </div>
   </div>
 
   <div class="how-panel" id="howPanel">
@@ -1779,6 +1797,12 @@
     document.getElementById('foundingBtn').href = SUPPORTER_PAYMENT_URL;
     document.getElementById('foundingCard').style.display = 'block';
   }
+  function renderGuideCard(){
+    const owned = !!account && !!supporterTitle(account.name);
+    document.getElementById('guideBtn').href = SUPPORTER_PAYMENT_URL;
+    document.getElementById('guideGuestNote').style.display = account ? 'none' : '';
+    document.getElementById('guideCard').style.display = owned ? 'none' : '';
+  }
   let account = null;
   let gameMode = null;
   let pendingName = null;
@@ -1938,6 +1962,7 @@
 
   function renderAccountUI(){
     placeAccountPanel();
+    renderGuideCard();
     if (window.renderScoreToBeat) window.renderScoreToBeat();
     document.getElementById('statusBox').style.display = account ? 'block' : 'none';
     document.getElementById('signInPrompt').style.display = account ? 'none' : '';
