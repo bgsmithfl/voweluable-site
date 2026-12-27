@@ -1098,6 +1098,14 @@
     <div id="challengeBannerText"></div>
     <button class="acct-btn" id="challengePlayBtn" style="width:100%; margin-top:10px;">⚔️ Play this board</button>
     <div class="shop-hint" id="challengeBannerNote" style="display:none; margin-top:8px;"></div>
+    <button id="challengeListBtn" aria-expanded="false" aria-controls="challengeList" style="display:none; margin:8px auto 0; padding:6px 10px; background:none; border:0; color:var(--gold); font:inherit; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer;">See challenge scores</button>
+    <div id="challengeList" style="display:none; margin-top:8px; text-align:left;">
+      <div class="shop-hint" id="challengeListNote" style="margin:0; text-align:center;"></div>
+      <table class="lb-table" id="challengeListTable" style="display:none;">
+        <thead><tr><th>#</th><th>Player</th><th>Score</th></tr></thead>
+        <tbody id="challengeListBody"></tbody>
+      </table>
+    </div>
   </div>
 
 <div class="champ-banner">
@@ -3008,24 +3016,54 @@
     'unsaved': "Couldn't save this round to the list."
   };
 
-  async function renderChallengeBoard(round, status){
-    let rows = null;
+  // That day's list, best first, or null if it can't be loaded.
+  async function loadChallengeScores(hn){
     try {
-      const { data, error } = await sbClient.rpc('challenge_board', { p_hand: round.hn });
-      if (!error) rows = data || [];
-    } catch(e){}
+      const { data, error } = await sbClient.rpc('challenge_board', { p_hand: hn });
+      return error ? null : data || [];
+    } catch(e){ return null; }
+  }
+
+  // Top 10, plus the player's own row when it is further down.
+  function challengeRowsHtml(rows){
+    return rows.filter((row, i) => i < 10 || row.is_me).map(row =>
+      '<tr' + (row.is_me ? ' class="me"' : '') + '><td class="lb-rank">' + row.place + '</td><td>' + renderName(row.name) +
+      (row.is_me ? ' (you)' : '') + '</td><td class="lb-score">' + row.score + ' pts</td></tr>').join('');
+  }
+
+  // "See challenge scores" in the challenge box: the list without playing a round.
+  document.getElementById('challengeListBtn').addEventListener('click', async () => {
+    if (!activeChallenge) return;
+    const btn = document.getElementById('challengeListBtn');
+    const box = document.getElementById('challengeList');
+    const note = document.getElementById('challengeListNote');
+    const table = document.getElementById('challengeListTable');
+    const open = box.style.display === 'none';
+    box.style.display = open ? 'block' : 'none';
+    btn.textContent = open ? 'Hide challenge scores' : 'See challenge scores';
+    btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    table.style.display = 'none';
+    note.textContent = 'Loading…';
+    note.style.display = 'block';
+    const rows = await loadChallengeScores(activeChallenge.hn);
+    note.textContent = !rows ? "Couldn't load the scores. Check your connection and try again."
+      : rows.length ? '' : 'No challenge scores yet. Be the first!';
+    note.style.display = note.textContent ? 'block' : 'none';
+    document.getElementById('challengeListBody').innerHTML = challengeRowsHtml(rows || []);
+    table.style.display = rows && rows.length ? '' : 'none';
+  });
+
+  async function renderChallengeBoard(round, status){
+    const rows = await loadChallengeScores(round.hn);
     if (challengeTry !== round) return;            // they moved on while it loaded
     if (!rows && status !== 'unsaved') return;   // list unavailable: say nothing
     // Saved after all, and only the reply was lost.
     if (status === 'unsaved' && rows && rows.some(row => row.is_me)) status = 'saved';
     document.getElementById('challengeBoardHeading').textContent = 'Challenge scores — #' + displayGameNumber(round.hn);
     document.getElementById('challengeBoardNote').textContent = CHALLENGE_NOTES[status] || '';
-    // Top 10, plus the player's own row when it is further down.
-    const shown = (rows || []).filter((row, i) => i < 10 || row.is_me);
-    document.getElementById('challengeBoardBody').innerHTML = shown.map(row =>
-      '<tr' + (row.is_me ? ' class="me"' : '') + '><td class="lb-rank">' + row.place + '</td><td>' + renderName(row.name) +
-      (row.is_me ? ' (you)' : '') + '</td><td class="lb-score">' + row.score + ' pts</td></tr>').join('');
-    document.getElementById('challengeBoardTable').style.display = shown.length ? '' : 'none';
+    document.getElementById('challengeBoardBody').innerHTML = challengeRowsHtml(rows || []);
+    document.getElementById('challengeBoardTable').style.display = rows && rows.length ? '' : 'none';
     document.getElementById('challengeBoard').style.display = 'block';
     // Yesterday's archive page is only built overnight, so link once it exists.
     const official = document.getElementById('challengeBoardOfficial');
@@ -3088,6 +3126,7 @@
         const note = document.getElementById('challengeBannerNote');
         note.textContent = "If you're signed in, your first try goes on this day's Challenge scores list. Replays don't count.";
         note.style.display = 'block';
+        document.getElementById('challengeListBtn').style.display = 'block';
       }
       document.getElementById('challengeBanner').style.display = 'block';
     } catch(e){ /* a bad link never breaks the page */ }
