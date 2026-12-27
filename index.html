@@ -1023,6 +1023,7 @@
   .remind-card{ background:linear-gradient(180deg,#1b2840 0%, #111a2c 100%); border:1px solid rgba(227,178,60,0.35); border-radius:14px; padding:16px 18px; margin-bottom:20px; color:var(--cream); }
   .remind-card h2{ margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--gold); }
   .remind-card .shop-hint{ margin:0 0 12px; }
+  #roundShareNote, #challengeCopied, #lockedChallengeCopied{ color:var(--gold); font-weight:700; font-size:14px; text-align:center; overflow-wrap:anywhere; }
   /* Founding Supporter CTA card */
   .founding-card{
     background:linear-gradient(180deg,#1b2840 0%, #111a2c 100%);
@@ -2827,18 +2828,26 @@
       '?c=' + hn + '&s=' + Math.round(score) + '&by=' + encodeURIComponent(by);
   }
 
+  // Phones and tablets get their share sheet. Computers copy instead: the
+  // Windows and Mac share windows don't offer Facebook or a plain copy.
+  function useShareSheet(){
+    if (!navigator.share) return false;
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);   // iPads can report as Macs
+  }
+
   async function shareChallenge(hn, score, noteEl){
     const link = buildChallengeLink(hn, score);
     const text = '⚔️ I scored ' + Math.round(score) + ' pts on Voweluable #' + displayGameNumber(hn) +
       ' — think you can beat me? ' + link;
-    if (navigator.share){
+    if (useShareSheet()){
       try { await navigator.share({ title: 'Voweluable challenge', text: text }); return; } catch(e){ /* cancelled or unsupported: fall through */ }
     }
     try {
       await navigator.clipboard.writeText(text);
-      if (noteEl){ noteEl.textContent = '✅ Challenge link copied — paste it to a friend!'; noteEl.style.display = 'block'; }
+      if (noteEl){ noteEl.textContent = '✅ Link copied! Paste it into Facebook, a text or an email.'; noteEl.style.display = 'block'; }
     } catch(e){
-      if (noteEl){ noteEl.textContent = link; noteEl.style.display = 'block'; }
+      if (noteEl){ noteEl.textContent = 'Copy this link: ' + link; noteEl.style.display = 'block'; }
     }
   }
 
@@ -2897,13 +2906,13 @@
     if (!lastChallengeRound) return;
     const text = buildChallengeShareText(lastChallengeRound);
     const note = document.getElementById('roundShareNote');
-    if (navigator.share){
+    if (useShareSheet()){
       try { await navigator.share({ text: text }); return; }
       catch(e){ if (e && e.name === 'AbortError') return; /* unsupported: fall through */ }
     }
     try {
       await navigator.clipboard.writeText(text);
-      note.textContent = '✅ Result copied — paste it anywhere!';
+      note.textContent = '✅ Result copied! Paste it into Facebook, a text or an email.';
     } catch(e){
       note.textContent = text;
     }
@@ -3393,7 +3402,7 @@
     const text = buildShareText();
     if (!text) return;
 
-    if (navigator.share){
+    if (useShareSheet()){
       try{
         await navigator.share({ text: text });
         return;
@@ -3404,8 +3413,8 @@
 
     try{
       await navigator.clipboard.writeText(text);
-      btn.textContent = '✅ Copied to clipboard!';
-      setTimeout(() => { btn.textContent = originalLabel; }, 2000);
+      btn.textContent = '✅ Copied! Now paste it anywhere';
+      setTimeout(() => { btn.textContent = originalLabel; }, 3500);
     } catch(e){
       btn.textContent = "Couldn't copy — select the text above manually";
       setTimeout(() => { btn.textContent = originalLabel; }, 3000);
@@ -3619,7 +3628,7 @@
       const arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       const file = new File([arr], 'voweluable-result.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })){
+      if (useShareSheet() && navigator.canShare && navigator.canShare({ files: [file] })){
         await navigator.share({ files: [file], title: 'Voweluable', text: buildShareText() });
         return;
       }
