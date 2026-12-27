@@ -743,7 +743,6 @@
     border:1px solid rgba(245,239,224,0.1);
     border-radius:14px;
     padding:16px 18px;
-    margin-top:16px;
     margin-bottom:20px;
   }
   .leaderboard-panel h2{
@@ -754,7 +753,12 @@
     margin:0 0 12px;
     text-transform:uppercase;
   }
-  .lb-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .leaderboard-panel .lb-target{ margin:0 0 6px; font-size:18px; line-height:1.35; }
+  .lb-target b{ color:var(--gold); }
+  .lb-collapsed .lb-tabs, .lb-collapsed thead, .lb-collapsed .founder-caption, .lb-collapsed tbody tr:nth-child(n+4):not(.me):not(.lb-gap){ display:none; }
+  .lb-more{ display:none; font-size:14px; margin-top:4px; }
+  .lb-collapsed .lb-more{ display:block; }
+  .lb-table{width:100%; border-collapse:collapse; font-size:14px;}
   .lb-table th{
     text-align:left;
     color:var(--muted);
@@ -1122,6 +1126,23 @@
     </div>
   </div>
 
+  <div class="leaderboard-panel lb-collapsed" id="lbPanel">
+    <h2 id="lbHeading">Today's leaderboard</h2>
+    <p class="lb-target" id="lbTarget" style="display:none;"></p>
+    <div class="lb-tabs">
+      <button class="lb-tab active" id="lbTabScores">Today's Scores</button>
+      <button class="lb-tab" id="lbTabStreaks">Longest Streaks</button>
+      <button class="lb-tab" id="lbTabSavers">Top Savers</button>
+    </div>
+    <table class="lb-table">
+      <thead><tr><th>#</th><th>Player</th><th>Streak</th><th id="lbHeadScore">Score</th></tr></thead>
+      <tbody id="lbTableBody">
+        <tr><td colspan="4" class="shop-hint">Loading today's scores…</td></tr>
+      </tbody>
+    </table>
+    <button type="button" class="link-btn lb-more" id="lbMoreBtn">See all scores, streaks and savers</button>
+  </div>
+
 <div class="choice-panel" id="choicePanel">
     <h1 class="home-pitch">The daily word game where vowels cost fake money</h1>
     <p class="home-pitch-sub">Spend $10 in Vowel Bucks on vowels, then make as many words as you can in 3 minutes.</p>
@@ -1255,21 +1276,6 @@
   </div>
 
   
-
-  <div class="leaderboard-panel">
-    <h2 id="lbHeading">Today's leaderboard — Voweluable #...</h2>
-    <div class="lb-tabs">
-      <button class="lb-tab active" id="lbTabScores">Today's Scores</button>
-      <button class="lb-tab" id="lbTabStreaks">Longest Streaks</button>
-      <button class="lb-tab" id="lbTabSavers">Top Savers</button>
-    </div>
-    <table class="lb-table">
-      <thead><tr><th>#</th><th>Player</th><th>Streak</th><th id="lbHeadScore">Score</th></tr></thead>
-      <tbody id="lbTableBody">
-        <tr><td colspan="4" class="shop-hint">Loading today's scores…</td></tr>
-      </tbody>
-    </table>
-  </div>
 
   <!-- Moves up under the play buttons while a sign-in needs attention: see placeAccountPanel. -->
   <div id="acctHome"></div>
@@ -1686,6 +1692,7 @@
 
   function renderAccountUI(){
     placeAccountPanel();
+    if (window.renderScoreToBeat) window.renderScoreToBeat();
     document.getElementById('statusBox').style.display = account ? 'block' : 'none';
     document.getElementById('signInPrompt').style.display = account ? 'none' : '';
     document.getElementById('newHereNote').style.display = account ? 'none' : '';
@@ -2502,7 +2509,7 @@
   document.getElementById('handLabelHeader').textContent = 'Voweluable #' + displayGameNumber(handNumber());
   document.getElementById('billSerialTR').textContent = formatBillSerial(handNumber());
   document.getElementById('billSerialBL').textContent = formatBillSerial(handNumber());
-  document.getElementById('lbHeading').textContent = "Today's leaderboard — Voweluable #" + displayGameNumber(handNumber());
+  document.getElementById('lbHeading').textContent = "Today's leaderboard";
 
   accountReady = loadAccount().catch(() => {});
   renderChampBanner();
@@ -2799,6 +2806,8 @@
           showChallengeOutcome(total);
           if (window.vbChallengeFinished) window.vbChallengeFinished();
           showChallengeShare(total);
+          try { localStorage.setItem('vb_link_played_' + currentRoundHn, '1'); } catch(e){}
+          placeChallengeBanner();
           finishChallengeTry(currentRoundHn, foundWords.map(w => w.word), BUDGET - moneySpent());
           if (activeChallenge && activeChallenge.hn === handNumber()){
             try { localStorage.setItem('vb_challenge_played_' + activeChallenge.hn, '1'); } catch(e){}
@@ -2883,6 +2892,12 @@
   // hand number, so links work forever; today's board is guarded (see
   // challengeLockedToday) so a guest can't preview it and then play official.
   let activeChallenge = null;
+  // A friend's challenge link opens with their challenge on top. Once that board
+  // has been played, the box drops below today's leaderboard and play buttons.
+  function placeChallengeBanner(){
+    try { if (localStorage.getItem('vb_link_played_' + activeChallenge.hn) !== '1') return; } catch(e){ return; }
+    document.getElementById('howPanel').before(document.getElementById('challengeBanner'));
+  }
 
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3167,6 +3182,7 @@
         document.getElementById('challengeListBtn').style.display = 'block';
       }
       document.getElementById('challengeBanner').style.display = 'block';
+      placeChallengeBanner();
     } catch(e){ /* a bad link never breaks the page */ }
   })();
 
@@ -3261,6 +3277,25 @@
     } catch(e){ /* pinned row is a nice-to-have — never break the board over it */ }
   }
 
+  // The line under the heading: today's score to beat. undefined = not loaded, null = no scores yet.
+  let todaysLeader;
+  function renderScoreToBeat(){
+    const el = document.getElementById('lbTarget');
+    el.style.display = todaysLeader === undefined ? 'none' : 'block';
+    if (todaysLeader === undefined) return;
+    if (!todaysLeader){ el.textContent = 'Play now and set the score to beat.'; return; }
+    const pts = '<b>' + Number(todaysLeader.combined_score).toFixed(0) + '</b>';
+    const name = '<b>' + escapeHtml(todaysLeader.name) + '</b>';
+    const played = guestResultToday() || document.querySelector('#lbTableBody tr.me');
+    el.innerHTML = account && todaysLeader.user_id === account.id ? "You're in the lead with " + pts + '. Challenge a friend to beat it!' :
+      played ? name + ' leads today with ' + pts + '.' :
+      '⚔️ Can you beat ' + name + "'s " + pts + '?';
+  }
+  window.renderScoreToBeat = renderScoreToBeat;   // renderAccountUI lives in another scope
+  document.getElementById('lbMoreBtn').addEventListener('click', () => {
+    document.getElementById('lbPanel').classList.remove('lb-collapsed');
+  });
+
   async function renderLeaderboard(hn, mode){
     mode = mode || 'scores';
     const scoreHead = document.getElementById('lbHeadScore');
@@ -3341,7 +3376,9 @@
       tbody.innerHTML = '<tr><td colspan="4" class="shop-hint">Couldn\'t load the leaderboard: ' + formatSupaError(error) + '</td></tr>';
       return;
     }
+    todaysLeader = data && data[0] || null;
     if (!data || data.length === 0){
+      renderScoreToBeat();
       tbody.innerHTML = '<tr><td colspan="4" class="shop-hint">No scores yet today — be the first!</td></tr>';
       return;
     }
@@ -3355,6 +3392,7 @@
     if (account && !data.some(r => r.user_id === account.id)){
       await appendMyRankRow(tbody, 'scores', hn);
     }
+    renderScoreToBeat();
   }
 
   function setLbTab(activeId){
