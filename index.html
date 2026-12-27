@@ -2320,7 +2320,10 @@
       }).then(() => {}, () => {});
     } catch(e){ /* telemetry is never load-bearing */ }
   }
-  function logPracticeRound(){ logPracticeEvent('end'); }
+  function logPracticeRound(){
+    logPracticeEvent('end');
+    if (window.vbGameFinished) window.vbGameFinished();
+  }
 
   // Savings bank: leftover Vowel Bucks under $3 earn no bonus points, so they
   // get deposited to the player's lifetime savings instead. Official rounds
