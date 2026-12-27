@@ -1058,6 +1058,16 @@
   .remind-card h2{ margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--gold); }
   .remind-card .shop-hint{ margin:0 0 12px; }
   #roundShareNote, #challengeCopied, #lockedChallengeCopied, #homeChallengeNote{ color:var(--gold); font-weight:700; font-size:14px; text-align:center; overflow-wrap:anywhere; }
+  /* Player avatars */
+  .avatar{width:28px; height:28px; flex:none; border-radius:50%; display:block;}
+  .avatar-initial{display:flex; align-items:center; justify-content:center; box-sizing:border-box; background:#2a3852; border:1px solid rgba(245,239,224,0.25); color:var(--cream); font-size:13px; font-weight:700;}
+  .lb-who{display:flex; align-items:center; gap:8px;}
+  .avatar-toggle{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:14px;}
+  .avatar-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; max-width:320px;}
+  .avatar-pick{background:none; border:2px solid transparent; border-radius:12px; padding:6px 2px; color:var(--cream); font:inherit; font-size:13px; cursor:pointer;}
+  .avatar-pick .avatar{width:52px; height:52px; margin:0 auto 4px;}
+  .avatar-pick[aria-pressed="true"]{border-color:var(--gold); background:rgba(227,178,60,0.12);}
+  .avatar-pick:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
   /* Voweluable Supporter offer card */
   .founding-card{
     background:linear-gradient(180deg,#1b2840 0%, #111a2c 100%);
@@ -1086,6 +1096,25 @@
     <text x="12" y="17.6" text-anchor="middle" font-family="'Space Grotesk',sans-serif" font-weight="800" font-size="15" fill="#0b0b0b">$</text>
   </symbol>
 </defs></svg>
+<!-- Player avatars, shown via <use href="#av-fox"> etc. Names must match sql/player_avatars.sql -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="avbg-fox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c6fa8"/><stop offset="1" stop-color="#1d3c66"/></linearGradient>
+  <symbol id="av-fox" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-fox)"/><path d="M12 14L27 23H37L52 14L51 36Q46 50 32 54Q18 50 13 36Z" fill="#f5863a"/><path d="M15.5 19L23 24L17 30ZM48.5 19L41 24L47 30Z" fill="#7a3413"/><path d="M13 36Q22 34 28 42L32 48L36 42Q42 34 51 36Q46 50 32 54Q18 50 13 36Z" fill="#fffaf0"/><circle cx="24" cy="34" r="3" fill="#0b1220"/><circle cx="40" cy="34" r="3" fill="#0b1220"/><circle cx="25.05" cy="32.95" r="0.99" fill="#fff"/><circle cx="41.05" cy="32.95" r="0.99" fill="#fff"/><ellipse cx="32" cy="47.5" rx="3.8" ry="3" fill="#0b1220"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-owl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6fd8"/><stop offset="1" stop-color="#4a318f"/></linearGradient>
+  <symbol id="av-owl" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-owl)"/><path d="M14 13Q22 18 32 17Q42 18 50 13L50 36Q49 54 32 54Q15 54 14 36Z" fill="#9b6a43"/><ellipse cx="32" cy="46" rx="11" ry="8" fill="#e8c9a0"/><circle cx="23.5" cy="30" r="9" fill="#fffaf0"/><circle cx="40.5" cy="30" r="9" fill="#fffaf0"/><circle cx="24.5" cy="30" r="4.5" fill="#0b1220"/><circle cx="39.5" cy="30" r="4.5" fill="#0b1220"/><circle cx="26.075" cy="28.425" r="1.485" fill="#fff"/><circle cx="41.075" cy="28.425" r="1.485" fill="#fff"/><path d="M28.5 35H35.500L32 42Z" fill="#f2a93b"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-cat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d8a"/><stop offset="1" stop-color="#d1554c"/></linearGradient>
+  <symbol id="av-cat" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-cat)"/><path d="M13 12L26 21H38L51 12L52 35Q50 53 32 53Q14 53 12 35Z" fill="#5b6472"/><path d="M16.5 18L23 22.500L17 28ZM47.5 18L41 22.500L47 28Z" fill="#ffb3b3"/><ellipse cx="23" cy="33" rx="5" ry="5.5" fill="#b9f27c"/><ellipse cx="23" cy="33" rx="1.7" ry="4.5" fill="#0b1220"/><ellipse cx="41" cy="33" rx="5" ry="5.5" fill="#b9f27c"/><ellipse cx="41" cy="33" rx="1.7" ry="4.5" fill="#0b1220"/><path d="M29.5 40H34.500L32 43Z" fill="#ffb3b3"/><path d="M27 45.500Q30 48 32 44.500Q34 48 37 45.5" fill="none" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-frog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9c2"/><stop offset="1" stop-color="#ee9a86"/></linearGradient>
+  <symbol id="av-frog" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-frog)"/><circle cx="20" cy="20" r="9.5" fill="#3fae57"/><circle cx="44" cy="20" r="9.5" fill="#3fae57"/><ellipse cx="32" cy="36" rx="22" ry="17.5" fill="#4cc466"/><circle cx="20" cy="20" r="6.5" fill="#fff"/><circle cx="44" cy="20" r="6.5" fill="#fff"/><circle cx="21" cy="20.5" r="3.6" fill="#0b1220"/><circle cx="43" cy="20.5" r="3.6" fill="#0b1220"/><circle cx="22.26" cy="19.24" r="1.1880000000000002" fill="#fff"/><circle cx="44.26" cy="19.24" r="1.1880000000000002" fill="#fff"/><path d="M18 37Q32 51 46 37" fill="none" stroke="#14532a" stroke-width="2.8" stroke-linecap="round"/><circle cx="15" cy="36" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="49" cy="36" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-panda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd39a"/><stop offset="1" stop-color="#1f8f5f"/></linearGradient>
+  <symbol id="av-panda" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-panda)"/><circle cx="16" cy="18" r="8" fill="#0b1220"/><circle cx="48" cy="18" r="8" fill="#0b1220"/><ellipse cx="32" cy="34" rx="21" ry="19.5" fill="#fffaf0"/><ellipse cx="23" cy="33" rx="6" ry="7" fill="#0b1220" transform="rotate(25 23 33)"/><ellipse cx="41" cy="33" rx="6" ry="7" fill="#0b1220" transform="rotate(-25 41 33)"/><circle cx="24" cy="32" r="2.3" fill="#fff"/><circle cx="40" cy="32" r="2.3" fill="#fff"/><ellipse cx="32" cy="41" rx="3.5" ry="2.5" fill="#0b1220"/><path d="M28 45q4 4.6 8 0" fill="none" stroke="#0b1220" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-penguin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#3b8fd6"/></linearGradient>
+  <symbol id="av-penguin" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-penguin)"/><path d="M32 10Q52 12 51 36Q50 55 32 55Q14 55 13 36Q12 12 32 10Z" fill="#1b2840"/><path d="M32 26Q36 18 42 21Q49 26 45 38Q42 51 32 51Q22 51 19 38Q15 26 22 21Q28 18 32 26Z" fill="#fffaf0"/><circle cx="24.5" cy="30" r="3" fill="#0b1220"/><circle cx="39.5" cy="30" r="3" fill="#0b1220"/><circle cx="25.55" cy="28.95" r="0.99" fill="#fff"/><circle cx="40.55" cy="28.95" r="0.99" fill="#fff"/><path d="M26.5 35H37.500L32 42Z" fill="#f59a2e"/><circle cx="20.5" cy="37" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="43.5" cy="37" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-bunny" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6a4ff"/><stop offset="1" stop-color="#8258d8"/></linearGradient>
+  <symbol id="av-bunny" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-bunny)"/><ellipse cx="23" cy="17" rx="5.5" ry="12.5" fill="#fffaf0" transform="rotate(-8 23 17)"/><ellipse cx="41" cy="17" rx="5.5" ry="12.5" fill="#fffaf0" transform="rotate(8 41 17)"/><ellipse cx="23" cy="18" rx="2.5" ry="8.5" fill="#ffb3c7" transform="rotate(-8 23 18)"/><ellipse cx="41" cy="18" rx="2.5" ry="8.5" fill="#ffb3c7" transform="rotate(8 41 18)"/><ellipse cx="32" cy="39" rx="18" ry="15.5" fill="#fffaf0"/><circle cx="25" cy="36" r="3" fill="#0b1220"/><circle cx="39" cy="36" r="3" fill="#0b1220"/><circle cx="26.05" cy="34.95" r="0.99" fill="#fff"/><circle cx="40.05" cy="34.95" r="0.99" fill="#fff"/><path d="M29.5 41H34.500L32 44Z" fill="#ff7fa3"/><path d="M27.5 46Q30 48.5 32 45Q34 48.5 36.5 46" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="42" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="44" cy="42" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-tiger" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3c7"/><stop offset="1" stop-color="#17747f"/></linearGradient>
+  <symbol id="av-tiger" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-tiger)"/><circle cx="16" cy="18" r="7" fill="#f59331"/><circle cx="48" cy="18" r="7" fill="#f59331"/><circle cx="16" cy="18" r="3.5" fill="#fffaf0"/><circle cx="48" cy="18" r="3.5" fill="#fffaf0"/><ellipse cx="32" cy="34" rx="21" ry="20" fill="#f9a03f"/><path d="M32 14V22M25.5 15.500L27 21.500M38.5 15.500L37 21.500M11.5 32H18M12.5 39L18.5 37.500M52.5 32H46M51.5 39L45.5 37.5" stroke="#0b1220" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="32" cy="43.5" rx="10.5" ry="8" fill="#fffaf0"/><circle cx="24" cy="31" r="3.2" fill="#0b1220"/><circle cx="40" cy="31" r="3.2" fill="#0b1220"/><circle cx="25.12" cy="29.88" r="1.056" fill="#fff"/><circle cx="41.12" cy="29.88" r="1.056" fill="#fff"/><path d="M28.5 38.500H35.500L32 42.500Z" fill="#0b1220"/><path d="M28 45q4 4.6 8 0" fill="none" stroke="#0b1220" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+</defs></svg>
 
 <div class="header-bar">
 <header>
@@ -1104,6 +1133,14 @@
     <div id="topSignedInStatus" style="display:none;">✓ Signed in as <b id="topSignedInName"></b>
       <span id="topSignOutBtn" style="color:var(--gold); text-decoration:underline; cursor:pointer; margin-left:8px;">(sign out)</span>
       <label class="optin" id="accountOptinRow" style="display:none;"><input type="checkbox" id="accountOptin"> <span>Send me occasional Voweluable emails</span></label>
+      <!-- Shown once sql/player_avatars.sql has been run (see showMyAvatar). -->
+      <div id="avatarBox" style="display:none;">
+        <button type="button" class="link-btn avatar-toggle" id="avatarToggle" aria-expanded="false" aria-controls="avatarPicker"></button>
+        <div id="avatarPicker" style="display:none;">
+          <div class="avatar-grid" id="avatarGrid"></div>
+          <div class="acct-error" id="avatarError"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1518,6 +1555,88 @@
     const title = supporterTitle(name);
     return title ? '<div class="founder-caption">' + title + '</div>' : '';
   }
+  /* Player avatars: a ready-made picture beside each name on the leaderboard.
+     Names here match the drawings (av-...) and sql/player_avatars.sql. */
+  const AVATARS = ['fox','owl','cat','frog','panda','penguin','bunny','tiger'];
+  const avatarOf = new Map();   // user id -> avatar name, or '' when none picked
+  function avatarHtml(key, name){
+    return AVATARS.includes(key)
+      ? '<svg class="avatar" aria-hidden="true"><use href="#av-' + key + '"></use></svg>'
+      : '<span class="avatar avatar-initial" aria-hidden="true">' + escHtml(Array.from(String(name || '?').trim())[0] || '?').toUpperCase() + '</span>';
+  }
+  // Fetches any avatars not seen yet. False if they can't be loaded.
+  async function loadAvatars(ids){
+    const missing = [...new Set(ids)].filter(id => id && !avatarOf.has(id));
+    if (!missing.length) return true;
+    try{
+      const { data, error } = await sbClient.from('player_avatars').select('user_id, avatar').in('user_id', missing);
+      if (error) return false;
+      missing.forEach(id => { if (!avatarOf.has(id)) avatarOf.set(id, ''); });
+      data.forEach(row => avatarOf.set(row.user_id, row.avatar));
+      return true;
+    } catch(e){ return false; }
+  }
+  // Adds avatars to leaderboard rows already on the page. If they can't be
+  // loaded, the board simply stays as names.
+  async function showBoardAvatars(){
+    const rows = [...document.querySelectorAll('#lbTableBody tr[data-uid]')];
+    if (!rows.length || !await loadAvatars(rows.map(tr => tr.dataset.uid))) return;
+    rows.forEach(tr => {
+      const cell = tr.cells[1];
+      let who = cell.querySelector('.lb-who');
+      if (!who){
+        who = document.createElement('div');
+        who.className = 'lb-who';
+        const text = document.createElement('div');
+        text.append(...cell.childNodes);
+        who.append(text);
+        cell.append(who);
+      } else {
+        who.firstElementChild.remove();
+      }
+      who.insertAdjacentHTML('afterbegin', avatarHtml(avatarOf.get(tr.dataset.uid), who.textContent));
+    });
+  }
+  // The signed-in player's own avatar and the picker under their name.
+  async function showMyAvatar(){
+    const me = account;
+    if (!me || !await loadAvatars([me.id]) || account !== me) return;
+    const mine = avatarOf.get(me.id);
+    document.getElementById('avatarToggle').innerHTML = avatarHtml(mine, me.name) +
+      (mine ? 'Change your avatar' : 'Pick a free avatar');
+    document.getElementById('avatarGrid').innerHTML = AVATARS.map(key =>
+      '<button type="button" class="avatar-pick" data-avatar="' + key + '" aria-pressed="' + (key === mine) + '">' +
+      avatarHtml(key) + key[0].toUpperCase() + key.slice(1) + '</button>').join('');
+    document.getElementById('avatarBox').style.display = 'block';
+  }
+  function toggleAvatarPicker(open){
+    document.getElementById('avatarPicker').style.display = open ? 'block' : 'none';
+    document.getElementById('avatarToggle').setAttribute('aria-expanded', open);
+  }
+  document.getElementById('avatarToggle').addEventListener('click', () => {
+    toggleAvatarPicker(document.getElementById('avatarPicker').style.display === 'none');
+  });
+  document.getElementById('avatarGrid').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-avatar]');
+    const me = account;
+    if (!btn || !me) return;
+    const errorEl = document.getElementById('avatarError');
+    errorEl.textContent = '';
+    let failed = true;
+    try{
+      const { error } = await sbClient.from('player_avatars')
+        .upsert({ user_id: me.id, avatar: btn.dataset.avatar, updated_at: new Date().toISOString() });
+      failed = !!error;
+    } catch(err){}
+    if (failed){
+      errorEl.textContent = "That didn't save. Please try again.";
+      return;
+    }
+    avatarOf.set(me.id, btn.dataset.avatar);
+    toggleAvatarPicker(false);
+    showMyAvatar();
+    showBoardAvatars();
+  });
   // Offered only to signed-in players, once their official game is saved.
   function showSupporterOffer(){
     if (!account || supporterTitle(account.name)) return;
@@ -1705,6 +1824,7 @@
       var hdrPill = document.getElementById('hdrPlayerPill');
       if (hdrPill){ hdrPill.innerHTML = renderName(account.name) + ' ✓'; hdrPill.style.display = 'inline-block'; }
       if (topStatus) topStatus.style.display = 'block';
+      showMyAvatar();
       renderStreakUI();
     } else if (pendingAuthUser){
       if (acctPanelEl) acctPanelEl.style.display = '';
@@ -3264,7 +3384,7 @@
       if (!rowHtml) return;
       tbody.insertAdjacentHTML('beforeend',
         '<tr class="lb-gap"><td colspan="4" style="text-align:center; color:var(--muted); padding:2px 0;">⋯</td></tr>' +
-        '<tr class="me">' + rowHtml + '</tr>');
+        '<tr class="me" data-uid="' + escHtml(account.id) + '">' + rowHtml + '</tr>');
     } catch(e){ /* pinned row is a nice-to-have — never break the board over it */ }
   }
 
@@ -3288,6 +3408,11 @@
   });
 
   async function renderLeaderboard(hn, mode){
+    await drawLeaderboard(hn, mode);
+    showBoardAvatars();
+  }
+
+  async function drawLeaderboard(hn, mode){
     mode = mode || 'scores';
     const scoreHead = document.getElementById('lbHeadScore');
     if (scoreHead) scoreHead.textContent = (mode === 'savers') ? 'Savings Account' : 'Score';
@@ -3313,7 +3438,7 @@
       tbody.innerHTML = data.map((row, i) => {
         const isMe = account && row.user_id === account.id;
         const streak = row.current_streak || 0;
-        return '<tr' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+        return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
           renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">$' +
           Number(row.savings).toFixed(2) + '</td></tr>';
       }).join('');
@@ -3345,7 +3470,7 @@
         // they played today or yesterday — otherwise the streak is broken.
         const alive = (row.last_played_hand || 0) >= hn - 1;
         const cur = alive ? (row.current_streak || 0) : 0;
-        return '<tr' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+        return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
           renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (cur > 0 ? '🔥 ' + cur : '—') + '</td><td class="lb-score">best: ' +
           (row.longest_streak || 0) + '</td></tr>';
       }).join('');
@@ -3376,7 +3501,7 @@
     tbody.innerHTML = data.map((row, i) => {
       const isMe = account && row.user_id === account.id;
       const streak = row.current_streak || 0;
-      return '<tr' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+      return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
         renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">' +
         Number(row.combined_score).toFixed(0) + ' pts</td></tr>';
     }).join('');
