@@ -764,6 +764,11 @@
   .lb-collapsed .lb-table td{ padding-top:3px; padding-bottom:3px; }
   .leaderboard-panel.lb-collapsed{ padding-top:12px; padding-bottom:8px; }
   .leaderboard-panel.lb-collapsed h2{ margin-bottom:6px; }
+  /* Signed out: just the score to beat. A near-empty list puts new visitors off. */
+  .signed-out .leaderboard-panel{ padding:12px 14px; text-align:center; }
+  .signed-out .leaderboard-panel h2, .signed-out .lb-tabs, .signed-out .leaderboard-panel .lb-table, .signed-out .leaderboard-panel .lb-more,
+  .signed-out #weeklyChamps, .signed-out #challengeListBtn, .signed-out #challengeList{ display:none !important; }
+  .signed-out .leaderboard-panel .lb-target{ margin:0; font-size:20px; }
   .lb-score{ white-space:nowrap; }
   .lb-more{ display:none; font-size:14px; margin-top:4px; }
   .lb-collapsed .lb-more{ display:block; }
@@ -1189,7 +1194,7 @@
   }
 </style>
 </head>
-<body>
+<body class="signed-out">
 <!-- Supporter badge (gold dollar tile), referenced anywhere via <use href="#founderBadge"> -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="founderGold" x1="0" y1="0" x2="0" y2="1">
@@ -1441,7 +1446,7 @@
   <div id="acctHome"></div>
 <div class="acct-panel" id="acctPanel">
     <h2 id="acctHeading">Join the leaderboard</h2>
-    <p class="shop-hint" id="acctHint" style="margin-top:4px;">You can <b>play today's game without an account</b>. Sign in to save your scores, build a streak and compete on the leaderboard.</p>
+    <p class="shop-hint" id="acctHint" style="margin-top:4px;">You can <b>play today's game without an account</b>. Sign in to save your scores, build a streak and see the full leaderboard.</p>
     <div id="acctStepSignup">
       <div class="acct-field"><label>Display name</label><input id="acctName" placeholder="e.g. WordWolf"></div>
       <div class="acct-field"><label>Email</label><input id="acctEmail" type="email" placeholder="you@example.com"></div>
@@ -1963,6 +1968,10 @@
   function renderAccountUI(){
     placeAccountPanel();
     renderGuideCard();
+    document.body.classList.toggle('signed-out', !account);
+    ['backToBoardBtn', 'backToBoardBtn2'].forEach(id => {
+      document.getElementById(id).textContent = account ? '🏆 Back to the leaderboard' : '🏠 Back to the homepage';
+    });
     if (window.renderScoreToBeat) window.renderScoreToBeat();
     document.getElementById('statusBox').style.display = account ? 'block' : 'none';
     document.getElementById('signInPrompt').style.display = account ? 'none' : '';
@@ -3566,15 +3575,26 @@
   let todaysLeader;
   function renderScoreToBeat(){
     const el = document.getElementById('lbTarget');
-    el.style.display = todaysLeader === undefined ? 'none' : 'block';
-    if (todaysLeader === undefined) return;
-    if (!todaysLeader){ el.textContent = 'Play now and set the score to beat.'; return; }
+    el.style.display = todaysLeader === undefined && account ? 'none' : 'block';
+    if (todaysLeader === undefined){ el.textContent = "⚔️ Can you beat today's best score?"; return; }
+    // A signed-out player's finished score isn't saved yet, so show how it compares.
+    const mine = account ? null : guestResultToday();
+    const waiting = mine && !mine.status && sbClient ? Math.round(mine.combinedScore) : null;
+    if (!todaysLeader){
+      el.innerHTML = waiting === null ? "⚔️ Set today's score to beat!" :
+        'Your <b>' + waiting + '</b> is the score to beat. Save it to take the lead!';
+      return;
+    }
     const pts = '<b>' + Number(todaysLeader.combined_score).toFixed(0) + '</b>';
     const name = '<b>' + escapeHtml(todaysLeader.name) + '</b>';
+    if (waiting !== null && mine.combinedScore > todaysLeader.combined_score){
+      el.innerHTML = 'Your <b>' + waiting + '</b> beats ' + name + "'s " + pts + '. Save it to take the lead!';
+      return;
+    }
     const played = guestResultToday() || document.querySelector('#lbTableBody tr.me');
     el.innerHTML = account && todaysLeader.user_id === account.id ? "You're in the lead with " + pts + '. Challenge a friend to beat it!' :
       played ? name + ' leads today with ' + pts + '.' :
-      '⚔️ Can you beat ' + name + "'s " + pts + '?';
+      '⚔️ Can you beat ' + name + "'s " + pts + ' today?';
   }
   window.renderScoreToBeat = renderScoreToBeat;   // renderAccountUI lives in another scope
   document.getElementById('lbMoreBtn').addEventListener('click', () => {
