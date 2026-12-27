@@ -1020,6 +1020,9 @@
   .share-cta:active{ box-shadow:0 1px 0 #9a7220, 0 3px 8px rgba(11,18,32,0.3) !important; }
   @keyframes sharePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.035);}}
   @media (prefers-reduced-motion: reduce){ .share-cta{ animation:none; } }
+  .remind-card{ background:linear-gradient(180deg,#1b2840 0%, #111a2c 100%); border:1px solid rgba(227,178,60,0.35); border-radius:14px; padding:16px 18px; margin-bottom:20px; color:var(--cream); }
+  .remind-card h2{ margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--gold); }
+  .remind-card .shop-hint{ margin:0 0 12px; }
   /* Founding Supporter CTA card */
   .founding-card{
     background:linear-gradient(180deg,#1b2840 0%, #111a2c 100%);
@@ -1166,17 +1169,19 @@
     </table>
   </div>
 
-  <div class="founding-card" id="foundingCard">
-    <div class="founding-head">
-      <span class="founding-title"><span class="founding-dollar">$</span> Founding Supporter</span>
-      <span class="founding-count" id="foundingCount">0 of 10 spots claimed</span>
+  <!-- Shown once sql/daily_reminders.sql has been run (see loadReminder). -->
+  <div class="remind-card" id="remindCard" style="display:none;">
+    <h2 id="remindTitle"></h2>
+    <p class="shop-hint" id="remindText"></p>
+    <div id="remindForm">
+      <div class="acct-field"><label for="remindEmail">Email</label><input id="remindEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
     </div>
-    <div class="founding-sub">Reserved for Voweluable's first 10 players. A one-time $10 earns you a permanent gold <strong>$</strong> badge beside your name on every leaderboard — forever.</div>
-    <div class="founding-bar"><div class="founding-bar-fill" id="foundingBarFill" style="width:0%"></div></div>
-    <div id="foundingAction">
-      <a class="founding-btn" id="foundingBtn" href="#" target="_blank" rel="noopener">Become a Founding Supporter — $10 →</a>
-      <div class="founding-note">After paying, leave your player name — your gold $ is added within a day.</div>
+    <button class="acct-btn" id="remindBtn" style="width:100%;">Remind me</button>
+    <div class="code-row" id="remindCodeRow" style="display:none;">
+      <input id="remindCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" aria-label="Code from the email">
+      <button class="acct-btn" id="remindCodeBtn">Confirm</button>
     </div>
+    <div class="acct-error" id="remindError"></div>
   </div>
 
   <div class="board-preview">
@@ -1401,6 +1406,19 @@
     <button class="acct-btn ghost" id="backToBoardBtn" style="display:none; width:100%; margin-top:10px;">🏆 Back to the leaderboard</button>
   </div>
 
+  <div class="founding-card" id="foundingCard" style="display:none; margin-top:14px;">
+    <div class="founding-head">
+      <span class="founding-title"><span class="founding-dollar">$</span> Founding Supporter</span>
+      <span class="founding-count" id="foundingCount">0 of 10 spots claimed</span>
+    </div>
+    <div class="founding-sub">Voweluable is free. Want to support it? Claim 1 of 10 Founding Supporter badges: a one-time $10 puts a permanent gold <strong>$</strong> beside your name on every leaderboard. It has no effect on play.</div>
+    <div class="founding-bar"><div class="founding-bar-fill" id="foundingBarFill" style="width:0%"></div></div>
+    <div id="foundingAction">
+      <a class="founding-btn" id="foundingBtn" href="#" target="_blank" rel="noopener">Become a Founding Supporter — $10 →</a>
+      <div class="founding-note">After paying, leave your player name — your gold $ is added within a day.</div>
+    </div>
+  </div>
+
   </div><!-- /game-inner -->
   </div>
 
@@ -1442,10 +1460,6 @@
   }
   function isFounder(name){ return !!(name && SUPPORTER_SET.has(String(name).trim().toLowerCase())); }
   (function renderFoundingCard(){
-    const card = document.getElementById('foundingCard');
-    // Until a real payment link is set, hide the sales card so players never hit a dead button.
-    // (The gold badge still works for anyone added to SUPPORTERS above.)
-    if (card && (!FOUNDING_PAYMENT_URL || FOUNDING_PAYMENT_URL === 'PAYMENT_LINK')){ card.style.display = 'none'; return; }
     const claimed = Math.min(SUPPORTERS.length, FOUNDING_LIMIT);
     const left = Math.max(0, FOUNDING_LIMIT - claimed);
     const pct = Math.round((claimed / FOUNDING_LIMIT) * 100);
@@ -1460,6 +1474,12 @@
       action.innerHTML = '<div class="founding-full">🏅 All ' + FOUNDING_LIMIT + ' founding spots are claimed — thank you!</div>';
     }
   })();
+  // Offered only to signed-in players, once their official game is saved.
+  // (The gold badge still works for anyone added to SUPPORTERS above.)
+  function showFoundingOffer(){
+    if (!account || isFounder(account.name) || !FOUNDING_PAYMENT_URL || SUPPORTERS.length >= FOUNDING_LIMIT) return;
+    document.getElementById('foundingCard').style.display = 'block';
+  }
   let account = null;
   let gameMode = null;
   let pendingName = null;
@@ -1473,6 +1493,7 @@
         hydrateProfile(session.user).then(()=>{
           renderAccountUI();
           loadOptin();
+          loadReminder();
           claimGuestResult();
         });
       }
@@ -1727,6 +1748,7 @@
   }
   wireSignInCode('acctCode', 'waitingError');
   wireSignInCode('guestCode', 'guestSaveError');
+  wireSignInCode('remindCode', 'remindError');
 
   // ---- Email list: opt-in only, kept apart from the sign-in address ----
   function rememberOptin(boxId, email){
@@ -1761,6 +1783,83 @@
     try { ok = await setOptin(box.checked); } catch(err){}
     if (!ok) box.checked = !box.checked;
     box.disabled = false;
+  });
+
+  // ---- Daily reminder: its own opt-in. Signed-out visitors confirm their
+  // address with the same emailed code; choosing a player name is optional. ----
+  let reminderOn = false;
+  function reminderUser(){
+    return account ? { id: account.id, email: account.email } : pendingAuthUser;
+  }
+  async function setReminder(user, on){
+    const { error } = await sbClient.from('email_optins')
+      .upsert({ user_id: user.id, daily_reminder: on, updated_at: new Date().toISOString() });
+    if (!error) reminderOn = on;
+    return !error;
+  }
+  async function loadReminder(){
+    const card = document.getElementById('remindCard');
+    if (!sbClient) return;
+    try {
+      const { data: sending, error: offError } = await sbClient.rpc('reminders_sending');
+      if (offError){ card.style.display = 'none'; return; }   // SQL not run yet
+      const user = reminderUser();
+      reminderOn = false;
+      if (user){
+        const wanted = localStorage.getItem('vb_remind_email');
+        if (wanted && wanted === String(user.email || '').toLowerCase() && await setReminder(user, true)){
+          localStorage.removeItem('vb_remind_email');
+        }
+        const { data } = await sbClient.from('email_optins').select('daily_reminder').eq('user_id', user.id).maybeSingle();
+        reminderOn = !!(data && data.daily_reminder);
+      }
+      renderReminder(!!sending);
+      card.style.display = 'block';
+    } catch(e){ card.style.display = 'none'; }
+  }
+  function renderReminder(sending){
+    const user = reminderUser();
+    const what = 'One short email each morning when the new board is up. Unsubscribe any time.';
+    document.getElementById('remindTitle').textContent = reminderOn ? '✅ Your daily reminder is on'
+      : sending ? "⏰ Get a reminder when tomorrow's board is up" : '⏰ Daily reminders are coming soon';
+    document.getElementById('remindText').textContent = reminderOn
+      ? (sending ? "We'll email " + user.email + ' each morning you have a board to play.'
+                 : "We'll email " + user.email + ' each morning once reminders start.')
+      : sending ? what : 'Sign up now and you\'ll get them from day one. ' + what;
+    document.getElementById('remindForm').style.display = user ? 'none' : 'block';
+    document.getElementById('remindCodeRow').style.display = 'none';
+    const btn = document.getElementById('remindBtn');
+    btn.textContent = reminderOn ? 'Turn it off' : 'Remind me';
+    btn.classList.toggle('ghost', reminderOn);
+    btn.dataset.sending = sending ? '1' : '';
+  }
+  document.getElementById('remindBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('remindBtn');
+    const errEl = document.getElementById('remindError');
+    const user = reminderUser();
+    errEl.textContent = '';
+    const email = document.getElementById('remindEmail').value.trim();
+    if (!user && !/^\S+@\S+\.\S+$/.test(email)){ errEl.textContent = 'Enter a valid email to continue.'; return; }
+    btn.disabled = true;
+    try {
+      if (user){
+        if (await setReminder(user, !reminderOn)) renderReminder(btn.dataset.sending === '1');
+        else errEl.textContent = "Couldn't save that. Please try again.";
+      } else {
+        const { error } = await sbClient.auth.signInWithOtp({
+          email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) errEl.textContent = error.message;
+        else {
+          pendingEmail = email;
+          try { localStorage.setItem('vb_remind_email', email.toLowerCase()); } catch(e){}
+          document.getElementById('remindText').textContent = '📬 We sent a code to ' + email + '. Type it below to turn on your reminder. Not there? Check your spam folder.';
+          document.getElementById('remindCodeRow').style.display = 'flex';
+          btn.textContent = 'Send it again';
+        }
+      }
+    } catch(e){ errEl.textContent = 'Check your connection and try again.'; }
+    btn.disabled = false;
   });
 
   document.getElementById('sendLinkBtn').addEventListener('click', async ()=>{
@@ -1849,6 +1948,7 @@
     account = null;
     pendingAuthUser = null;
     loadOptin();
+    loadReminder();
     document.getElementById('acctName').value = '';
     document.getElementById('acctEmail').value = '';
     renderAccountUI();
@@ -2240,6 +2340,7 @@
     }
     renderAccountUI();
     loadOptin();
+    loadReminder();
     claimGuestResult();
   }
 
@@ -2262,7 +2363,7 @@
   function hideRoundExtras(){
     challengeTry = null;   // a list still loading for the last round must not reappear
     ['challengeBtn','backToBoardBtn','backToBoardBtn2','challengeResult','challengeCopied','challengeBoard',
-     'roundChallengeBtn','roundShareBtn','roundShareNote','guestSavePanel'].forEach(id => {
+     'roundChallengeBtn','roundShareBtn','roundShareNote','guestSavePanel','foundingCard'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
   }
@@ -3282,6 +3383,7 @@
       tiles: getTileTypeEmojis()
     };
     revealOfficialShare();
+    showFoundingOffer();
     if (activeChallenge && activeChallenge.hn === hn) showChallengeOutcome(savedScore);
 
     await renderLeaderboard(hn);
