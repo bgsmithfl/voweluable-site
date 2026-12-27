@@ -65,7 +65,7 @@
     --coral:#FF6350;
     --orange:#FF963A;
     --cream:#FAF4E6;
-    --muted:#8E9CB8;
+    --muted:#B4BFD3;
   }
   *{box-sizing:border-box;}
   body{
@@ -149,7 +149,7 @@
     justify-content:center;
     gap:12px;
     font-size:14px;
-    color:#8fa0bd;
+    color:var(--muted);
     padding:0 16px 10px;
     background:#000;
   }
@@ -223,7 +223,7 @@
   .status-box #topSignedInName{
     color:var(--mint);
   }
-  .hand-label{font-size:12px; color:var(--gold); font-family:'JetBrains Mono',monospace;}
+  .hand-label{font-size:13px; color:var(--gold); font-family:'JetBrains Mono',monospace;}
 
   .bank-row{
     display:flex;
@@ -483,7 +483,7 @@
     border-radius:8px;
     margin:0 0 10px;
   }
-  .shop-hint{font-size:13px; color:var(--muted); margin:0 0 14px;}
+  .shop-hint{font-size:14px; line-height:1.5; color:var(--muted); margin:0 0 14px;}
   .vowel-price-list{
     margin:0 0 16px;
     padding-left:20px;
@@ -689,7 +689,7 @@
     border-radius:12px;
     padding:12px 18px;
     margin:-10px 0 20px;
-    font-size:13px;
+    font-size:14px;
   }
   .weekly-champs-heading{
     font-family:'Space Grotesk',sans-serif;
@@ -885,7 +885,20 @@
   .code-row input::placeholder{ font-size:14px; letter-spacing:0; }
   .code-row .acct-btn{ flex-shrink:0; width:auto; }
   .home-pitch{ font-family:'Space Grotesk',sans-serif; font-size:23px; line-height:1.2; margin:0 0 8px; text-align:center; }
-  .home-pitch-sub{ font-size:14px; line-height:1.5; margin:0 0 14px; text-align:center; opacity:0.85; }
+  .home-pitch-sub{ font-size:16px; line-height:1.5; margin:0 0 14px; text-align:center; }
+  .new-here{ font-size:15px; line-height:1.45; margin:14px 0 8px; }
+  .new-here b, .challenge-how b{ color:var(--gold); }
+  .challenge-how{ margin-top:8px; line-height:1.45; }
+  .link-btn{ background:none; border:0; padding:4px 0; color:var(--gold); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
+  .how-panel{ background:linear-gradient(180deg, #1b2840 0%, #111a2c 100%); border:1px solid rgba(227,178,60,0.30); border-radius:14px; padding:18px 20px; margin-bottom:20px; color:var(--cream); }
+  .how-panel h2{ font-family:'Space Grotesk',sans-serif; font-size:19px; color:var(--gold); margin:0 0 10px; }
+  .how-steps{ margin:0 0 16px; padding-left:22px; font-size:15px; line-height:1.5; }
+  .how-steps li{ margin-bottom:8px; }
+  .how-steps li::marker, .how-steps b{ color:var(--gold); font-weight:700; }
+  .how-panel .board-preview{ padding:0; border:0; background:none; margin-bottom:14px; }
+  .how-panel .intro{ background:none; border:0; box-shadow:none; padding:0; margin:0; font-size:15px; }
+  .how-panel .intro summary{ cursor:pointer; color:var(--gold); font-weight:700; padding:6px 0; }
+  .how-panel .intro[open] summary{ margin-bottom:10px; }
   .choice-panel h2, .locked-panel h2{
     font-family:'Space Grotesk',sans-serif;
     font-size:17px;
@@ -1080,22 +1093,23 @@
 </header>
 <div class="header-meta">
   <span id="hdrDate"></span>
+  <span class="hand-label" id="handLabelHeader">GAME #...</span>
   <span class="player-pill" id="hdrPlayerPill"></span>
 </div>
 </div>
 
 <div class="wrap">
 
-  <div class="status-box">
+  <div class="status-box" id="statusBox" style="display:none;">
     <div id="topSignedInStatus" style="display:none;">✓ Signed in as <b id="topSignedInName"></b>
       <span id="topSignOutBtn" style="color:var(--gold); text-decoration:underline; cursor:pointer; margin-left:8px;">(sign out)</span>
       <label class="optin" id="accountOptinRow" style="display:none;"><input type="checkbox" id="accountOptin"> <span>Send me occasional Voweluable emails</span></label>
     </div>
-    <div class="hand-label" id="handLabelHeader">GAME #...</div>
   </div>
 
   <div class="challenge-banner" id="challengeBanner" style="display:none;">
     <div id="challengeBannerText"></div>
+    <div class="challenge-how"><b>New here?</b> Buy vowels with $10 of fake money, then make as many words as you can in 3 minutes. No account needed.</div>
     <button class="acct-btn" id="challengePlayBtn" style="width:100%; margin-top:10px;">⚔️ Play this board</button>
     <div class="shop-hint" id="challengeBannerNote" style="display:none; margin-top:8px;"></div>
     <button id="challengeListBtn" aria-expanded="false" aria-controls="challengeList" style="display:none; margin:8px auto 0; padding:6px 10px; background:none; border:0; color:var(--gold); font:inherit; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer;">See challenge scores</button>
@@ -1108,26 +1122,16 @@
     </div>
   </div>
 
-<div class="champ-banner">
-    <span class="trophy">🏆</span>
-    <span>Yesterday's Champion: <b id="champBannerText">Loading…</b></span>
-  </div>
-
-<div class="alltime-best" id="alltimeBest" style="display:none;">
-    <span class="trophy">🏅</span>
-    <span>All Time Best Score: <b id="alltimeBestText">Loading…</b></span>
-  </div>
-
-
 <div class="choice-panel" id="choicePanel">
     <h1 class="home-pitch">The daily word game where vowels cost fake money</h1>
-    <p class="home-pitch-sub">Spend $10 in Vowel Bucks on vowels, then build as many words as you can in 3 minutes. Everyone gets the same letters, and there's a new board every midnight.</p>
-    <button class="acct-btn play-btn" id="playOfficialBtn" style="width:100%; margin-bottom:10px;">🎮 Play today's official game</button>
-    <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Play a practice game</button>
+    <p class="home-pitch-sub">Spend $10 in Vowel Bucks on vowels, then make as many words as you can in 3 minutes.</p>
+    <button class="acct-btn play-btn" id="playOfficialBtn" style="width:100%; margin-bottom:10px;">🎮 Play today's game</button>
+    <p class="new-here" id="newHereNote"><b>New here?</b> Try a practice game first. Today's game can only be played once.</p>
+    <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Try a practice game</button>
     <button class="acct-btn ghost" id="homeChallengeBtn" style="width:100%; margin-top:10px;">⚔️ Challenge a friend</button>
     <div class="shop-hint" id="homeChallengeNote" style="display:none; margin-top:8px;"></div>
     <div class="acct-error" id="playLockNote" style="display:none; margin-top:8px;"></div>
-    <p class="shop-hint" style="margin-top:10px; margin-bottom:0;">No account needed. You get one official game a day — add your email afterward if you want your score on the leaderboard. Practice as many times as you like. Vowel Bucks are play money and are never sold.</p>
+    <p class="shop-hint" style="margin-top:12px; margin-bottom:0;">Free, and no account needed. <span id="signInPrompt">Already have one? <button type="button" class="link-btn" id="signInLink">Sign in</button></span></p>
   </div>
 
 <div class="locked-panel" id="lockedPanel" style="display:none;">
@@ -1142,76 +1146,13 @@
     <button class="acct-btn" id="lockedFbShareBtn" style="width:100%; margin-top:8px;">📘 Share to Facebook</button>
   </div>
 
-<div class="acct-panel" id="acctPanel">
-    <h2 id="acctHeading">Join the leaderboard</h2>
-    <p class="shop-hint" id="acctHint" style="margin-top:4px;">You can <b>play today's game without an account</b>. Sign in to save your scores, build a streak and compete on the leaderboard.</p>
-    <div id="acctStepSignup">
-      <div class="acct-field"><label>Display name</label><input id="acctName" placeholder="e.g. WordWolf"></div>
-      <div class="acct-field"><label>Email</label><input id="acctEmail" type="email" placeholder="you@example.com"></div>
-      <label class="optin"><input type="checkbox" id="acctOptin"> <span>Send me occasional Voweluable emails about new features and challenges. Unsubscribe any time.</span></label>
-      <button class="acct-btn" id="sendLinkBtn">Email me a sign-in code</button>
-      <div class="acct-error" id="acctError"></div>
-    </div>
-    <div id="acctStepWaiting" style="display:none;">
-      <div class="acct-note">Check your email — we sent a sign-in code to <b id="sentToEmail"></b>. Type it here, or tap the link in the email.</div>
-      <div class="code-row" id="acctCodeRow">
-        <input id="acctCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" aria-label="Sign-in code from the email">
-        <button class="acct-btn" id="acctCodeBtn">Sign in</button>
-      </div>
-      <p class="shop-hint" style="margin-top:8px;">Don't see it after a minute or two? Check your spam or junk folder — it can sometimes land there, especially the first time you sign in on a new device.</p>
-      <button class="acct-btn ghost" id="resendLinkBtn" style="margin-top:10px;">Send it again</button>
-      <div class="acct-error" id="waitingError"></div>
-    </div>
-    <div id="acctStepDone" style="display:none;">
-      <div class="acct-status">✓ Signed in as <b id="verifiedName" style="color:var(--gold);"></b></div>
-      <div class="shop-hint" id="streakDisplay" style="margin-top:6px; display:none;"></div>
-    </div>
-    <div id="acctStepNeedsName" style="display:none;">
-      <div class="shop-hint" style="margin-bottom:10px;">You're signed in — what should we call you on the leaderboard?</div>
-      <div class="acct-field"><label>Display name</label><input id="acctNeedsNameInput" placeholder="e.g. WordWolf"></div>
-      <button class="acct-btn" id="saveNeedsNameBtn" style="width:100%;">Save name</button>
-      <div class="acct-error" id="needsNameError"></div>
-    </div>
-  </div>
-
-
-  <div class="weekly-champs" id="weeklyChamps" style="display:none;">
-    <div class="weekly-champs-heading">This Week's Champions</div>
-    <div id="weeklyChampsList"></div>
-  </div>
-
-  
-
-  <div class="leaderboard-panel">
-    <h2 id="lbHeading">Today's leaderboard — Voweluable #...</h2>
-    <div class="lb-tabs">
-      <button class="lb-tab active" id="lbTabScores">Today's Scores</button>
-      <button class="lb-tab" id="lbTabStreaks">Longest Streaks</button>
-      <button class="lb-tab" id="lbTabSavers">Top Savers</button>
-    </div>
-    <table class="lb-table">
-      <thead><tr><th>#</th><th>Player</th><th>Streak</th><th id="lbHeadScore">Score</th></tr></thead>
-      <tbody id="lbTableBody">
-        <tr><td colspan="4" class="shop-hint">Loading today's scores…</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Shown once sql/daily_reminders.sql has been run (see loadReminder). -->
-  <div class="remind-card" id="remindCard" style="display:none;">
-    <h2 id="remindTitle"></h2>
-    <p class="shop-hint" id="remindText"></p>
-    <div id="remindForm">
-      <div class="acct-field"><label for="remindEmail">Email</label><input id="remindEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-    </div>
-    <button class="acct-btn" id="remindBtn" style="width:100%;">Remind me</button>
-    <div class="code-row" id="remindCodeRow" style="display:none;">
-      <input id="remindCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" aria-label="Code from the email">
-      <button class="acct-btn" id="remindCodeBtn">Confirm</button>
-    </div>
-    <div class="acct-error" id="remindError"></div>
-  </div>
-
+  <div class="how-panel" id="howPanel">
+    <h2>How to play</h2>
+    <ol class="how-steps">
+      <li><b>Pick your letters.</b> You get 3 consonants and a free vowel. Spend $10 of fake money on more vowels, or take free consonants.</li>
+      <li><b>Make words.</b> You have 3 minutes. Longer words score more.</li>
+      <li><b>Beat the leaderboard.</b> Everyone gets the same letters, with a new board every midnight.</li>
+    </ol>
   <div class="board-preview">
     <h2 class="sr-only">How the board works</h2>
     <img class="board-tutorial-img" src="board-tutorial.webp" width="1672" height="941" loading="lazy" alt="How the Voweluable board works: orange tiles are consonants, the cream dashed tile is your free auto vowel with an AUTO tag, and green tiles are purchased vowels with a price tag. Come back tomorrow to keep your streak alive.">
@@ -1276,15 +1217,8 @@
     </div>
     <p style="display:none; text-align:center; color:var(--orange); font-weight:700; font-size:13px; margin-top:14px;">Come back tomorrow to keep your streak alive 🔥</p>
   </div>
-
-  <div class="choice-panel" id="spreadPanel">
-    <h2>Enjoying Voweluable?</h2>
-    <button class="acct-btn ghost" id="shareFacebookBtn" style="width:100%;">📣 Share on Facebook — invite your friends!</button>
-    <a href="https://www.facebook.com/share/1E9r2yNthm/?mibextid=wwXIfr" target="_blank" rel="noopener" class="acct-btn ghost" style="width:100%; display:block; box-sizing:border-box; text-align:center; text-decoration:none; margin-top:10px;">👍 Like us on Facebook</a>
-    <p class="shop-hint" style="margin-top:12px; margin-bottom:0; text-align:center;"><a href="https://votekicker.com/projects/voweluable" target="_blank" rel="noopener" style="color:var(--gold); font-weight:bold;">⭐ Vote for us on Votekicker</a></p>
-  </div>
-
-  <div class="intro" id="introBox">
+    <details class="intro" id="introBox">
+      <summary>Full rules, prices and scoring</summary>
     <p style="color:var(--orange); font-weight:700;">Play daily. Build your streak. Every missed day resets it to zero.</p>
     <p><b>Voweluable is 100% free to play.</b> There's no cost to play and nothing in the game costs real money. The only thing for sale is an optional supporter badge, which has no effect on play. "Vowel Bucks" are a made-up, play-money budget used only to keep score — they have no cash value and can never be bought, sold, or redeemed for anything real.</p>
     <p><b>Today's letters:</b> everyone gets the exact same 3 consonants plus 1 auto-selected vowel today. Same letters, same order — the only thing that changes is what you build from them.</p>
@@ -1302,11 +1236,96 @@
     <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3 left over = 5 pts, $4 = 13 pts, $5 or more = 25 pts (the cap — saving beyond $5 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
     <p><b>Under $3 leftover? It goes in your savings bank. 🏦</b> Small change earns no bonus points, but in official games it's deposited into your lifetime savings — a running total that never resets. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. (Savings are bragging rights only — they can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
+    </details>
   </div>
 
+<div class="champ-banner">
+    <span class="trophy">🏆</span>
+    <span>Yesterday's Champion: <b id="champBannerText">Loading…</b></span>
+  </div>
 
+<div class="alltime-best" id="alltimeBest" style="display:none;">
+    <span class="trophy">🏅</span>
+    <span>All Time Best Score: <b id="alltimeBestText">Loading…</b></span>
+  </div>
+
+  <div class="weekly-champs" id="weeklyChamps" style="display:none;">
+    <div class="weekly-champs-heading">This Week's Champions</div>
+    <div id="weeklyChampsList"></div>
+  </div>
 
   
+
+  <div class="leaderboard-panel">
+    <h2 id="lbHeading">Today's leaderboard — Voweluable #...</h2>
+    <div class="lb-tabs">
+      <button class="lb-tab active" id="lbTabScores">Today's Scores</button>
+      <button class="lb-tab" id="lbTabStreaks">Longest Streaks</button>
+      <button class="lb-tab" id="lbTabSavers">Top Savers</button>
+    </div>
+    <table class="lb-table">
+      <thead><tr><th>#</th><th>Player</th><th>Streak</th><th id="lbHeadScore">Score</th></tr></thead>
+      <tbody id="lbTableBody">
+        <tr><td colspan="4" class="shop-hint">Loading today's scores…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Moves up under the play buttons while a sign-in needs attention: see placeAccountPanel. -->
+  <div id="acctHome"></div>
+<div class="acct-panel" id="acctPanel">
+    <h2 id="acctHeading">Join the leaderboard</h2>
+    <p class="shop-hint" id="acctHint" style="margin-top:4px;">You can <b>play today's game without an account</b>. Sign in to save your scores, build a streak and compete on the leaderboard.</p>
+    <div id="acctStepSignup">
+      <div class="acct-field"><label>Display name</label><input id="acctName" placeholder="e.g. WordWolf"></div>
+      <div class="acct-field"><label>Email</label><input id="acctEmail" type="email" placeholder="you@example.com"></div>
+      <label class="optin"><input type="checkbox" id="acctOptin"> <span>Send me occasional Voweluable emails about new features and challenges. Unsubscribe any time.</span></label>
+      <button class="acct-btn" id="sendLinkBtn">Email me a sign-in code</button>
+      <div class="acct-error" id="acctError"></div>
+    </div>
+    <div id="acctStepWaiting" style="display:none;">
+      <div class="acct-note">Check your email — we sent a sign-in code to <b id="sentToEmail"></b>. Type it here, or tap the link in the email.</div>
+      <div class="code-row" id="acctCodeRow">
+        <input id="acctCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" aria-label="Sign-in code from the email">
+        <button class="acct-btn" id="acctCodeBtn">Sign in</button>
+      </div>
+      <p class="shop-hint" style="margin-top:8px;">Don't see it after a minute or two? Check your spam or junk folder — it can sometimes land there, especially the first time you sign in on a new device.</p>
+      <button class="acct-btn ghost" id="resendLinkBtn" style="margin-top:10px;">Send it again</button>
+      <div class="acct-error" id="waitingError"></div>
+    </div>
+    <div id="acctStepDone" style="display:none;">
+      <div class="acct-status">✓ Signed in as <b id="verifiedName" style="color:var(--gold);"></b></div>
+      <div class="shop-hint" id="streakDisplay" style="margin-top:6px; display:none;"></div>
+    </div>
+    <div id="acctStepNeedsName" style="display:none;">
+      <div class="shop-hint" style="margin-bottom:10px;">You're signed in — what should we call you on the leaderboard?</div>
+      <div class="acct-field"><label>Display name</label><input id="acctNeedsNameInput" placeholder="e.g. WordWolf"></div>
+      <button class="acct-btn" id="saveNeedsNameBtn" style="width:100%;">Save name</button>
+      <div class="acct-error" id="needsNameError"></div>
+    </div>
+  </div>
+
+  <!-- Shown once sql/daily_reminders.sql has been run (see loadReminder). -->
+  <div class="remind-card" id="remindCard" style="display:none;">
+    <h2 id="remindTitle"></h2>
+    <p class="shop-hint" id="remindText"></p>
+    <div id="remindForm">
+      <div class="acct-field"><label for="remindEmail">Email</label><input id="remindEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    </div>
+    <button class="acct-btn" id="remindBtn" style="width:100%;">Remind me</button>
+    <div class="code-row" id="remindCodeRow" style="display:none;">
+      <input id="remindCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" aria-label="Code from the email">
+      <button class="acct-btn" id="remindCodeBtn">Confirm</button>
+    </div>
+    <div class="acct-error" id="remindError"></div>
+  </div>
+
+  <div class="choice-panel" id="spreadPanel">
+    <h2>Enjoying Voweluable?</h2>
+    <button class="acct-btn ghost" id="shareFacebookBtn" style="width:100%;">📣 Share on Facebook — invite your friends!</button>
+    <a href="https://www.facebook.com/share/1E9r2yNthm/?mibextid=wwXIfr" target="_blank" rel="noopener" class="acct-btn ghost" style="width:100%; display:block; box-sizing:border-box; text-align:center; text-decoration:none; margin-top:10px;">👍 Like us on Facebook</a>
+    <p class="shop-hint" style="margin-top:12px; margin-bottom:0; text-align:center;"><a href="https://votekicker.com/projects/voweluable" target="_blank" rel="noopener" style="color:var(--gold); font-weight:bold;">⭐ Vote for us on Votekicker</a></p>
+  </div>
 
   <div id="gameArea" style="display:none;">
   <div class="game-inner">
@@ -1450,8 +1469,8 @@
   </div><!-- /game-inner -->
   </div>
 
-  <footer style="text-align:center; padding:24px 0 8px; font-size:12px; color:#5B6B85;">
-    © 2026 Voweluable. All rights reserved. · <a href="/guides/" style="color:#5B6B85;">Word Game Guides</a> · <a href="/archive/" style="color:#5B6B85;">Board Archive</a> · <a href="privacy-policy.html" style="color:#5B6B85;">Privacy Policy</a>
+  <footer style="text-align:center; padding:24px 0 8px; font-size:13px; color:var(--muted);">
+    © 2026 Voweluable. All rights reserved. · <a href="/guides/" style="color:var(--muted);">Word Game Guides</a> · <a href="/archive/" style="color:var(--muted);">Board Archive</a> · <a href="privacy-policy.html" style="color:var(--muted);">Privacy Policy</a>
   </footer>
 
 </div>
@@ -1650,7 +1669,26 @@
     el.style.display = 'block';
   }
 
+  // The sign-in box normally sits below the leaderboard. It moves up under the
+  // play buttons while a guest score is waiting or a new player needs a name.
+  function placeAccountPanel(){
+    const waiting = guestResultToday();
+    const urgent = !account && (pendingAuthUser || (waiting && !waiting.status));
+    const spot = document.getElementById(urgent ? 'lockedPanel' : 'acctHome');
+    const panel = document.getElementById('acctPanel');
+    if (spot.nextElementSibling !== panel) spot.after(panel);
+  }
+  document.getElementById('signInLink').addEventListener('click', () => {
+    document.getElementById('acctPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const box = document.getElementById(pendingAuthUser ? 'acctNeedsNameInput' : 'acctName');
+    box.focus({ preventScroll: true });
+  });
+
   function renderAccountUI(){
+    placeAccountPanel();
+    document.getElementById('statusBox').style.display = account ? 'block' : 'none';
+    document.getElementById('signInPrompt').style.display = account ? 'none' : '';
+    document.getElementById('newHereNote').style.display = account ? 'none' : '';
     const stepSignup = document.getElementById('acctStepSignup');
     const stepWaiting = document.getElementById('acctStepWaiting');
     const stepDone = document.getElementById('acctStepDone');
