@@ -1361,6 +1361,15 @@
       <div class="shop-hint" id="noWordsHint">No words yet — tap letters to build one.</div>
     </div>
     <div class="challenge-result" id="challengeResult" style="display:none;"></div>
+    <div id="challengeBoard" style="display:none; margin:14px 0 4px;">
+      <h2 id="challengeBoardHeading" style="font-size:16px; margin:0;">Challenge scores</h2>
+      <div class="shop-hint" id="challengeBoardNote" style="margin:4px 0 8px;"></div>
+      <table class="lb-table" id="challengeBoardTable">
+        <thead><tr><th>#</th><th>Player</th><th>Score</th></tr></thead>
+        <tbody id="challengeBoardBody"></tbody>
+      </table>
+      <div class="shop-hint" id="challengeBoardOfficial" style="margin:8px 0 0;"></div>
+    </div>
     <button class="acct-btn share-cta" id="roundChallengeBtn" style="display:none; width:100%; margin-top:12px;">⚔️ Challenge a friend</button>
     <button class="acct-btn" id="roundShareBtn" style="display:none; width:100%; margin-top:8px;">📋 Share your result</button>
     <div class="shop-hint" id="roundShareNote" style="display:none; margin-top:6px;"></div>
@@ -2352,7 +2361,8 @@
   }
 
   function hideRoundExtras(){
-    ['challengeBtn','backToBoardBtn','backToBoardBtn2','challengeResult','challengeCopied',
+    challengeTry = null;   // a list still loading for the last round must not reappear
+    ['challengeBtn','backToBoardBtn','backToBoardBtn2','challengeResult','challengeCopied','challengeBoard',
      'roundChallengeBtn','roundShareBtn','roundShareNote','guestSavePanel','foundingCard'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
@@ -2647,6 +2657,7 @@
     guestRound = gameMode === 'official' && !account;
     document.getElementById('gameCloseBtn').style.display = 'none';
     if (gameMode === 'practice') logPracticeEvent('start');
+    if (gameMode === 'challenge') startChallengeTry(currentRoundHn);
     // Guarantee a clean start every time, regardless of how a previous round
     // ended — without this, a round started via Play Again, the official
     // retry prompt, or the share bonus could inherit whatever timeLeft was
@@ -2721,6 +2732,7 @@
           const total = wordPts + cashBonusPoints(BUDGET - moneySpent());
           showChallengeOutcome(total);
           showChallengeShare(total);
+          finishChallengeTry(currentRoundHn, foundWords.map(w => w.word), BUDGET - moneySpent());
           if (activeChallenge && activeChallenge.hn === handNumber()){
             try { localStorage.setItem('vb_challenge_played_' + activeChallenge.hn, '1'); } catch(e){}
           }
@@ -2898,6 +2910,90 @@
     note.style.display = 'block';
   });
 
+  // ---- Challenge scores (sql/challenge_scores.sql) ----
+  // A signed-in player's first try at a past board goes on that day's separate
+  // Challenge scores list. The try is recorded when the round starts, so a
+  // reload can't buy a second one. The official leaderboard is never touched.
+  let challengeTry = null;     // { hn, status: Promise<string> } for the round in play
+
+  function startChallengeTry(hn){
+    challengeTry = { hn: hn, status: openChallengeTry(hn).catch(() => 'failed') };
+  }
+
+  async function openChallengeTry(hn){
+    if (!sbClient) return 'failed';
+    await waitForAccount();
+    const seenKey = 'vb_challenge_seen_' + hn;   // tried here while signed out
+    try {
+      const guest = JSON.parse(localStorage.getItem(GUEST_RESULT_KEY) || 'null');
+      if (guest && guest.hn === hn) return 'played';
+      if (localStorage.getItem(seenKey) === '1') return account ? 'repeat' : 'guest-repeat';
+      if (!account) localStorage.setItem(seenKey, '1');
+    } catch(e){ /* storage blocked: the database still allows one try per player */ }
+    if (!account) return 'guest';
+    const { data, error } = await sbClient.rpc('challenge_start', { p_hand: hn });
+    return error ? 'failed' : data;
+  }
+
+  async function finishChallengeTry(hn, words, leftover){
+    const round = challengeTry;
+    if (!round || round.hn !== hn) return;
+    let status = await round.status;
+    if (status === 'counted' && !words.length) status = 'empty';
+    if (status === 'counted'){
+      // Only one try is allowed, so give a dropped connection a second chance.
+      for (let i = 0; i < 2 && status !== 'saved'; i++){
+        if (i) await new Promise(res => setTimeout(res, 2000));
+        try {
+          const { data, error } = await sbClient.rpc('challenge_finish', { p_hand: hn, p_words: words, p_leftover: leftover });
+          status = error || data === null ? 'unsaved' : 'saved';
+        } catch(e){ status = 'unsaved'; }
+      }
+    }
+    if (challengeTry === round) await renderChallengeBoard(round, status);
+  }
+
+  const CHALLENGE_NOTES = {
+    'saved': '✅ Your first try is on the list.',
+    'empty': "No words this time, so there's nothing to list. Replays don't count.",
+    'repeat': "Only your first try counts, so this round isn't on the list.",
+    'played': "You already played this board as that day's official game, so this round isn't on the list.",
+    'guest': "You weren't signed in, so this round isn't on the list. Sign in before your next challenge to get on it.",
+    'guest-repeat': "Only a first try counts, and only when you're signed in. Sign in before your next challenge to get on the list.",
+    'closed': "That day isn't over everywhere yet, so this round isn't on the list.",
+    'failed': "Couldn't reach the list when this round started, so it wasn't counted.",
+    'unsaved': "Couldn't save this round to the list."
+  };
+
+  async function renderChallengeBoard(round, status){
+    let rows = null;
+    try {
+      const { data, error } = await sbClient.rpc('challenge_board', { p_hand: round.hn });
+      if (!error) rows = data || [];
+    } catch(e){}
+    if (challengeTry !== round) return;            // they moved on while it loaded
+    if (!rows && status !== 'unsaved') return;   // list unavailable: say nothing
+    // Saved after all, and only the reply was lost.
+    if (status === 'unsaved' && rows && rows.some(row => row.is_me)) status = 'saved';
+    document.getElementById('challengeBoardHeading').textContent = 'Challenge scores — #' + displayGameNumber(round.hn);
+    document.getElementById('challengeBoardNote').textContent = CHALLENGE_NOTES[status] || '';
+    // Top 10, plus the player's own row when it is further down.
+    const shown = (rows || []).filter((row, i) => i < 10 || row.is_me);
+    document.getElementById('challengeBoardBody').innerHTML = shown.map(row =>
+      '<tr' + (row.is_me ? ' class="me"' : '') + '><td class="lb-rank">' + row.place + '</td><td>' + renderName(row.name) +
+      (row.is_me ? ' (you)' : '') + '</td><td class="lb-score">' + row.score + ' pts</td></tr>').join('');
+    document.getElementById('challengeBoardTable').style.display = shown.length ? '' : 'none';
+    document.getElementById('challengeBoard').style.display = 'block';
+    // Yesterday's archive page is only built overnight, so link once it exists.
+    const official = document.getElementById('challengeBoardOfficial');
+    official.textContent = '';
+    const page = '/archive/' + round.hn + '.html';
+    fetch(page, { method: 'HEAD' }).then(res => {
+      if (res.ok && challengeTry === round) official.innerHTML =
+        '<a href="' + page + '" style="color:var(--gold);">See that day\'s official results</a>';
+    }).catch(() => {});
+  }
+
   async function startChallenge(){
     if (!activeChallenge) return;
     const note = document.getElementById('challengeBannerNote');
@@ -2945,6 +3041,11 @@
       document.getElementById('challengeBannerText').innerHTML =
         '⚔️ <b>' + escapeHtml(by) + '</b> scored <b>' + s + ' pts</b> on Voweluable #' + displayGameNumber(hn) +
         (isToday ? " — today's board" : '') + '. Your turn.';
+      if (!isToday){
+        const note = document.getElementById('challengeBannerNote');
+        note.textContent = "If you're signed in, your first try goes on this day's Challenge scores list. Replays don't count.";
+        note.style.display = 'block';
+      }
       document.getElementById('challengeBanner').style.display = 'block';
     } catch(e){ /* a bad link never breaks the page */ }
   })();
