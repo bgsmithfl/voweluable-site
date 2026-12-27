@@ -50,6 +50,12 @@ build and posts yesterday's card and `post.txt` to the Voweluable Page.
 - "Re-check every past record" in the same menu audits all of them and posts nothing.
 - "Check the connection" in the same menu tests the token without posting.
 
+## Challenge scores
+A signed-in player's first try at a past board (from a challenge link) goes on that day's
+Challenge scores list: after the round in `index.html`, and on the day's archive page via
+`challenge-scores.js`. It never touches the official leaderboard, champions or streaks.
+- Needs `sql/challenge_scores.sql` run once in Supabase. Until then, the lists stay hidden.
+
 ## Daily routine after setup
 Nothing. Only a record that fails its check needs you (see above).
 

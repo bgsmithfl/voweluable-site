@@ -58,6 +58,9 @@ def page(hn, prev_hn, next_hn):
     top, total = top_findable_words(board, DICT)
     era = "Tater Rule pricing" if hn >= TATER_RULE_HN else "launch pricing (+$0.75 on the 2nd vowel bought)"
 
+    # Challenge rounds always use today's vowel prices, even on older boards.
+    old_prices = "" if hn >= TATER_RULE_HN else ", played at the newer vowel prices"
+
     tiles = "".join(f'<div class="tile tc">{c}</div>' for c in board["base"])
     tiles += f'<div class="tile tv">{board["auto"]}</div>'
     slots = "".join(
@@ -89,12 +92,16 @@ def page(hn, prev_hn, next_hn):
 <div class="slotrow" style="margin-top:14px;color:var(--muted)">3 free consonants + free auto vowel <b>{board["auto"]}</b>, then three choices:</div>
 {slots}</div>
 <div class="panel"><h2>Final Scoreboard</h2><table><tr><th>#</th><th>Player</th><th class="pts">Score</th></tr>{scoreboard}</table></div>
+<div class="panel" id="challengeScores" data-hand="{hn}" hidden><h2>Challenge Scores</h2>
+<table hidden><tr><th>#</th><th>Player</th><th class="pts">Score</th></tr></table>
+<div class="none">No challenge scores yet.</div>
+<div class="slotrow" style="color:var(--muted)">Signed-in players who took on this board later, from a challenge link. First tries only{old_prices}. These don't change the official results.</div></div>
 <div class="panel"><h2>Best Findable Words</h2>
 <div class="words">{words}</div>
 <div class="slotrow" style="margin-top:12px;color:var(--muted)">{total} words were findable across all builds of this board.</div></div>
 <div class="nav">{nav_prev}{nav_next}</div>
 <a class="cta" href="/">Play today's board free →</a>
-</div></body></html>"""
+</div><script src="/challenge-scores.js" defer></script></body></html>"""
 
 # --- write day pages -------------------------------------------------------
 written = 0
