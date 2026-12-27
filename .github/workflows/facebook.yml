@@ -3,7 +3,8 @@ on:
   # Runs after each nightly build. The nightly runs twice; the script skips a
   # day that is already on the Page, so the second run is only a retry.
   workflow_run:
-    workflows: ["Nightly archive + champion card"]
+    # GitHub reads this name as a pattern, so the plus sign must be escaped.
+    workflows: ["Nightly archive \\+ champion card"]
     types: [completed]
   workflow_dispatch:
     inputs:
