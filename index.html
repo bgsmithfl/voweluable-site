@@ -1078,6 +1078,91 @@
   .founding-btn{display:block; text-align:center; background:linear-gradient(180deg,#f3cb67 0%, #e3b23c 52%, #c2922c 100%); color:var(--ink); text-decoration:none; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; padding:11px 18px; border-radius:10px; box-shadow:0 4px 0 #9a7220, 0 7px 14px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.55); transition:transform 0.08s ease, box-shadow 0.08s ease;}
   .founding-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #9a7220, 0 3px 8px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.5);}
   .founding-note{font-size:11px; color:var(--muted); text-align:center; margin-top:8px;}
+  /* ===== Phone turned sideways: board on the left, everything else beside it =====
+     min-width keeps an upright phone with its keyboard open (which also counts
+     as "landscape") on the normal layout. Same query as SIDEWAYS_PHONE below. */
+  @media (orientation:landscape) and (max-height:500px) and (min-width:480px){
+    html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+    .wrap{
+      padding-left:max(16px, env(safe-area-inset-left));
+      padding-right:max(16px, env(safe-area-inset-right));
+    }
+    .brand-banner{ max-width:320px; }
+    body.in-game #gameArea{
+      overflow-anchor:none;   /* new words must not nudge the page */
+      padding:max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+    .game-inner{
+      max-width:960px;
+      display:grid;
+      grid-template-columns:minmax(0, 1.45fr) minmax(0, 1fr);
+      /* the last row takes up the board's spare height, so the right side stays packed */
+      grid-template-rows:repeat(9, auto) 1fr;
+      column-gap:16px;
+      align-items:start;
+    }
+    .game-inner > *{ grid-column:2; min-width:0; }
+    .game-inner > .bank-row{
+      grid-column:1; grid-row:1;
+      margin:0 0 8px; padding:0 14px; height:32px;
+    }
+    .game-inner > .game-topbar{ grid-row:1; margin:0 0 8px; height:32px; }
+    .game-inner > .bill-stage{
+      grid-column:1; grid-row:2 / -1;
+      position:sticky; top:4px;   /* stays put while the right side scrolls */
+      max-width:none; margin:4px 0;
+    }
+    .bill-face{
+      gap:clamp(5px, 2vh, 12px);
+      border-width:5px; border-radius:20px;
+      padding:clamp(8px, 2.6vh, 14px) 12px 26px;
+    }
+    .bill-topline{ gap:3px; }
+    .bill-brand{ font-size:clamp(18px, 6.5vh, 28px); }
+    .bill-tag{ font-size:9px; }
+    .bill-corner{ font-size:clamp(22px, 7.5vh, 34px); }
+    .bill-corner.tl, .bill-corner.tr{ top:9px; }
+    .bill-corner.tl, .bill-corner.bl{ left:12px; }
+    .bill-corner.tr, .bill-corner.br{ right:12px; }
+    .bill-corner.bl, .bill-corner.br{ bottom:7px; }
+    .bill-serial, .bill-series{ font-size:9px; bottom:11px; }
+    .bill-serial-tr{ display:none; }
+    .bill-serial-bl{ left:38px; }
+    .bill-series{ right:38px; }
+    .timer .time{ font-size:clamp(26px, 9.5vh, 40px); padding:4px 16px; border-radius:15px; }
+    .timer .label{ font-size:10px; margin-top:4px; }
+    .spin-btn{ top:0; }
+    .tile-row{ --tile-gap:clamp(5px, 0.8vw, 8px); margin-bottom:clamp(18px, 8vh, 28px); }
+    .tile{ font-size:clamp(20px, 3.4vw, 30px); }
+    .tile .cost{ font-size:11px; margin-top:5px; padding:2px 5px; }
+
+    .shop-panel{ padding:10px 12px; margin-bottom:0; }
+    .shop-panel .shop-callout{ font-size:12px; line-height:1.3; padding:0; border:0; background:none; margin-bottom:6px; }
+    .shop-balance{ display:none; }   /* the same amount shows above the board */
+    .shop-panel h2{ font-size:12px; line-height:1.3; margin-bottom:4px; }
+    .shop-options{ gap:5px; }
+    .shop-option{ padding:7px 12px; }
+    .shop-option .opt-toggle{ white-space:nowrap; }
+    #startRoundBtn{ position:sticky; bottom:6px; margin-top:8px !important; }
+    #shopPanel > .shop-callout:first-child{ display:none; }
+    #shopPanel::after{
+      content:"🎟️ Vowel Bucks are play money. They are free and never sold.";
+      display:block; margin-top:12px; font-size:12px; line-height:1.35; color:var(--mint);
+    }
+    .build-row{ margin-bottom:12px; }
+    .build-bar{ min-height:48px; gap:4px; padding:0 8px; }
+    .build-letter{ flex:0 1 32px; min-width:0; height:34px; }
+    .build-actions{ height:46px; gap:8px; }
+    .clearall-btn{ padding:0 10px; }
+    .submit-btn{ padding:0 10px; }
+    .score-panel{ padding:10px 14px; }
+    .score-header{ margin-bottom:6px; white-space:nowrap; }
+    .score-header h2{ font-size:12px; }
+    .score-header .total{ font-size:19px; }
+    .game-topbar .gt-title, .game-close{ white-space:nowrap; }
+    .game-topbar .gt-title{ font-size:11px; letter-spacing:1px; overflow:hidden; text-overflow:ellipsis; }
+  }
 </style>
 </head>
 <body>
@@ -2550,6 +2635,15 @@
     const lb = document.querySelector('.leaderboard-panel');
     if (lb && lb.scrollIntoView) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // Turning the phone mid-round only changes the layout; the clock, letters and
+  // words carry on. Bring the board back into view in case the page was scrolled.
+  const SIDEWAYS_PHONE = window.matchMedia('(orientation:landscape) and (max-height:500px) and (min-width:480px)');
+  function showBoardAfterTurn(){
+    if (roundActive) document.getElementById('gameArea').scrollTop = 0;
+  }
+  if (SIDEWAYS_PHONE.addEventListener) SIDEWAYS_PHONE.addEventListener('change', showBoardAfterTurn);
+  else SIDEWAYS_PHONE.addListener(showBoardAfterTurn);   // older iPhones
+
   document.getElementById('gameCloseBtn').addEventListener('click', exitGame);
   document.getElementById('backToBoardBtn').addEventListener('click', exitGame);
   document.getElementById('backToBoardBtn2').addEventListener('click', exitGame);
@@ -2857,6 +2951,7 @@
     document.getElementById('spinBtn').style.display = 'flex';
     document.getElementById('timerLabel').textContent = 'TIME LEFT';
     renderWordList();
+    if (SIDEWAYS_PHONE.matches) showBoardAfterTurn();
     startTimer();
   }
 
