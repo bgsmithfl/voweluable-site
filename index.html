@@ -756,6 +756,14 @@
   .leaderboard-panel .lb-target{ margin:0 0 6px; font-size:18px; line-height:1.35; }
   .lb-target b{ color:var(--gold); }
   .lb-collapsed .lb-tabs, .lb-collapsed thead, .lb-collapsed .founder-caption, .lb-collapsed tbody tr:nth-child(n+4):not(.me):not(.lb-gap){ display:none; }
+  /* The short view stays small so Play still shows on a phone's first screen. */
+  .lb-collapsed .avatar-framed{ width:28px; height:28px; }
+  .lb-collapsed .avatar-framed .avatar{ width:22px; height:22px; }
+  .lb-collapsed .saver-badge{ display:none; }
+  .lb-collapsed .lb-table td{ padding-top:3px; padding-bottom:3px; }
+  .leaderboard-panel.lb-collapsed{ padding-top:12px; padding-bottom:8px; }
+  .leaderboard-panel.lb-collapsed h2{ margin-bottom:6px; }
+  .lb-score{ white-space:nowrap; }
   .lb-more{ display:none; font-size:14px; margin-top:4px; }
   .lb-collapsed .lb-more{ display:block; }
   .lb-table{width:100%; border-collapse:collapse; font-size:14px;}
@@ -3632,7 +3640,7 @@
     todaysLeader = data && data[0] || null;
     if (!data || data.length === 0){
       renderScoreToBeat();
-      tbody.innerHTML = '<tr><td colspan="4" class="shop-hint">No scores yet today — be the first!</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="shop-hint">No scores yet today.</td></tr>';
       return;
     }
     tbody.innerHTML = data.map((row, i) => {
