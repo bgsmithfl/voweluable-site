@@ -1040,7 +1040,7 @@
   .remind-card{ background:linear-gradient(180deg,#1b2840 0%, #111a2c 100%); border:1px solid rgba(227,178,60,0.35); border-radius:14px; padding:16px 18px; margin-bottom:20px; color:var(--cream); }
   .remind-card h2{ margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--gold); }
   .remind-card .shop-hint{ margin:0 0 12px; }
-  #roundShareNote, #challengeCopied, #lockedChallengeCopied{ color:var(--gold); font-weight:700; font-size:14px; text-align:center; overflow-wrap:anywhere; }
+  #roundShareNote, #challengeCopied, #lockedChallengeCopied, #homeChallengeNote{ color:var(--gold); font-weight:700; font-size:14px; text-align:center; overflow-wrap:anywhere; }
   /* Founding Supporter CTA card */
   .founding-card{
     background:linear-gradient(180deg,#1b2840 0%, #111a2c 100%);
@@ -1116,6 +1116,8 @@
     <p class="home-pitch-sub">Spend $10 in Vowel Bucks on vowels, then build as many words as you can in 3 minutes. Everyone gets the same letters, and there's a new board every midnight.</p>
     <button class="acct-btn play-btn" id="playOfficialBtn" style="width:100%; margin-bottom:10px;">🎮 Play today's official game</button>
     <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Play a practice game</button>
+    <button class="acct-btn ghost" id="homeChallengeBtn" style="width:100%; margin-top:10px;">⚔️ Challenge a friend</button>
+    <div class="shop-hint" id="homeChallengeNote" style="display:none; margin-top:8px;"></div>
     <div class="acct-error" id="playLockNote" style="display:none; margin-top:8px;"></div>
     <p class="shop-hint" style="margin-top:10px; margin-bottom:0;">No account needed. You get one official game a day — add your email afterward if you want your score on the leaderboard. Practice as many times as you like. Vowel Bucks are play money and are never sold.</p>
   </div>
@@ -2749,6 +2751,7 @@
           const wordPts = foundWords.reduce((sum, w) => sum + w.points, 0);
           const total = wordPts + cashBonusPoints(BUDGET - moneySpent());
           showChallengeOutcome(total);
+          if (window.vbChallengeFinished) window.vbChallengeFinished();
           showChallengeShare(total);
           finishChallengeTry(currentRoundHn, foundWords.map(w => w.word), BUDGET - moneySpent());
           if (activeChallenge && activeChallenge.hn === handNumber()){
@@ -2875,6 +2878,20 @@
   document.getElementById('lockedChallengeBtn').addEventListener('click', async () => {
     if (!lastOfficialResult){ const ok = await loadOfficialResultFromDb(); if (!ok) return; }
     shareChallenge(lastOfficialResult.hn, lastOfficialResult.score, document.getElementById('lockedChallengeCopied'));
+  });
+
+  // Homepage: share today's score if there is one, otherwise say how to get one.
+  document.getElementById('homeChallengeBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('homeChallengeBtn');
+    const note = document.getElementById('homeChallengeNote');
+    btn.disabled = true;
+    let ok = false;
+    try { await waitForAccount(); ok = await loadOfficialResultFromDb(); } catch(e){}
+    btn.disabled = false;
+    if (ok){ shareChallenge(lastOfficialResult.hn, lastOfficialResult.score, note); return; }
+    note.innerHTML = "Play today's game first, and we'll make a link with your score to beat. " +
+      'Or play a past board from the <a href="/archive/" style="color:var(--gold);">Board Archive</a> and challenge a friend with that one.';
+    note.style.display = 'block';
   });
 
   function showChallengeOutcome(myScore){

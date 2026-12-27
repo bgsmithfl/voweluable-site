@@ -1,5 +1,5 @@
 // Anonymous visit counts (see sql/traffic_and_optins.sql). Records where a visit
-// came from and whether an official game was finished. Sends no name, email or
+// came from and whether an official game or a challenge was finished. Sends no name, email or
 // visitor id. Fire-and-forget: a failure here never affects the game.
 (function () {
   var URL_ = 'https://wwkpmeaoquehdjszewhy.supabase.co/rest/v1/site_visits';
@@ -32,6 +32,7 @@
     } catch (e) {}
   }
   window.vbVisitFinished = function () { send('finish', null); };
+  window.vbChallengeFinished = function () { send('challenge', null); };   // needs sql/challenge_finishes.sql
 
   if (off) return;
   try {

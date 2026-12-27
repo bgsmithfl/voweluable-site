@@ -5,7 +5,7 @@ Idempotent: rebuilds any missing/changed pages plus the archive index and
 sitemap.xml. Never emits a page for today or the future — boards are only
 revealed once the day is over.
 """
-import os, sys, html, datetime
+import os, sys, html, datetime, urllib.parse
 from zoneinfo import ZoneInfo
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(__file__))
@@ -45,6 +45,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 4px;t
 th{color:var(--gold);font-size:12px;letter-spacing:1px;text-transform:uppercase}.pts{text-align:right;color:var(--gold);font-weight:700;font-family:monospace}
 .champ{background:linear-gradient(90deg,rgba(219,181,84,.14),rgba(219,181,84,.04));border:1px solid var(--gold);border-radius:12px;padding:12px 16px;margin:16px 0;font-weight:700}
 .words{display:flex;flex-wrap:wrap;gap:8px}.w{background:var(--felt);color:var(--cream);border-radius:8px;padding:5px 10px;font-size:14px}.w b{color:var(--gold)}
+summary{cursor:pointer;font-size:14px}
 .nav{display:flex;justify-content:space-between;margin:26px 0 0;font-weight:700}.nav a{color:#B8862A;text-decoration:none}
 .cta{display:block;text-align:center;background:var(--gold);color:var(--ink);font-weight:800;border-radius:999px;padding:13px;margin:26px 0 0;text-decoration:none;font-size:17px}
 """
@@ -73,6 +74,8 @@ def page(hn, prev_hn, next_hn):
     nav_prev = f'<a href="/archive/{prev_hn}.html">&larr; #{display_game_number(prev_hn)}</a>' if prev_hn else "<span></span>"
     nav_next = f'<a href="/archive/{next_hn}.html">#{display_game_number(next_hn)} &rarr;</a>' if next_hn else '<a href="/">Today\'s board &rarr;</a>'
     champ_name = html.escape(str(champ["name"]))
+    # Same link format as buildChallengeLink() in index.html.
+    play = html.escape(f'/?c={hn}&s={round(champ["combined_score"])}&by={urllib.parse.quote(str(champ["name"]))}')
     desc = (f"Voweluable #{disp} ({day}): board letters, vowel prices, best words and answers, "
             f"and the daily champion — {champ_name} with {round(champ['combined_score'])} points.")
 
@@ -87,6 +90,7 @@ def page(hn, prev_hn, next_hn):
 <div class="wrap">
 <h1>Voweluable #{disp}</h1><div class="sub">{day} · {era}</div>
 <div class="champ">🏆 Daily Champion: {champ_name} — {round(champ["combined_score"])} pts</div>
+<a class="cta" style="margin:16px 0" href="{play}">⚔️ Play this board</a>
 <div class="panel"><h2>The Board</h2>
 <div class="tiles">{tiles}</div>
 <div class="slotrow" style="margin-top:14px;color:var(--muted)">3 free consonants + free auto vowel <b>{board["auto"]}</b>, then three choices:</div>
@@ -97,8 +101,9 @@ def page(hn, prev_hn, next_hn):
 <div class="none">No challenge scores yet.</div>
 <div class="slotrow" style="color:var(--muted)">Signed-in players who took on this board later, from a challenge link. First tries only{old_prices}. These don't change the official results.</div></div>
 <div class="panel"><h2>Best Findable Words</h2>
-<div class="words">{words}</div>
-<div class="slotrow" style="margin-top:12px;color:var(--muted)">{total} words were findable across all builds of this board.</div></div>
+<details><summary>Show the answers (spoilers if you want to play this board)</summary>
+<div class="words" style="margin-top:12px">{words}</div>
+<div class="slotrow" style="margin-top:12px;color:var(--muted)">{total} words were findable across all builds of this board.</div></details></div>
 <div class="nav">{nav_prev}{nav_next}</div>
 <a class="cta" href="/">Play today's board free →</a>
 </div><script src="/challenge-scores.js" defer></script></body></html>"""
