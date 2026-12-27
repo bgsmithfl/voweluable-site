@@ -1,0 +1,37 @@
+name: Facebook Reels
+on:
+  # Merging a Reel into reels/ schedules it. Facebook then publishes it on time.
+  push:
+    branches: [main]
+    paths: ['reels/**']
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        default: Check the Reels (posts nothing)
+        options:
+          - Check the Reels (posts nothing)
+          - Schedule waiting Reels
+permissions:
+  contents: write   # for the reel/<name> tag that prevents posting twice
+concurrency:
+  group: facebook-reels
+  cancel-in-progress: false
+jobs:
+  reels:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Facebook
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          case "$ACTION" in
+            "Check"*) mode=check ;;
+            *)        mode=schedule ;;
+          esac
+          python3 scripts/facebook_reel.py "$mode"
