@@ -1,0 +1,58 @@
+name: Facebook daily challenge
+on:
+  schedule:
+    # Facebook publishes at 7 PM Eastern; these runs only hand it the post.
+    # GitHub starts jobs up to several hours late, so later runs are backups
+    # and skip a day that was already sent.
+    - cron: '17 11 * * *'
+    - cron: '17 15 * * *'
+    - cron: '17 19 * * *'
+  pull_request:
+    # Tests a change on the real machine. Posts nothing.
+    paths: ['scripts/facebook_daily.py', '.github/workflows/daily-challenge.yml']
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        default: Check today's post (posts nothing)
+        options:
+          - Check today's post (posts nothing)
+          - Schedule today's post
+permissions:
+  contents: write   # for the challenge/<number> tag that prevents posting twice
+concurrency:
+  group: facebook-daily-challenge
+  cancel-in-progress: false
+jobs:
+  challenge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Font and image library
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-inter python3-pil
+      - name: Facebook
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          mode=check
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            case "$EVENT/$ACTION" in
+              schedule/*|workflow_dispatch/Schedule*) mode=schedule ;;
+            esac
+          fi
+          /usr/bin/python3 scripts/facebook_daily.py "$mode"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-challenge
+          path: daily-challenge/
+          if-no-files-found: ignore
+          retention-days: 14
