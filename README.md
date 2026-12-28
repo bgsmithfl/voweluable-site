@@ -61,6 +61,15 @@ Reel is handed to Facebook, which publishes it at that time.
   is already on the Page is skipped.
 - Files in `reels/` are public on the site as soon as they are merged.
 
+## Facebook daily challenge
+`.github/workflows/daily-challenge.yml` runs `scripts/facebook_daily.py` each morning. It makes
+the "You have $10. Which do you buy?" picture from that day's real free vowel and vowel prices,
+and hands it to Facebook, which publishes it at 7 PM Eastern.
+- To stop one day's post, delete it in Meta Business Suite (Planner). It won't be sent again.
+- To stop all of them: Actions → "Facebook daily challenge" → "..." → Disable workflow.
+- Never show consonants in the picture: the game hides them until the clock starts.
+- "Check today's post" in the Run workflow menu makes the picture and posts nothing.
+
 ## Challenge scores
 A signed-in player's first try at a past board (from a challenge link) goes on that day's
 Challenge scores list: after the round in `index.html`, and on the day's archive page via
