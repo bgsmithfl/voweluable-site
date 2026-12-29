@@ -2,12 +2,12 @@
 """Schedules the daily challenge picture on the Voweluable Facebook Page for 7 PM Eastern.
 
 Usage: facebook_daily.py [check | schedule | make YYYY-MM-DD]
-  check      make today's picture and caption and test the token; posts nothing (default)
-  schedule   hand today's picture to Facebook, which publishes it at 7 PM Eastern
+  check      make the pictures and captions and test the token; posts nothing (default)
+  schedule   hand today's and tomorrow's to Facebook, which publishes each at 7 PM Eastern
   make       make the picture and caption for any day, without contacting Facebook
 
-GitHub often starts jobs hours late, so the job runs in the morning and Facebook
-does the timing. The picture never shows consonants: the game hides the three
+GitHub often starts jobs hours late, so each post is handed over a day ahead and
+Facebook does the timing. The picture never shows consonants: the game hides the three
 starting ones until the clock starts.
 
 A day is never sent twice: a git tag (challenge/<game number>) is made once
@@ -143,7 +143,7 @@ def tag_name(day):
 def has_tag(day):
     r = tag_api(f"repos/{os.environ['GITHUB_REPOSITORY']}/git/ref/tags/{tag_name(day)}")
     if r.returncode and "404" not in r.stderr:
-        raise PostError(f"Could not check whether today was already sent: {r.stderr.strip()}")
+        raise PostError(f"Could not check whether {day} was already sent: {r.stderr.strip()}")
     return r.returncode == 0
 
 
@@ -194,36 +194,46 @@ def make(day):
     return image, caption
 
 
-def run(mode, token, now=None):
-    now = now or datetime.datetime.now(ET)
-    day = now.date()
+def handle(day, mode, page_id, token, now):
     when = datetime.datetime.combine(day, POST_AT, ET)
-    if not token:
-        raise PostError("The FB_PAGE_TOKEN secret is missing.")
-    page = get_page(token)
-    print(f"Connected to Page: {page['name']}")
-    where = "already sent" if has_tag(day) else on_page(page["id"], token, day)
+    where = "already sent" if has_tag(day) else on_page(page_id, token, day)
     if mode == "check":
         _, caption = make(day)
-        print(f"{day}: {where or 'ready to schedule for 7 PM Eastern'}. Nothing was posted.\n\n{caption}")
+        print(f"{day}: {where or 'ready to schedule for 7 PM Eastern'}. Nothing was posted.\n\n{caption}\n")
         return
     if where:
         print(f"{day}: {where}. Skipping.")
         return
-    if now.time() > LAST_CALL:
-        print(f"{day}: too late in the evening, so today is skipped.")
+    if now > datetime.datetime.combine(day, LAST_CALL, ET):
+        print(f"{day}: too late in the evening, so this day is skipped.")
         return
     if when - now < MIN_LEAD:
         when = None
     image, caption = make(day)
-    result = send(page["id"], token, image, caption, when)
+    result = send(page_id, token, image, caption, when)
     if not result.get("id"):
         raise PostError(f"Facebook gave an unclear answer: {json.dumps(result)}")
     add_tag(day)
     print(f"{day}: " + ("handed to Facebook for 7 PM Eastern" if when else "posted now, because the job ran late")
           + f" (photo {result['id']}).")
-    if when and not on_page(page["id"], token, day):
+    if when and not on_page(page_id, token, day):
         print("::warning::Facebook accepted it but doesn't list it yet. Check Meta Business Suite > Planner.")
+
+
+def run(mode, token, now=None):
+    """Handles today and tomorrow; a problem with one doesn't stop the other."""
+    if not token:
+        raise PostError("The FB_PAGE_TOKEN secret is missing.")
+    now, ok = now or datetime.datetime.now(ET), True
+    page = get_page(token)
+    print(f"Connected to Page: {page['name']}")
+    for day in (now.date(), now.date() + datetime.timedelta(days=1)):
+        try:
+            handle(day, mode, page["id"], token, now)
+        except PostError as e:
+            ok = False
+            print(f"::error::{day}: {e}")
+    return ok
 
 
 if __name__ == "__main__":
@@ -232,7 +242,7 @@ if __name__ == "__main__":
         if args[0] == "make" and len(args) == 2:
             print(make(datetime.date.fromisoformat(args[1]))[1])
         elif args in (["check"], ["schedule"]):
-            run(args[0], os.environ.get("FB_PAGE_TOKEN", "").strip())
+            sys.exit(0 if run(args[0], os.environ.get("FB_PAGE_TOKEN", "").strip()) else 1)
         else:
             sys.exit(__doc__)
     except PostError as e:

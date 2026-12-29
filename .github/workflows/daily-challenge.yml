@@ -1,9 +1,9 @@
 name: Facebook daily challenge
 on:
   schedule:
-    # Facebook publishes at 7 PM Eastern; these runs only hand it the post.
-    # GitHub starts jobs up to several hours late, so later runs are backups
-    # and skip a day that was already sent.
+    # Facebook publishes at 7 PM Eastern; these runs only hand it today's
+    # and tomorrow's posts. GitHub can start jobs many hours late, so later runs
+    # are backups and skip a day that was already sent.
     - cron: '17 11 * * *'
     - cron: '17 15 * * *'
     - cron: '17 19 * * *'
@@ -15,10 +15,10 @@ on:
       action:
         description: What to do
         type: choice
-        default: Check today's post (posts nothing)
+        default: Check the posts (posts nothing)
         options:
-          - Check today's post (posts nothing)
-          - Schedule today's post
+          - Check the posts (posts nothing)
+          - Schedule today's and tomorrow's posts
 permissions:
   contents: write   # for the challenge/<number> tag that prevents posting twice
 concurrency:
