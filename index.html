@@ -1065,6 +1065,8 @@
     box-shadow:0 5px 0 #9a7220, 0 9px 18px rgba(11,18,32,0.38), inset 0 1px 0 rgba(255,255,255,0.6) !important;
     animation:sharePulse 1.5s ease 0.25s 2;
   }
+  .acct-btn.fb-btn{ background:#1877F2; color:#fff; box-shadow:0 4px 0 #0f56b3, 0 6px 14px rgba(11,18,32,0.30); }
+  .acct-btn.fb-btn:active{ box-shadow:0 1px 0 #0f56b3, 0 3px 8px rgba(11,18,32,0.30); }
   .share-cta:active{ box-shadow:0 1px 0 #9a7220, 0 3px 8px rgba(11,18,32,0.3) !important; }
   @keyframes sharePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.035);}}
   @media (prefers-reduced-motion: reduce){ .share-cta{ animation:none; } }
@@ -1315,10 +1317,10 @@
     <p class="shop-hint" id="lockedGuestNote" style="display:none; color:var(--gold); font-weight:700;"></p>
     <p class="shop-hint" id="lockedSavingsLine" style="display:none;">🏦 Your savings bank: <b style="color:var(--mint);"></b></p>
     <button class="acct-btn ghost" id="lockedPracticeBtn" style="width:100%; margin-top:10px;">🃏 Play a practice game</button>
+    <button class="acct-btn fb-btn" id="lockedFbShareBtn" style="width:100%; margin-top:10px;">Post my result on Facebook</button>
     <button class="acct-btn" id="lockedChallengeBtn" style="width:100%; margin-top:10px;">⚔️ Challenge a friend</button>
     <div class="shop-hint" id="lockedChallengeCopied" style="display:none; margin-top:6px;"></div>
     <button class="acct-btn" id="lockedShareResultBtn" style="width:100%; margin-top:8px;">📋 Share your result</button>
-    <button class="acct-btn" id="lockedFbShareBtn" style="width:100%; margin-top:8px;">📘 Share to Facebook</button>
   </div>
 
   <!-- Hidden for players who already have the guide or badge: see renderGuideCard. -->
@@ -1616,10 +1618,10 @@
       </div>
     </div>
     <div id="sharePreview" class="share-preview" style="display:none;"></div>
+    <button class="acct-btn fb-btn" id="fbShareBtn" style="display:none; width:100%; margin-top:12px;">Post my result on Facebook</button>
     <button class="acct-btn share-cta" id="challengeBtn" style="display:none; width:100%; margin-top:12px;">⚔️ Challenge a friend</button>
     <div class="shop-hint" id="challengeCopied" style="display:none; margin-top:6px;"></div>
     <button class="acct-btn" id="shareResultBtn" style="display:none; width:100%; margin-top:8px;">📋 Share your result</button>
-    <button class="acct-btn" id="fbShareBtn" style="display:none; width:100%; margin-top:8px;">📘 Share to Facebook</button>
     <button class="acct-btn" id="shareImageBtn" style="display:none; width:100%; margin-top:8px;">🖼️ Share result image</button>
     <button class="acct-btn ghost" id="backToBoardBtn" style="display:none; width:100%; margin-top:10px;">🏆 Back to the leaderboard</button>
   </div>
@@ -3948,45 +3950,41 @@
     await shareResultViaText(btn, originalLabel);
   });
 
-  // Copy text reliably within a user gesture (iOS blocks async clipboard
-  // once focus leaves the page, so do a synchronous execCommand copy first).
-  function copyForShare(text){
+  // ---- Post to Facebook ----
+  // Facebook builds the post from this page: netlify/functions/share.mjs turns the
+  // address into a picture of the result, so there is nothing to save or upload.
+  const FB_TILE = { '🟧': 'c', '⬜': 'a', '🟩': 'v', '🟨': 'y' };
+  function facebookPostUrl(r){
+    const page = window.location.origin + '/share?' + new URLSearchParams({
+      c: r.hn, s: Math.round(r.score), w: r.wordCount || 0, r: r.rank || 0, k: r.streak || 0,
+      t: Array.from(r.tiles || r.tileEmojisOverride || '').map(e => FB_TILE[e] || '').join(''),
+      by: account ? account.name : 'A friend'
+    });
+    return 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(page);
+  }
+
+  async function postResultToFacebook(btn){
+    if (lastOfficialResult){ window.open(facebookPostUrl(lastOfficialResult), '_blank'); return; }
+    // Open the tab inside the tap, or phones block it, then load the result.
+    const tab = window.open('', '_blank');
+    const label = btn.textContent;
+    btn.disabled = true;
     let ok = false;
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.setAttribute('readonly','');
-      ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.focus(); ta.select();
-      try { ta.setSelectionRange(0, text.length); } catch(e){}
-      ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-    } catch(e){ ok = false; }
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(()=>{}); } catch(e){}
-    return ok;
+    try { ok = await loadOfficialResultFromDb(); } catch(e){}
+    btn.disabled = false;
+    if (ok){
+      const url = facebookPostUrl(lastOfficialResult);
+      if (tab) tab.location.href = url;
+      else window.open(url, '_blank');
+      return;
+    }
+    if (tab) tab.close();
+    btn.textContent = "Couldn't load your result — try again";
+    setTimeout(() => { btn.textContent = label; }, 2500);
   }
-
-  function shareResultToFacebook(btn, originalLabel){
-    const text = buildShareText();
-    // Copy the result FIRST, synchronously, while the page still has focus —
-    // otherwise iOS blocks the clipboard write once the Facebook tab opens.
-    let copied = false;
-    if (text) copied = copyForShare(text);
-    // THEN open the Facebook dialog (still inside the user gesture, no await).
-    window.open(
-      'https://www.facebook.com/sharer/sharer.php?u=' +
-        encodeURIComponent('https://voweluable.com'),
-      '_blank'
-    );
-    btn.textContent = text
-      ? (copied ? '✅ Result copied — paste it into your post!' : 'Dialog opened — copy your result above')
-      : 'Dialog opened — add your score by hand';
-    setTimeout(() => { btn.textContent = originalLabel; }, 3500);
-  }
-
-  document.getElementById('fbShareBtn').addEventListener('click', async ()=>{
-    const btn = document.getElementById('fbShareBtn');
-    await shareResultToFacebook(btn, '📘 Share to Facebook');
+  ['fbShareBtn', 'lockedFbShareBtn'].forEach(id => {
+    const btn = document.getElementById(id);
+    btn.addEventListener('click', () => postResultToFacebook(btn));
   });
 
   // ---- Shareable result IMAGE (so the result shows on Facebook as a picture) ----
@@ -4106,38 +4104,6 @@
       btn.textContent = "Couldn't make image — try again";
       setTimeout(()=>{ btn.textContent = orig; }, 2500);
     }
-  });
-
-  document.getElementById('lockedFbShareBtn').addEventListener('click', async ()=>{
-    const btn = document.getElementById('lockedFbShareBtn');
-    const originalLabel = '📘 Share to Facebook';
-    if (!account && !guestResultToday()) return;
-
-    // Popup must open before the DB awaits (user-gesture rule), so we
-    // open first, then reconstruct the result and copy the text.
-    window.open(
-      'https://www.facebook.com/sharer/sharer.php?u=' +
-        encodeURIComponent('https://voweluable.com'),
-      '_blank'
-    );
-
-    btn.disabled = true;
-    const ok = lastOfficialResult ? true : await loadOfficialResultFromDb();
-    btn.disabled = false;
-
-    const text = ok ? buildShareText() : '';
-    if (!text){
-      btn.textContent = 'Dialog opened — add your score by hand';
-      setTimeout(() => { btn.textContent = originalLabel; }, 3500);
-      return;
-    }
-    try{
-      await navigator.clipboard.writeText(text);
-      btn.textContent = '✅ Score copied — paste it into your post!';
-    } catch(e){
-      btn.textContent = 'Dialog opened — copy your score above';
-    }
-    setTimeout(() => { btn.textContent = originalLabel; }, 3500);
   });
 
   function playAgain(){
