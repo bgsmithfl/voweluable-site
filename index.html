@@ -1809,7 +1809,7 @@
     return Math.max(0, account.savings - [...shop.paid.values()].reduce((sum, price) => sum + price, 0));
   }
   function money(n){ return '$' + (Number.isInteger(n) ? n : n.toFixed(2)); }
-  function avatarName(key){ return key === 'snowman' ? 'Abominable Snowman' : key[0].toUpperCase() + key.slice(1); }
+  function avatarName(key){ return key === 'snowman' ? 'Yeti' : key[0].toUpperCase() + key.slice(1); }
   function pickHtml(key, mine, price){
     const short = price && price > spendable();
     return '<button type="button" class="avatar-pick' + (short ? ' cant-afford' : '') + '" data-avatar="' + key + '" aria-pressed="' + (key === mine) + '">' +
