@@ -1422,7 +1422,7 @@
     <p class="shop-hint" style="margin-top:6px;">This pricing is officially known as <b>the Tater Rule</b> — adopted September 2026, after one player broke the all-time record four times in three weeks and the vowel market had to answer for it.</p>
     <p><b>Scoring:</b> word length pays off fast — 3 letters: 10 pts, 4 letters: 25 pts, 5 letters: 50 pts, 6 letters: 90 pts, 7 letters: 150 pts (the max, using every tile).</p>
     <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3 left over = 5 pts, $4 = 13 pts, $5 or more = 25 pts (the cap — saving beyond $5 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
-    <p><b>Under $3 leftover? It goes in your savings bank. 🏦</b> Small change earns no bonus points, but in official games it's deposited into your lifetime savings — a running total that never resets. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $5, silver at $15, gold at $25</b>. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
+    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $25, silver at $100, gold at $500</b>. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
     </details>
   </div>
@@ -1700,9 +1700,9 @@
   }
   // Lifetime savings earn a frame around the avatar. Looks only, highest first.
   const SAVINGS_REWARDS = [
-    { at: 25, frame: 'gold', badge: 'Top Saver' },
-    { at: 15, frame: 'silver' },
-    { at: 5, frame: 'bronze' },
+    { at: 500, frame: 'gold', badge: 'Top Saver' },
+    { at: 100, frame: 'silver' },
+    { at: 25, frame: 'bronze' },
   ];
   const savingsOf = new Map();   // user id -> lifetime savings
   function savingsReward(amount){ return SAVINGS_REWARDS.find(r => amount >= r.at) || null; }
@@ -2336,20 +2336,15 @@
     if (window.vbGameFinished) window.vbGameFinished();
   }
 
-  // Savings bank: leftover Vowel Bucks under $3 earn no bonus points, so they
-  // get deposited to the player's lifetime savings instead. Official rounds
-  // only, and only on the first submit of the day (the insert branch), so it's
-  // capped at one deposit of at most $2.99 per day. Bragging rights only —
-  // savings are never spendable.
-  async function depositSavings(leftoverCash){
-    if (!account || !sbClient) return 0;
-    if (!(leftoverCash > 0 && leftoverCash < 3)) return 0;
-    const newSavings = Math.round(((account.savings || 0) + leftoverCash) * 100) / 100;
-    const { error } = await sbClient.from('profiles')
-      .update({ savings: newSavings })
-      .eq('id', account.id);
-    if (error) return 0; // non-fatal — the score already saved
-    account.savings = newSavings;
+  // Savings bank: all Vowel Bucks left over in official games. The database adds
+  // them up when the game is saved (sql/savings_bank.sql); this reads the new
+  // total. Bragging rights only: savings are never spendable.
+  async function refreshSavings(leftoverCash){
+    if (!account || !sbClient || !(leftoverCash > 0)) return 0;
+    const { data, error } = await sbClient.from('profiles')
+      .select('savings').eq('id', account.id).maybeSingle();
+    if (error || !data) return 0; // non-fatal: the game is already saved
+    account.savings = Number(data.savings) || 0;
     return leftoverCash;
   }
 
@@ -2452,7 +2447,7 @@
       g.status = 'saved';
       storeGuestResult(g);
       await updateStreak(g.hn);
-      await depositSavings(g.leftoverCash);
+      await refreshSavings(g.leftoverCash);
       await crownIfBest(g.hn, g.combinedScore);
       return g;
     };
@@ -3630,7 +3625,7 @@
         return;
       }
       if (!data || data.length === 0){
-        tbody.innerHTML = '<tr><td colspan="4" class="shop-hint">No savings banked yet — leftover Vowel Bucks under $3 go into your savings bank automatically.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="shop-hint">No savings banked yet — leftover Vowel Bucks from official games go into your savings bank automatically.</td></tr>';
         return;
       }
       tbody.innerHTML = data.map((row, i) => {
@@ -3782,7 +3777,7 @@
         return;
       }
       await updateStreak(hn);
-      var savingsDeposited = await depositSavings(leftoverCash);
+      var savingsDeposited = await refreshSavings(leftoverCash);
     } else if (combinedScore > existing.combined_score){
       const { error: updateError } = await sbClient.from('leaderboard_entries')
         .update({
