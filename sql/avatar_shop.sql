@@ -13,10 +13,11 @@ create table if not exists public.avatars (
   price numeric not null check (price >= 0)
 );
 insert into public.avatars (avatar, price) values
-  ('fox',0),('owl',0),('cat',0),('frog',0),('panda',0),('penguin',0),('bunny',0),('tiger',0),
+  ('fox',0),('owl',0),('cat',0),('frog',0),
+  ('panda',10),('penguin',10),('bunny',10),('tiger',10),
   ('koala',25),('raccoon',25),('hedgehog',25),('shark',25),
   ('lion',75),('octopus',75),('dinosaur',75),('wolf',75),
-  ('dragon',200),('unicorn',200)
+  ('dragon',200),('unicorn',200),('bigfoot',200),('snowman',200)
 on conflict (avatar) do update set price = excluded.price;
 alter table public.avatars enable row level security;
 revoke all on public.avatars from anon, authenticated;
@@ -40,6 +41,12 @@ grant select on public.avatar_purchases to authenticated;
 drop policy if exists "own purchases: read" on public.avatar_purchases;
 create policy "own purchases: read" on public.avatar_purchases
   for select to authenticated using (user_id = (select auth.uid()));
+
+-- Anyone already wearing an avatar that now has a price keeps it, at no charge.
+insert into public.avatar_purchases (user_id, avatar, price)
+select w.user_id, w.avatar, 0 from public.player_avatars w
+join public.avatars a on a.avatar = w.avatar and a.price > 0
+on conflict do nothing;
 
 -- 3) Wearing one: any free avatar, or one you own.
 alter table public.player_avatars drop constraint if exists player_avatars_avatar_check;
