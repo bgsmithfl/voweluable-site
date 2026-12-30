@@ -1847,6 +1847,7 @@
     const mine = avatarOf.get(me.id);
     const next = SAVINGS_REWARDS.filter(r => r.at > me.savings).pop();
     document.getElementById('saverGoal').textContent = '🏦 Savings bank: $' + me.savings.toFixed(2) +
+      (shop && shop.id === me.id ? ' · To spend: $' + spendable().toFixed(2) : '') +
       (next ? '. Next: a ' + next.frame + ' frame at $' + next.at + '.' : '. You have the top frame!');
     document.getElementById('avatarToggle').innerHTML = framedAvatarHtml(me.id, me.name) +
       (mine ? 'Change your avatar' : 'Pick an avatar');
