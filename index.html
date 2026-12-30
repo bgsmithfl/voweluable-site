@@ -2729,6 +2729,7 @@
 
   function exitGame(){
     resetSessionState();
+    if (window.vbCheckForUpdate) window.vbCheckForUpdate();
     const lb = document.querySelector('.leaderboard-panel');
     if (lb && lb.scrollIntoView) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -3134,7 +3135,8 @@
     // waiting for the next natural tick — otherwise a returning player can
     // briefly see a stale, pre-backgrounding time for up to another second.
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && timerInterval){
+      // Only mid-round: after the clock runs out, another tick would submit the result again.
+      if (!document.hidden && roundActive){
         tick();
       }
     });
@@ -4341,6 +4343,29 @@
       navigator.serviceWorker.register('/service-worker.js').catch(() => {});
     });
   }
+
+  // A tab left open for days keeps running the page it first loaded. When the
+  // player comes back to it, reload if the site has changed since, but never
+  // during a game, on a results screen, or while they are typing.
+  (function () {
+    let loaded = null, lastCheck = 0;
+    const siteVersion = () => fetch('/', { method: 'HEAD', cache: 'no-store' })
+      .then(r => r.ok ? r.headers.get('etag') : null).catch(() => null);
+    const busy = () => document.hidden || document.body.classList.contains('in-game') ||
+      [...document.querySelectorAll('input:not([type=checkbox])')].some(i => i.value && i.offsetParent);
+    const first = siteVersion().then(v => { loaded = v; });
+    window.vbCheckForUpdate = async () => {
+      if (busy() || Date.now() - lastCheck < 60000) return;
+      lastCheck = Date.now();
+      await first;
+      const now = await siteVersion();
+      if (!now || now === loaded) return;
+      if (busy()){ lastCheck = 0; return; }   // look again after the game
+      location.reload();
+    };
+    document.addEventListener('visibilitychange', window.vbCheckForUpdate);
+    window.addEventListener('focus', window.vbCheckForUpdate);
+  })();
 </script>
 </body>
 </html>
