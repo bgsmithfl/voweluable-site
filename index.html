@@ -1075,9 +1075,10 @@
   .remind-card .shop-hint{ margin:0 0 12px; }
   #roundShareNote, #challengeCopied, #lockedChallengeCopied, #homeChallengeNote{ color:var(--gold); font-weight:700; font-size:14px; text-align:center; overflow-wrap:anywhere; }
   /* Player avatars */
-  .avatar{width:28px; height:28px; flex:none; border-radius:50%; display:block;}
-  .avatar-initial{display:flex; align-items:center; justify-content:center; box-sizing:border-box; background:#2a3852; border:1px solid rgba(245,239,224,0.25); color:var(--cream); font-size:13px; font-weight:700;}
+  .avatar{width:28px; height:28px; flex:none; display:block;}
+  .avatar-initial{border-radius:50%; display:flex; align-items:center; justify-content:center; box-sizing:border-box; background:#2a3852; border:1px solid rgba(245,239,224,0.25); color:var(--cream); font-size:13px; font-weight:700;}
   .avatar-framed{position:relative; display:flex; align-items:center; justify-content:center; width:36px; height:36px; flex:none;}
+  .avatar-over{position:absolute;}
   .avatar-frame{position:absolute; inset:0; width:100%; height:100%;}
   .saver-badge{display:block; width:fit-content; margin-top:3px; padding:1px 7px; border:1px solid #3fd08a; border-radius:99px; background:#0f3d2b; color:#7df0b8; font-size:11px; font-weight:700; white-space:nowrap;}
   .saver-goal{margin:6px 0 0; text-align:left; font-size:13px; color:var(--muted);}
@@ -1255,7 +1256,9 @@
   <linearGradient id="avbg-wolf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46518f"/><stop offset="1" stop-color="#151a3d"/></linearGradient>
   <symbol id="av-wolf" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-wolf)"/><g clip-path="url(#avclip)"><path d="M14 9L26 21H38L50 9L52 33L45 45L32 56L19 45L12 33Z" fill="#7787a3"/><path d="M17 16L23 22L16.500 29ZM47 16L41 22L47.500 29Z" fill="#39445e"/><path d="M12 33L23 35L32 30L41 35L52 33L45 45L32 56L19 45Z" fill="#eef2f7"/><path d="M32 18L35 31L32 44L29 31Z" fill="#5c6b87"/><path d="M18.500 31L28 34Q25 38 21 36ZM45.500 31L36 34Q39 38 43 36Z" fill="#ffd34d" stroke="#0b1220" stroke-width="1.400" stroke-linejoin="round"/><circle cx="24.200" cy="34.300" r="1.500" fill="#0b1220"/><circle cx="39.800" cy="34.300" r="1.500" fill="#0b1220"/><path d="M28 43H36L32 48Z" fill="#0b1220"/><path d="M27 49.500Q30 51.500 32 48.500Q34 51.500 37 49.500" fill="none" stroke="#0b1220" stroke-width="1.700" stroke-linecap="round"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
   <symbol id="av-dragon" viewBox="0 0 64 64"><image href="avatar-dragon.webp" x="1" y="1" width="62" height="62"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
-  <symbol id="av-unicorn" viewBox="0 0 64 64"><image href="avatar-unicorn.webp" x="1" y="1" width="62" height="62"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <symbol id="av-unicorn" viewBox="0 0 64 64"><image href="avatar-unicorn.webp" x="1" y="1" width="62" height="62"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/><image href="avatar-unicorn-horn.webp" x="1" y="1" width="62" height="62"/></symbol>
+  <!-- The horn again, drawn on top of a savings frame (see framedAvatarHtml) -->
+  <symbol id="av-unicorn-horn" viewBox="0 0 64 64"><image href="avatar-unicorn-horn.webp" x="1" y="1" width="62" height="62"/></symbol>
   <symbol id="av-bigfoot" viewBox="0 0 64 64"><image href="avatar-bigfoot.webp" x="1" y="1" width="62" height="62"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
   <symbol id="av-snowman" viewBox="0 0 64 64"><image href="avatar-snowman.webp" x="1" y="1" width="62" height="62"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
 </defs></svg>
@@ -1750,6 +1753,7 @@
     const reward = rewardFor(id);
     return '<span class="avatar-framed">' + avatarHtml(avatarOf.get(id), name) +
       (reward ? '<svg class="avatar-frame" role="img" aria-label="' + reward.frame + ' savings frame"><use href="#frame-' + reward.frame + '"></use></svg>' : '') +
+      (reward && avatarOf.get(id) === 'unicorn' ? '<svg class="avatar avatar-over" aria-hidden="true"><use href="#av-unicorn-horn"></use></svg>' : '') +
       '</span>';
   }
   // Fetches any avatars and savings not seen yet. False if avatars can't be loaded.
