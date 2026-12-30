@@ -1087,6 +1087,16 @@
   .avatar-pick{background:none; border:2px solid transparent; border-radius:12px; padding:6px 2px; color:var(--cream); font:inherit; font-size:13px; cursor:pointer;}
   .avatar-pick .avatar{width:52px; height:52px; margin:0 auto 4px;}
   .avatar-pick[aria-pressed="true"]{border-color:var(--gold); background:rgba(227,178,60,0.12);}
+  .avatar-pick .avatar-price{display:block; font-size:12px; font-weight:700; color:var(--mint);}
+  .avatar-pick.cant-afford .avatar{opacity:0.5;}
+  .avatar-pick.cant-afford .avatar-price{color:var(--muted);}
+  .avatar-group{grid-column:1 / -1; margin:6px 0 0; text-align:left; font-size:14px; color:var(--muted);}
+  .avatar-group b{color:var(--cream);}
+  .avatar-buy{grid-column:1 / -1; padding:12px; border:1px solid rgba(227,178,60,0.45); border-radius:12px; background:#111a2c; text-align:left; font-size:14px; color:var(--cream);}
+  .avatar-buy p{margin:0 0 10px;}
+  .avatar-buy p:last-child{margin:0;}
+  .avatar-buy-btns{display:flex; gap:10px;}
+  .avatar-buy-btns .acct-btn{flex:1;}
   .avatar-pick:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
   /* Voweluable Supporter offer card */
   .founding-card{
@@ -1226,6 +1236,28 @@
   <symbol id="av-bunny" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-bunny)"/><ellipse cx="23" cy="17" rx="5.5" ry="12.5" fill="#fffaf0" transform="rotate(-8 23 17)"/><ellipse cx="41" cy="17" rx="5.5" ry="12.5" fill="#fffaf0" transform="rotate(8 41 17)"/><ellipse cx="23" cy="18" rx="2.5" ry="8.5" fill="#ffb3c7" transform="rotate(-8 23 18)"/><ellipse cx="41" cy="18" rx="2.5" ry="8.5" fill="#ffb3c7" transform="rotate(8 41 18)"/><ellipse cx="32" cy="39" rx="18" ry="15.5" fill="#fffaf0"/><circle cx="25" cy="36" r="3" fill="#0b1220"/><circle cx="39" cy="36" r="3" fill="#0b1220"/><circle cx="26.05" cy="34.95" r="0.99" fill="#fff"/><circle cx="40.05" cy="34.95" r="0.99" fill="#fff"/><path d="M29.5 41H34.500L32 44Z" fill="#ff7fa3"/><path d="M27.5 46Q30 48.5 32 45Q34 48.5 36.5 46" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="42" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="44" cy="42" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
   <linearGradient id="avbg-tiger" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3c7"/><stop offset="1" stop-color="#17747f"/></linearGradient>
   <symbol id="av-tiger" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-tiger)"/><circle cx="16" cy="18" r="7" fill="#f59331"/><circle cx="48" cy="18" r="7" fill="#f59331"/><circle cx="16" cy="18" r="3.5" fill="#fffaf0"/><circle cx="48" cy="18" r="3.5" fill="#fffaf0"/><ellipse cx="32" cy="34" rx="21" ry="20" fill="#f9a03f"/><path d="M32 14V22M25.5 15.500L27 21.500M38.5 15.500L37 21.500M11.5 32H18M12.5 39L18.5 37.500M52.5 32H46M51.5 39L45.5 37.5" stroke="#0b1220" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="32" cy="43.5" rx="10.5" ry="8" fill="#fffaf0"/><circle cx="24" cy="31" r="3.2" fill="#0b1220"/><circle cx="40" cy="31" r="3.2" fill="#0b1220"/><circle cx="25.12" cy="29.88" r="1.056" fill="#fff"/><circle cx="41.12" cy="29.88" r="1.056" fill="#fff"/><path d="M28.5 38.500H35.500L32 42.500Z" fill="#0b1220"/><path d="M28 45q4 4.6 8 0" fill="none" stroke="#0b1220" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <!-- Bought with savings. Names and prices are in sql/avatar_shop.sql -->
+  <clipPath id="avclip"><circle cx="32" cy="32" r="31"/></clipPath>
+  <linearGradient id="avbg-koala" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7e08a"/><stop offset="1" stop-color="#4c9a4a"/></linearGradient>
+  <symbol id="av-koala" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-koala)"/><g clip-path="url(#avclip)"><circle cx="14" cy="23" r="10" fill="#8f9bab"/><circle cx="50" cy="23" r="10" fill="#8f9bab"/><circle cx="14" cy="24" r="5.5" fill="#ffd0d8"/><circle cx="50" cy="24" r="5.5" fill="#ffd0d8"/><ellipse cx="32" cy="35" rx="19" ry="18.5" fill="#a9b4c2"/><circle cx="23" cy="32" r="3" fill="#0b1220"/><circle cx="24.05" cy="30.95" r="0.99" fill="#fff"/><circle cx="41" cy="32" r="3" fill="#0b1220"/><circle cx="42.05" cy="30.95" r="0.99" fill="#fff"/><ellipse cx="32" cy="38" rx="5" ry="7" fill="#0b1220"/><ellipse cx="30.500" cy="34.500" rx="1.4" ry="2" fill="#fff" opacity=".6"/><path d="M28.5 47q3.5 4.02 7 0" fill="none" stroke="#0b1220" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="40" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="44" cy="40" r="3" fill="#ff8f8f" opacity=".75"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-raccoon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf7a"/><stop offset="1" stop-color="#e08a35"/></linearGradient>
+  <symbol id="av-raccoon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-raccoon)"/><g clip-path="url(#avclip)"><path d="M12 13L27 20H37L52 13L52 35Q48 53 32 53Q16 53 12 35Z" fill="#8a94a3"/><path d="M16 18L23 22L16.500 28ZM48 18L41 22L47.500 28Z" fill="#3a4354"/><path d="M12 33Q20 24 29 31L32 41L35 31Q44 24 52 33Q51 42 41 42Q35 42 32 41Q29 42 23 42Q13 42 12 33Z" fill="#2b3446"/><path d="M14 30Q21 21 30 29M50 30Q43 21 34 29" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="45" rx="9" ry="6.500" fill="#fffaf0"/><circle cx="23.5" cy="34.500" r="4" fill="#fff"/><circle cx="23.5" cy="34.500" r="2.500" fill="#0b1220"/><circle cx="24.4" cy="33.600" r=".9" fill="#fff"/><circle cx="40.5" cy="34.500" r="4" fill="#fff"/><circle cx="40.5" cy="34.500" r="2.500" fill="#0b1220"/><circle cx="41.4" cy="33.600" r=".9" fill="#fff"/><ellipse cx="32" cy="42" rx="3.2" ry="2.4" fill="#0b1220"/><path d="M28.5 45.5q3.5 4.02 7 0" fill="none" stroke="#0b1220" stroke-width="2.2" stroke-linecap="round"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-hedgehog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3cf"/><stop offset="1" stop-color="#d8608f"/></linearGradient>
+  <symbol id="av-hedgehog" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-hedgehog)"/><g clip-path="url(#avclip)"><path d="M32 7L37 13L44 9L46 17L54 17L52 25L59 29L54 35L58 42L50 45L49 53L41 51L32 56L23 51L15 53L14 45L6 42L10 35L5 29L12 25L10 17L18 17L20 9L27 13Z" fill="#7a5238" stroke="#5d3b26" stroke-width="1.500" stroke-linejoin="round"/><path d="M26 17L28 22M38 17L36 22M18 23L22 26M46 23L42 26" stroke="#a87a58" stroke-width="2.2" stroke-linecap="round"/><path d="M32 29Q38 22 45 28Q50 34 46 42Q41 51 32 51Q23 51 18 42Q14 34 19 28Q26 22 32 29Z" fill="#fbe0bd"/><circle cx="24.5" cy="36" r="3" fill="#0b1220"/><circle cx="25.55" cy="34.95" r="0.99" fill="#fff"/><circle cx="39.5" cy="36" r="3" fill="#0b1220"/><circle cx="40.55" cy="34.95" r="0.99" fill="#fff"/><ellipse cx="32" cy="41" rx="3.600" ry="3" fill="#0b1220"/><path d="M28.5 45q3.5 4.02 7 0" fill="none" stroke="#0b1220" stroke-width="2.2" stroke-linecap="round"/><circle cx="20.5" cy="42" r="3" fill="#ff8f8f" opacity=".75"/><circle cx="43.5" cy="42" r="3" fill="#ff8f8f" opacity=".75"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-shark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ce0e6"/><stop offset="1" stop-color="#1d7fa8"/></linearGradient>
+  <symbol id="av-shark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-shark)"/><g clip-path="url(#avclip)"><path d="M32 4Q38 11 38 20H26Q26 11 32 4Z" fill="#4a6d8f"/><path d="M8 42Q12 34 16 33L17 45ZM56 42Q52 34 48 33L47 45Z" fill="#4a6d8f"/><path d="M32 13Q51 16 51 36Q50 55 32 55Q14 55 13 36Q13 16 32 13Z" fill="#5f87ad"/><path d="M14.500 41Q23 34 32 34Q41 34 49.500 41Q46 55 32 55Q18 55 14.500 41Z" fill="#fffaf0"/><path d="M20 40Q32 36 44 40Q42 51 32 51Q22 51 20 40Z" fill="#8f2f45"/><path d="M20 40L23.200 44L26 38.700L29 43L32 38L35 43L38 38.700L40.800 44L44 40Q32 36 20 40Z" fill="#fff"/><circle cx="22" cy="29" r="3.2" fill="#0b1220"/><circle cx="23.12" cy="27.88" r="1.06" fill="#fff"/><circle cx="42" cy="29" r="3.2" fill="#0b1220"/><circle cx="43.12" cy="27.88" r="1.06" fill="#fff"/><path d="M29.500 27.500V29.500M34.500 27.500V29.500" stroke="#34506d" stroke-width="1.800" stroke-linecap="round"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-lion" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a7fd0"/><stop offset="1" stop-color="#1f3f86"/></linearGradient>
+  <symbol id="av-lion" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-lion)"/><g clip-path="url(#avclip)"><circle cx="50.0" cy="33.0" r="7.5" fill="#b9541f"/><circle cx="47.6" cy="42.0" r="7.5" fill="#b9541f"/><circle cx="41.0" cy="48.6" r="7.5" fill="#b9541f"/><circle cx="32.0" cy="51.0" r="7.5" fill="#b9541f"/><circle cx="23.0" cy="48.6" r="7.5" fill="#b9541f"/><circle cx="16.4" cy="42.0" r="7.5" fill="#b9541f"/><circle cx="14.0" cy="33.0" r="7.5" fill="#b9541f"/><circle cx="16.4" cy="24.0" r="7.5" fill="#b9541f"/><circle cx="23.0" cy="17.4" r="7.5" fill="#b9541f"/><circle cx="32.0" cy="15.0" r="7.5" fill="#b9541f"/><circle cx="41.0" cy="17.4" r="7.5" fill="#b9541f"/><circle cx="47.6" cy="24.0" r="7.5" fill="#b9541f"/><circle cx="32" cy="33" r="19" fill="#d06a26"/><circle cx="19.500" cy="20.500" r="5.500" fill="#f7b24d"/><circle cx="44.500" cy="20.500" r="5.500" fill="#f7b24d"/><circle cx="19.500" cy="20.500" r="2.600" fill="#8c3d14"/><circle cx="44.500" cy="20.500" r="2.600" fill="#8c3d14"/><ellipse cx="32" cy="34" rx="16" ry="15.500" fill="#f9bf5f"/><ellipse cx="32" cy="42" rx="9" ry="6.500" fill="#fffaf0"/><circle cx="25" cy="32" r="3" fill="#0b1220"/><circle cx="26.05" cy="30.95" r="0.99" fill="#fff"/><circle cx="39" cy="32" r="3" fill="#0b1220"/><circle cx="40.05" cy="30.95" r="0.99" fill="#fff"/><path d="M28 37H36L32 41.500Z" fill="#7a3413"/><path d="M27.500 43.500Q30 46 32 42.500Q34 46 36.500 43.500" fill="none" stroke="#0b1220" stroke-width="1.800" stroke-linecap="round"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-octopus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5fc4"/><stop offset="1" stop-color="#1c2560"/></linearGradient>
+  <symbol id="av-octopus" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-octopus)"/><g clip-path="url(#avclip)"><circle cx="10" cy="24" r="1.800" fill="#fff" opacity=".45"/><circle cx="14" cy="15" r="2.600" fill="#fff" opacity=".45"/><circle cx="54" cy="20" r="2.200" fill="#fff" opacity=".45"/><path d="M20 38Q18 50 9 45M26 42Q26 56 17 54M38 42Q38 56 47 54M44 38Q46 50 55 45M32 42V56" fill="none" stroke="#e0567f" stroke-width="6" stroke-linecap="round"/><path d="M32 9Q50 9 49 28Q48 45 32 45Q16 45 15 28Q14 9 32 9Z" fill="#ff7a9c"/><ellipse cx="24" cy="16" rx="5" ry="3" fill="#fff" opacity=".4" transform="rotate(-30 24 16)"/><circle cx="24.5" cy="28" r="5.500" fill="#fff"/><circle cx="25" cy="28.500" r="3" fill="#0b1220"/><circle cx="26.1" cy="27.300" r="1" fill="#fff"/><circle cx="39.5" cy="28" r="5.500" fill="#fff"/><circle cx="40" cy="28.500" r="3" fill="#0b1220"/><circle cx="41.1" cy="27.300" r="1" fill="#fff"/><path d="M28 35q4 4.6 8 0" fill="none" stroke="#0b1220" stroke-width="2.2" stroke-linecap="round"/><circle cx="19.5" cy="35.5" r="3" fill="#c9305f" opacity=".75"/><circle cx="44.5" cy="35.5" r="3" fill="#c9305f" opacity=".75"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-dinosaur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56b"/><stop offset="1" stop-color="#e2683f"/></linearGradient>
+  <symbol id="av-dinosaur" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-dinosaur)"/><g clip-path="url(#avclip)"><path d="M21 17L24 7L29 14L32 5L35 14L40 7L43 17Z" fill="#ff7043" stroke="#b83f1c" stroke-width="1.500" stroke-linejoin="round"/><path d="M32 13Q48 13 48 28Q55 33 53 42Q50 54 32 54Q14 54 11 42Q9 33 16 28Q16 13 32 13Z" fill="#38a88a"/><path d="M12 41Q32 48 52 41Q50 54 32 54Q14 54 12 41Z" fill="#bfeccb"/><path d="M13 40.500Q32 48 51 40.500" fill="none" stroke="#14503f" stroke-width="2.200" stroke-linecap="round"/><path d="M20 43L22 47.500L25 44.300ZM39 44.300L42 47.500L44 43Z" fill="#fff"/><circle cx="28" cy="35" r="1.500" fill="#14503f"/><circle cx="36" cy="35" r="1.500" fill="#14503f"/><circle cx="23.5" cy="25.500" r="5" fill="#fff"/><circle cx="23.9" cy="26" r="2.800" fill="#0b1220"/><circle cx="24.9" cy="24.900" r=".9" fill="#fff"/><circle cx="40.5" cy="25.500" r="5" fill="#fff"/><circle cx="40.9" cy="26" r="2.800" fill="#0b1220"/><circle cx="41.9" cy="24.900" r=".9" fill="#fff"/><circle cx="17" cy="35" r="1.800" fill="#1f7f67"/><circle cx="47" cy="35" r="1.800" fill="#1f7f67"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-wolf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46518f"/><stop offset="1" stop-color="#151a3d"/></linearGradient>
+  <symbol id="av-wolf" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-wolf)"/><g clip-path="url(#avclip)"><path d="M14 9L26 21H38L50 9L52 33L45 45L32 56L19 45L12 33Z" fill="#7787a3"/><path d="M17 16L23 22L16.500 29ZM47 16L41 22L47.500 29Z" fill="#39445e"/><path d="M12 33L23 35L32 30L41 35L52 33L45 45L32 56L19 45Z" fill="#eef2f7"/><path d="M32 18L35 31L32 44L29 31Z" fill="#5c6b87"/><path d="M18.500 31L28 34Q25 38 21 36ZM45.500 31L36 34Q39 38 43 36Z" fill="#ffd34d" stroke="#0b1220" stroke-width="1.400" stroke-linejoin="round"/><circle cx="24.200" cy="34.300" r="1.500" fill="#0b1220"/><circle cx="39.800" cy="34.300" r="1.500" fill="#0b1220"/><path d="M28 43H36L32 48Z" fill="#0b1220"/><path d="M27 49.500Q30 51.500 32 48.500Q34 51.500 37 49.500" fill="none" stroke="#0b1220" stroke-width="1.700" stroke-linecap="round"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-dragon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2fb8"/><stop offset="1" stop-color="#2a0d57"/></linearGradient>
+  <symbol id="av-dragon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-dragon)"/><g clip-path="url(#avclip)"><path d="M11 20.5Q11 24 14.5 24Q11 24 11 27.5Q11 24 7.5 24Q11 24 11 20.5Z" fill="#fff"/><path d="M53 19Q53 22 56 22Q53 22 53 25Q53 22 50 22Q53 22 53 19Z" fill="#fff"/><path d="M50 48.5Q50 51 52.5 51Q50 51 50 53.5Q50 51 47.5 51Q50 51 50 48.5Z" fill="#fff"/><path d="M20 22Q10 16 13 5Q18 13 27 15ZM44 22Q54 16 51 5Q46 13 37 15Z" fill="#ffe0a3" stroke="#b98a3e" stroke-width="1.200" stroke-linejoin="round"/><path d="M20 25L5 26L10 32.500L5 39L20 42ZM44 25L59 26L54 32.500L59 39L44 42Z" fill="#ff9d3c" stroke="#b8541a" stroke-width="1.200" stroke-linejoin="round"/><path d="M32 12Q48 14 49 29Q49 36 45 40Q46 54 32 55Q18 54 19 40Q15 36 15 29Q16 14 32 12Z" fill="#e2433f"/><path d="M32 13L35.500 19L32 25L28.500 19Z" fill="#ff9d3c"/><ellipse cx="32" cy="45" rx="11.500" ry="8.500" fill="#f77b5e"/><path d="M17.500 26L28.500 30.500Q27 37 22 36Q18 34 17.500 26ZM46.500 26L35.500 30.500Q37 37 42 36Q46 34 46.500 26Z" fill="#ffe45c" stroke="#0b1220" stroke-width="1.500" stroke-linejoin="round"/><ellipse cx="23.700" cy="32.300" rx="1.300" ry="3" fill="#0b1220"/><ellipse cx="40.300" cy="32.300" rx="1.300" ry="3" fill="#0b1220"/><ellipse cx="28" cy="42" rx="1.700" ry="1.300" fill="#7a1720"/><ellipse cx="36" cy="42" rx="1.700" ry="1.300" fill="#7a1720"/><path d="M23.500 47.500Q32 53 40.500 47.500" fill="none" stroke="#7a1720" stroke-width="2" stroke-linecap="round"/><path d="M25.500 48.700L27 52L29 50ZM35 50L37 52L38.500 48.700Z" fill="#fff"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
+  <linearGradient id="avbg-unicorn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9be0"/><stop offset="1" stop-color="#6a4be0"/></linearGradient>
+  <symbol id="av-unicorn" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#avbg-unicorn)"/><g clip-path="url(#avclip)"><path d="M12 16.5Q12 20 15.5 20Q12 20 12 23.5Q12 20 8.5 20Q12 20 12 16.5Z" fill="#fff"/><path d="M9 38.5Q9 41 11.5 41Q9 41 9 43.5Q9 41 6.5 41Q9 41 9 38.5Z" fill="#fff"/><path d="M54 42Q54 45 57 45Q54 45 54 48Q54 45 51 45Q54 45 54 42Z" fill="#fff"/><path d="M41 15Q56 16 54 30Q58 40 50 51Q46 54 44 47Z" fill="#53c7f5"/><path d="M23 15Q8 17 11 31Q6 41 14 51Q18 54 20 47Z" fill="#53c7f5"/><path d="M20 21Q12 27 16 37Q13 43 18 49L23 40ZM44 21Q52 27 48 37Q51 43 46 49L41 40Z" fill="#ff6fb0"/><path d="M18 11L28 18L21 25ZM46 11L36 18L43 25Z" fill="#fffaf0"/><path d="M20 14.500L25 18L21.500 22ZM44 14.500L39 18L42.500 22Z" fill="#ffb3d1"/><path d="M32 15Q47 16 46 32Q46 38 43 42Q43 55 32 55Q21 55 21 42Q18 38 18 32Q17 16 32 15Z" fill="#fffaf0"/><path d="M32 2L36.500 20H27.500Z" fill="#ffe27a" stroke="#d19a2a" stroke-width="1.200" stroke-linejoin="round"/><path d="M30.500 9.500L33.800 8M29.300 14.500L35 12" stroke="#d19a2a" stroke-width="1.400" stroke-linecap="round"/><path d="M27 19Q32 26 38 19Q37 28 31 28Q26 26 27 19Z" fill="#a783ff"/><ellipse cx="32" cy="46" rx="9.500" ry="7.500" fill="#ffd3e4"/><circle cx="24.5" cy="34" r="3.4" fill="#0b1220"/><circle cx="25.69" cy="32.81" r="1.12" fill="#fff"/><circle cx="39.5" cy="34" r="3.4" fill="#0b1220"/><circle cx="40.69" cy="32.81" r="1.12" fill="#fff"/><path d="M20 31L22 32.500M44 31L42 32.500" stroke="#0b1220" stroke-width="1.500" stroke-linecap="round"/><circle cx="28.500" cy="44" r="1.300" fill="#c9628f"/><circle cx="35.500" cy="44" r="1.300" fill="#c9628f"/><path d="M28.5 47.5q3.5 4.02 7 0" fill="none" stroke="#c9628f" stroke-width="1.8" stroke-linecap="round"/></g><circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/></symbol>
 </defs></svg>
 
 <!-- Savings frames: rings around an avatar (see SAVINGS_REWARDS) -->
@@ -1422,7 +1454,7 @@
     <p class="shop-hint" style="margin-top:6px;">This pricing is officially known as <b>the Tater Rule</b> — adopted September 2026, after one player broke the all-time record four times in three weeks and the vowel market had to answer for it.</p>
     <p><b>Scoring:</b> word length pays off fast — 3 letters: 10 pts, 4 letters: 25 pts, 5 letters: 50 pts, 6 letters: 90 pts, 7 letters: 150 pts (the max, using every tile).</p>
     <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3 left over = 5 pts, $4 = 13 pts, $5 or more = 25 pts (the cap — saving beyond $5 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
-    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $25, silver at $100, gold at $500</b>. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
+    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $25, silver at $100, gold at $500</b>. You can also spend savings on extra avatars. Buying one never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
     </details>
   </div>
@@ -1690,11 +1722,16 @@
     return title ? '<div class="founder-caption">' + title + '</div>' : '';
   }
   /* Player avatars: a ready-made picture beside each name on the leaderboard.
-     Names here match the drawings (av-...) and sql/player_avatars.sql. */
+     Names here match the drawings (av-...) and sql/avatar_shop.sql. */
   const AVATARS = ['fox','owl','cat','frog','panda','penguin','bunny','tiger'];
+  // Bought with savings. Prices come from the database (sql/avatar_shop.sql);
+  // until that has been run, the shop stays hidden.
+  const SHOP_AVATARS = ['koala','raccoon','hedgehog','shark','lion','octopus','dinosaur','wolf','dragon','unicorn'];
+  let shop = null;      // the signed-in player's shop: { id, prices, paid } (Maps of avatar -> price)
+  let buying = '';      // the shop avatar they tapped
   const avatarOf = new Map();   // user id -> avatar name, or '' when none picked
   function avatarHtml(key, name){
-    return AVATARS.includes(key)
+    return AVATARS.includes(key) || SHOP_AVATARS.includes(key)
       ? '<svg class="avatar" aria-hidden="true"><use href="#av-' + key + '"></use></svg>'
       : '<span class="avatar avatar-initial" aria-hidden="true">' + escHtml(Array.from(String(name || '?').trim())[0] || '?').toUpperCase() + '</span>';
   }
@@ -1755,19 +1792,65 @@
       if (reward && reward.badge) who.lastElementChild.insertAdjacentHTML('beforeend', '<span class="saver-badge">🏦 ' + reward.badge + '</span>');
     });
   }
+  async function loadShop(id){
+    if (shop && shop.id === id) return;
+    try{
+      const [prices, paid] = await Promise.all([
+        sbClient.from('avatars').select('avatar, price').gt('price', 0),
+        sbClient.from('avatar_purchases').select('avatar, price').eq('user_id', id),
+      ]);
+      if (prices.error || paid.error) return;
+      const toMap = rows => new Map(rows.map(row => [row.avatar, Number(row.price)]));
+      shop = { id, prices: toMap(prices.data), paid: toMap(paid.data) };
+    } catch(e){}
+  }
+  // Lifetime savings minus what was paid for avatars. Savings never go down.
+  function spendable(){
+    return Math.max(0, account.savings - [...shop.paid.values()].reduce((sum, price) => sum + price, 0));
+  }
+  function money(n){ return '$' + (Number.isInteger(n) ? n : n.toFixed(2)); }
+  function titleCase(key){ return key[0].toUpperCase() + key.slice(1); }
+  function pickHtml(key, mine, price){
+    const short = price && price > spendable();
+    return '<button type="button" class="avatar-pick' + (short ? ' cant-afford' : '') + '" data-avatar="' + key + '" aria-pressed="' + (key === mine) + '">' +
+      avatarHtml(key) + titleCase(key) + (price ? ' <span class="avatar-price">' + money(price) + '</span>' : '') + '</button>';
+  }
+  function buyBoxHtml(){
+    const price = shop.prices.get(buying), left = spendable() - price;
+    if (left < 0) return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>The ' + titleCase(buying) + ' costs ' + money(price) +
+      '. You need ' + money(-left) + ' more. Money you don\'t spend in official games adds up here.</p></div>';
+    return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>Buy the <b>' + titleCase(buying) + '</b> for ' + money(price) + '? You\'ll have ' +
+      money(left) + ' left to spend. It\'s yours to keep, and your frame and Top Savers spot won\'t change.</p>' +
+      '<div class="avatar-buy-btns"><button type="button" class="acct-btn" data-buy="yes">Buy it</button>' +
+      '<button type="button" class="acct-btn ghost" data-buy="no">Not now</button></div></div>';
+  }
+  function avatarGridHtml(mine){
+    const free = AVATARS.map(key => pickHtml(key, mine)).join('');
+    if (!shop || shop.id !== account.id) return free;
+    const owned = SHOP_AVATARS.filter(key => shop.paid.has(key));
+    const forSale = SHOP_AVATARS.filter(key => shop.prices.has(key) && !shop.paid.has(key));
+    return (owned.length ? '<p class="avatar-group"><b>Yours</b></p>' + owned.map(key => pickHtml(key, mine)).join('') : '') +
+      '<p class="avatar-group"><b>Free</b></p>' + free +
+      (forSale.length ? '<p class="avatar-group"><b>Buy with your savings</b><br>You have ' + money(spendable()) + ' to spend. It\'s play money, never real money.</p>' : '') +
+      [...new Set(forSale.map(key => shop.prices.get(key)))].map(price => {
+        const tier = forSale.filter(key => shop.prices.get(key) === price);
+        return tier.map(key => pickHtml(key, mine, price)).join('') + (tier.includes(buying) ? buyBoxHtml() : '') +
+          '<span style="grid-column:1 / -1;"></span>';
+      }).join('');
+  }
   // The signed-in player's own avatar and the picker under their name.
   async function showMyAvatar(){
     const me = account;
-    if (!me || !await loadAvatars([me.id]) || account !== me) return;
+    if (!me || !await loadAvatars([me.id])) return;
+    await loadShop(me.id);
+    if (account !== me) return;
     const mine = avatarOf.get(me.id);
     const next = SAVINGS_REWARDS.filter(r => r.at > me.savings).pop();
     document.getElementById('saverGoal').textContent = '🏦 Savings bank: $' + me.savings.toFixed(2) +
       (next ? '. Next: a ' + next.frame + ' frame at $' + next.at + '.' : '. You have the top frame!');
     document.getElementById('avatarToggle').innerHTML = framedAvatarHtml(me.id, me.name) +
-      (mine ? 'Change your avatar' : 'Pick a free avatar');
-    document.getElementById('avatarGrid').innerHTML = AVATARS.map(key =>
-      '<button type="button" class="avatar-pick" data-avatar="' + key + '" aria-pressed="' + (key === mine) + '">' +
-      avatarHtml(key) + key[0].toUpperCase() + key.slice(1) + '</button>').join('');
+      (mine ? 'Change your avatar' : 'Pick an avatar');
+    document.getElementById('avatarGrid').innerHTML = avatarGridHtml(mine);
     document.getElementById('avatarBox').style.display = 'block';
   }
   function toggleAvatarPicker(open){
@@ -1777,12 +1860,45 @@
   document.getElementById('avatarToggle').addEventListener('click', () => {
     toggleAvatarPicker(document.getElementById('avatarPicker').style.display === 'none');
   });
+  // Buys the avatar the player confirmed. The database checks the price and the
+  // money, and puts the avatar on.
+  async function buyAvatar(me){
+    const errorEl = document.getElementById('avatarError');
+    const key = buying;
+    document.querySelectorAll('#avatarBuy button').forEach(b => { b.disabled = true; });
+    let result = '';
+    try{
+      const { data, error } = await sbClient.rpc('buy_avatar', { p_avatar: key, p_price: shop.prices.get(key) });
+      if (!error) result = data;
+    } catch(err){}
+    if (account !== me) return;
+    shop = null;        // read prices and purchases again
+    buying = '';
+    if (result === 'bought') avatarOf.set(me.id, key);
+    else errorEl.textContent =
+      result === 'owned' ? 'You already own that one. Tap it to wear it.' :
+      result === 'price changed' ? 'That price just changed. Please look again.' :
+      result === 'not enough' ? "You don't have enough savings for that one yet." :
+      "We couldn't confirm that. Please check your avatars before trying again.";
+    if (result === 'bought') toggleAvatarPicker(false);
+    await showMyAvatar();
+    showBoardAvatars();
+  }
   document.getElementById('avatarGrid').addEventListener('click', async e => {
-    const btn = e.target.closest('[data-avatar]');
+    const btn = e.target.closest('[data-avatar], [data-buy]');
     const me = account;
     if (!btn || !me) return;
     const errorEl = document.getElementById('avatarError');
     errorEl.textContent = '';
+    if (btn.dataset.buy === 'yes') return buyAvatar(me);
+    const key = btn.dataset.avatar || '';
+    buying = shop && shop.prices.has(key) && !shop.paid.has(key) ? key : '';
+    if (buying || btn.dataset.buy){
+      await showMyAvatar();
+      const box = document.getElementById('avatarBuy');
+      if (box){ box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
     let failed = true;
     try{
       const { error } = await sbClient.from('player_avatars')
