@@ -1113,12 +1113,28 @@
   .founding-btn{display:block; text-align:center; background:linear-gradient(180deg,#f3cb67 0%, #e3b23c 52%, #c2922c 100%); color:var(--ink); text-decoration:none; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; padding:11px 18px; border-radius:10px; box-shadow:0 4px 0 #9a7220, 0 7px 14px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.55); transition:transform 0.08s ease, box-shadow 0.08s ease;}
   .founding-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #9a7220, 0 3px 8px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.5);}
   /* Homepage card for The Winning Guide */
-  .guide-card{ display:flex; gap:16px; align-items:center; }
-  .guide-card img{ flex:none; width:96px; height:auto; border-radius:5px; border:1px solid rgba(245,239,224,0.22); box-shadow:0 6px 14px rgba(0,0,0,0.45); }
+  /* The guide offer is gold so it stands apart from the dark blue panels. */
+  .guide-card{ display:flex; gap:22px; align-items:center; padding:22px 20px; color:#1a1305; background:linear-gradient(160deg,#ffe08a 0%,#f2b632 55%,#d9951b 100%); border:2px solid #fff0b8; box-shadow:0 0 30px rgba(242,182,50,0.4); scroll-margin-top:16px; }
+  .guide-card img{ flex:none; width:156px; height:auto; border-radius:6px; transform:rotate(-4deg); box-shadow:0 12px 24px rgba(60,35,0,0.55); }
   .guide-card > div{ flex:1; min-width:0; }
-  .guide-card h2{ font-family:'Space Grotesk',sans-serif; font-size:18px; line-height:1.25; color:var(--gold); margin:0 0 4px; }
-  .guide-card .founding-sub{ font-size:14px; margin:0 0 10px; }
-  .guide-card .founding-note{ font-size:12px; line-height:1.4; }
+  .guide-card h2{ font-family:'Space Grotesk',sans-serif; font-size:28px; line-height:1.1; color:#1a1305; margin:0 0 6px; }
+  .guide-card .founding-sub{ font-size:16px; line-height:1.45; color:#1a1305; margin:0 0 14px; }
+  .guide-card .founding-sub strong{ color:#1a1305; }
+  .guide-card .founding-btn{ background:#10182b; color:#ffd766; font-size:18px; padding:15px 12px; box-shadow:0 4px 0 #050914; }
+  .guide-card .founding-note{ font-size:13px; line-height:1.4; color:#3a2a06; }
+  .guide-strip{ display:flex; align-items:center; gap:12px; margin:0 0 16px; padding:8px 12px; border-radius:12px; border:2px solid #fff0b8; background:linear-gradient(160deg,#ffe08a 0%,#f2b632 70%,#e3a42a 100%); color:#1a1305; text-decoration:none; font-family:'Space Grotesk',sans-serif; font-size:17px; line-height:1.2; }
+  .guide-strip img{ flex:none; width:32px; height:auto; border-radius:3px; transform:rotate(-4deg); }
+  .guide-strip span{ flex:1; min-width:0; }
+  .guide-strip small{ display:block; font-family:'Inter',sans-serif; font-size:14px; color:#1a1305; margin-top:2px; }
+  .guide-strip em{ flex:none; font-style:normal; font-weight:700; background:#10182b; color:#ffd766; border-radius:999px; padding:7px 12px; }
+  @media (max-width:480px){
+    .guide-card{ gap:14px; padding:18px 14px; }
+    .guide-card img{ width:112px; }
+    .guide-card h2{ font-size:23px; }
+    .guide-card .founding-sub{ font-size:15px; }
+    .guide-card .founding-btn{ font-size:16px; }
+  }
+  @media (max-width:359px){ .guide-card img{ width:84px; } }
   .founding-note{font-size:11px; color:var(--muted); text-align:center; margin-top:8px;}
   /* ===== Phone turned sideways: board on the left, everything else beside it =====
      min-width keeps an upright phone with its keyboard open (which also counts
@@ -1286,6 +1302,12 @@
 
 <div class="wrap">
 
+  <a class="guide-strip" id="guideStrip" href="#guideCard" style="display:none;">
+    <img src="winning-guide-cover.webp" width="264" height="342" alt="">
+    <span><b>Want a higher score?</b><small>Get The Winning Guide</small></span>
+    <em>$4.99</em>
+  </a>
+
   <div class="status-box" id="statusBox" style="display:none;">
     <div id="topSignedInStatus" style="display:none;">✓ Signed in as <b id="topSignedInName"></b>
       <span id="topSignOutBtn" style="color:var(--gold); text-decoration:underline; cursor:pointer; margin-left:8px;">(sign out)</span>
@@ -1362,9 +1384,9 @@
   <div class="founding-card guide-card" id="guideCard" style="display:none;">
     <img src="winning-guide-cover.webp" width="264" height="342" alt="Cover of The Winning Guide">
     <div>
-      <h2>Want a higher score?</h2>
-      <p class="founding-sub"><strong>The Winning Guide</strong> shows you which vowels to buy and where the big words hide. An 11-page PDF.</p>
-      <a class="founding-btn" id="guideBtn" href="#" target="_blank" rel="noopener">Get the guide — $4.99 →</a>
+      <h2>The Winning Guide</h2>
+      <p class="founding-sub"><strong>Want a higher score?</strong> Learn which vowels to buy and where the big words hide. An 11-page PDF.</p>
+      <a class="founding-btn" id="guideBtn" href="#" target="_blank" rel="noopener">Get the guide — $4.99</a>
       <div class="founding-note" id="guideGuestNote">No account yet? At checkout, type the player name you plan to use.</div>
     </div>
   </div>
@@ -1929,7 +1951,7 @@
     const owned = !!account && !!supporterTitle(account.name);
     document.getElementById('guideBtn').href = SUPPORTER_PAYMENT_URL;
     document.getElementById('guideGuestNote').style.display = account ? 'none' : '';
-    document.getElementById('guideCard').style.display = owned ? 'none' : '';
+    for (const id of ['guideCard', 'guideStrip']) document.getElementById(id).style.display = owned ? 'none' : '';
   }
   let account = null;
   let gameMode = null;
