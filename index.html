@@ -758,6 +758,26 @@
   .lb-rank{color:var(--muted); font-family:'JetBrains Mono',monospace;}
   .lb-score{color:var(--gold); font-family:'JetBrains Mono',monospace; font-weight:700;}
   .lb-streak{color:var(--orange); font-family:'JetBrains Mono',monospace; font-weight:700;}
+  /* Computer rivals (rivals.js): always boxed and blue, apart from the real players. */
+  .rivals{ margin:14px 0 12px; padding:10px 12px; border:1.5px dashed #5aa9d8; border-radius:10px; background:rgba(90,169,216,0.10); text-align:left; }
+  .rivals h3{ margin:0; font:700 15px 'Space Grotesk',sans-serif; color:#8fd3ff; }
+  .rivals p{ margin:2px 0 6px; font-size:13px; line-height:1.35; color:#c9d3e0; }
+  .rival-list{ list-style:none; margin:0; padding:0; }
+  .rival-list li{ display:flex; align-items:center; gap:9px; padding:6px 0; border-top:1px solid rgba(143,211,255,0.18); font-size:14px; color:var(--cream); }
+  .rival-list svg{ flex:none; }
+  .rival-list div{ flex:1; min-width:0; }
+  .rival-list small{ display:block; font-size:12px; color:#8fd3ff; }
+  .rival-list b{ font:700 14px 'JetBrains Mono',monospace; color:#c9d3e0; text-align:right; white-space:nowrap; }
+  .rival-list i{ display:block; font:600 12px 'Inter',sans-serif; }
+  .rival-list .beat{ color:#7df0b8; }
+  /* Short view: the three side by side, so Play stays near the top. */
+  .lb-collapsed .rivals{ margin:8px 0 4px; padding:7px 10px; }
+  .lb-collapsed .rivals p{ margin:0 0 4px; }
+  .lb-collapsed .rivals p span, .lb-collapsed .rival-list small, .lb-collapsed .rival-list i{ display:none; }
+  .lb-collapsed .rival-list{ display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:4px; }
+  .lb-collapsed .rival-list li{ display:grid; grid-template-columns:20px auto; gap:0 6px; padding:0; border:0; font-size:13px; }
+  .lb-collapsed .rival-list svg{ grid-row:span 2; width:20px; height:20px; }
+  .lb-collapsed .rival-list b{ font-size:13px; text-align:left; }
   .lb-tabs{display:flex; gap:8px; margin-bottom:12px;}
   .lb-tab{
     background:none;
@@ -1377,6 +1397,12 @@
     <p class="lb-target" id="lbTarget" style="display:none;"></p>
     <!-- The amount is set in sql/champion_bonus.sql. -->
     <p class="lb-prize">🏆 Today's winner gets <b>$5,000 in Vowel Bucks</b> added to their savings.</p>
+    <!-- Filled in and placed by rivals.js. -->
+    <div class="rivals" id="rivalsBox" style="display:none;">
+      <h3>Computer rivals</h3>
+      <p>Not real players. <span>They play today's letters so you always have a score to beat.</span></p>
+      <ul class="rival-list"></ul>
+    </div>
     <div class="top-scores" id="topScores">
       <div class="champ-banner">
         <span>🏆 Yesterday's Champion</span>
@@ -2258,6 +2284,11 @@
     return blocked.some(w => normalized.includes(w));
   }
 
+  // The computer rivals' names (rivals.js), so no player can be mistaken for one.
+  function isRivalName(name){
+    return /^robo(rita|rob|max)$/.test((name || '').toLowerCase().replace(/[^a-z]/g, ''));
+  }
+
   async function sendMagicLink(name, email, errEl){
     errEl.textContent = '';
     if (!name || !email || !email.includes('@')){
@@ -2266,6 +2297,10 @@
     }
     if (containsBlockedWord(name)){
       errEl.textContent = 'Please choose an appropriate display name.';
+      return false;
+    }
+    if (isRivalName(name)){
+      errEl.textContent = 'That name belongs to a computer rival. Please pick another.';
       return false;
     }
     errEl.textContent = 'Checking…';
@@ -2468,6 +2503,10 @@
     }
     if (containsBlockedWord(name)){
       errEl.textContent = 'Please choose an appropriate display name.';
+      return;
+    }
+    if (isRivalName(name)){
+      errEl.textContent = 'That name belongs to a computer rival. Please pick another.';
       return;
     }
     if (!pendingAuthUser){
@@ -3744,6 +3783,7 @@
   // The line under the heading: today's score to beat. undefined = not loaded, null = no scores yet.
   let todaysLeader;
   function renderScoreToBeat(){
+    if (window.rivals) window.rivals.show();
     const el = document.getElementById('lbTarget');
     el.style.display = todaysLeader === undefined && account ? 'none' : 'block';
     if (todaysLeader === undefined){ el.textContent = "⚔️ Can you beat today's best score?"; return; }
@@ -3783,6 +3823,7 @@
       }
       await drawLeaderboard(hn, mode);
       await showBoardAvatars();
+      if (window.rivals) window.rivals.show();
       if (window.estate) window.estate.addButtons();
     });
     boardQueue = turn.catch(() => {});
@@ -4570,5 +4611,6 @@
     window.addEventListener('focus', window.vbCheckForUpdate);
   })();
 </script>
+<script src="/rivals.js"></script>
 </body>
 </html>
