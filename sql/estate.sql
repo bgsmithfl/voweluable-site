@@ -25,12 +25,13 @@ insert into public.estate_items (item, price) values
 on conflict (item) do update set price = excluded.price;
 alter table public.estate_items enable row level security;
 revoke all on public.estate_items from anon, authenticated;
-grant select on public.estate_items to authenticated;
+grant select on public.estate_items to anon, authenticated;
 drop policy if exists "estate prices: players can see" on public.estate_items;
-create policy "estate prices: players can see" on public.estate_items
-  for select to authenticated using (true);
+drop policy if exists "estate prices: everyone can see" on public.estate_items;
+create policy "estate prices: everyone can see" on public.estate_items
+  for select to anon, authenticated using (true);
 
--- 2) Who owns what. Signed-in players can see who owns which item, but not
+-- 2) Who owns what. Everyone can see who owns which item, but not
 --    what was paid or when. Rows are added only through buy_estate_item.
 create table if not exists public.estate_purchases (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -41,10 +42,11 @@ create table if not exists public.estate_purchases (
 );
 alter table public.estate_purchases enable row level security;
 revoke all on public.estate_purchases from anon, authenticated;
-grant select (user_id, item) on public.estate_purchases to authenticated;
+grant select (user_id, item) on public.estate_purchases to anon, authenticated;
 drop policy if exists "estates: players can see" on public.estate_purchases;
-create policy "estates: players can see" on public.estate_purchases
-  for select to authenticated using (true);
+drop policy if exists "estates: everyone can see" on public.estate_purchases;
+create policy "estates: everyone can see" on public.estate_purchases
+  for select to anon, authenticated using (true);
 
 -- 3) A player's own total, so only they can see what they have left.
 create or replace function public.my_savings_spent()
