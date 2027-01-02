@@ -1,4 +1,4 @@
-// Computer rivals: Robo Rita, Robo Rob and Robo Max play each day's official
+// Computer rivals: Robo Penny, Robo Buck and Robo Max play each day's official
 // letters so there is always a score to beat. They are not players: each score
 // is worked out here from the day's number and never saved, so a rival can't
 // take a rank, be champion, win the daily bonus or count as a player.
@@ -7,8 +7,8 @@
 (function () {
   // spot: the chance of finding a word, by its length. max: most words in three minutes.
   const RIVALS = [
-    { name: 'Robo Rita', level: 'Easy', max: 12, spot: { 3: .20, 4: .14, 5: .08, 6: .035, 7: .02 } },
-    { name: 'Robo Rob', level: 'Medium', max: 18, spot: { 3: .32, 4: .25, 5: .16, 6: .08, 7: .045 } },
+    { name: 'Robo Penny', level: 'Easy', max: 12, spot: { 3: .20, 4: .14, 5: .08, 6: .035, 7: .02 } },
+    { name: 'Robo Buck', level: 'Medium', max: 18, spot: { 3: .32, 4: .25, 5: .16, 6: .08, 7: .045 } },
     { name: 'Robo Max', level: 'Hard', max: 24, spot: { 3: .42, 4: .36, 5: .27, 6: .16, 7: .10 } },
   ];
 
