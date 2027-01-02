@@ -828,11 +828,6 @@
     border:1px solid rgba(245,239,224,0.25);
     color:var(--cream);
   }
-  #playPracticeBtn.acct-btn, #lockedPracticeBtn{
-    background:var(--silver);
-    border:none;
-    color:var(--ink);
-  }
   .acct-error{color:var(--coral); font-size:13px; margin-top:8px;}
   .acct-note{
     background:rgba(227,178,60,0.08);
@@ -960,13 +955,6 @@
   }
   .acct-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #9a7220, 0 3px 8px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.5); }
   .acct-btn.ghost{ background:none; box-shadow:0 3px 10px rgba(11,18,32,0.14); }
-  /* Silver practice buttons: same 3D treatment in silver */
-  #playPracticeBtn.acct-btn, #lockedPracticeBtn{
-    background:linear-gradient(180deg,#e7ebef 0%, #c7cdd4 55%, #a7afb8 100%);
-    box-shadow:0 4px 0 #8d96a1, 0 7px 14px rgba(11,18,32,0.25), inset 0 1px 0 rgba(255,255,255,0.7);
-    transition:transform 0.08s ease, box-shadow 0.08s ease;
-  }
-  #playPracticeBtn.acct-btn:active, #lockedPracticeBtn:active{ transform:translateY(3px); box-shadow:0 1px 0 #8d96a1, 0 3px 8px rgba(11,18,32,0.25); }
   /* Glossy green submit button */
   .submit-btn{
     background:linear-gradient(180deg,#5cf07a 0%, #2fd95e 52%, #17a847 100%);
@@ -1373,7 +1361,7 @@
     <p class="shop-hint">Your score is locked in: <b id="lockedScore" style="color:var(--gold);"></b>. Come back tomorrow for a new game, or play a practice round below.</p>
     <p class="shop-hint" id="lockedGuestNote" style="display:none; color:var(--gold); font-weight:700;"></p>
     <p class="shop-hint" id="lockedSavingsLine" style="display:none;">🏦 Your savings bank: <b style="color:var(--mint);"></b></p>
-    <button class="acct-btn ghost" id="lockedPracticeBtn" style="width:100%; margin-top:10px;">🃏 Play a practice game</button>
+    <button type="button" class="link-btn practice-link" id="lockedPracticeBtn">Play a practice game</button>
     <button class="acct-btn fb-btn" id="lockedFbShareBtn" style="width:100%; margin-top:10px;">Post my result on Facebook</button>
     <button class="acct-btn" id="lockedChallengeBtn" style="width:100%; margin-top:10px;">⚔️ Challenge a friend</button>
     <div class="shop-hint" id="lockedChallengeCopied" style="display:none; margin-top:6px;"></div>
@@ -2184,19 +2172,16 @@
     if (window.placeChallengeBanner) window.placeChallengeBanner();
   }
 
-  // Practice is a small link until today's game is played, then a full button.
-  async function sizePracticeButton(){
+  // Practice is a small link; "first" only makes sense until today's game is played.
+  async function labelPracticeLink(){
     const who = account;
     const played = !!challengeLockedToday() || (await checkAlreadyPlayed()).played;
     if (who !== account) return;   // signed in or out meanwhile; that change runs this again
-    const btn = document.getElementById('playPracticeBtn');
-    btn.className = played ? 'acct-btn ghost play-btn' : 'link-btn practice-link';
-    btn.style.width = played ? '100%' : '';
-    btn.textContent = played ? '🃏 Play a practice game' : 'Practice first';
+    document.getElementById('playPracticeBtn').textContent = played ? 'Play a practice game' : 'Practice first';
   }
 
   function renderAccountUI(){
-    sizePracticeButton().catch(() => {});
+    labelPracticeLink().catch(() => {});
     placeSections();
     placeAccountPanel();
     renderGuideCard();
@@ -2902,7 +2887,7 @@
 
   function exitGame(){
     resetSessionState();
-    sizePracticeButton().catch(() => {});
+    labelPracticeLink().catch(() => {});
     if (window.vbCheckForUpdate) window.vbCheckForUpdate();
     const lb = document.getElementById(account ? 'lbPanel' : 'choicePanel');
     if (lb && lb.scrollIntoView) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
