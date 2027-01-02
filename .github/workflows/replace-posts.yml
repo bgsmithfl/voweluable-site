@@ -1,0 +1,33 @@
+name: Facebook swap old $10 posts
+on:
+  # One-time job. A pull request only checks; merging it makes the swap.
+  push:
+    branches: [main]
+    paths: ['scripts/facebook_replace.py']
+  pull_request:
+    paths: ['scripts/facebook_replace.py', '.github/workflows/replace-posts.yml']
+permissions:
+  contents: write   # for the tags that prevent posting twice
+concurrency:
+  group: facebook-reels
+  cancel-in-progress: false
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Font and image library
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-inter python3-pil
+      - name: Facebook
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          mode=check
+          if [ "$GITHUB_REF" = refs/heads/main ] && [ "$EVENT" = push ]; then mode=replace; fi
+          /usr/bin/python3 scripts/facebook_replace.py "$mode"

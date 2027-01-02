@@ -23,14 +23,14 @@ class PostError(Exception):
     pass
 
 
-def call(path, token, params=None, body=None, content_type=None):
+def call(path, token, params=None, body=None, content_type=None, method=None):
     url = f"{GRAPH}/{path}"
     if params:
         url += "?" + urllib.parse.urlencode(params)
     headers = {"Authorization": f"Bearer {token}"}
     if content_type:
         headers["Content-Type"] = content_type
-    req = urllib.request.Request(url, data=body, headers=headers)
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read())
