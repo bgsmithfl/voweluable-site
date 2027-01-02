@@ -1,0 +1,169 @@
+// The Estate: luxury items bought with savings (see sql/estate.sql).
+// Signed-in players tap a name on the leaderboard to see what that player owns,
+// and buy items from their own Estate. Until the SQL has been run nothing shows.
+// Uses account, sbClient, money(), escHtml(), framedAvatarHtml(), loadAvatars()
+// and spendable() from index.html. Amounts are in thousands, like savings.
+(function () {
+  var NAMES = {
+    watch: 'Gold watch', car: 'Sports car', condo: 'Condo',
+    yacht: 'Yacht', mansion: 'Mansion', island: 'Private island'
+  };
+  var items = null;      // [{ item, price }], cheapest first
+  var showing = null;    // the open Estate: { id, name, owned: Set }
+  var confirming = '';   // the item they tapped Buy on
+  var box = document.getElementById('estateBox');
+  var link = document.getElementById('estateLink');
+
+  async function loadItems() {
+    if (items) return true;
+    try {
+      var res = await sbClient.from('estate_items').select('item, price');
+      if (res.error || !res.data.length) return false;
+      items = res.data.filter(function (row) { return NAMES[row.item]; })
+        .map(function (row) { return { item: row.item, price: Number(row.price) }; })
+        .sort(function (a, b) { return a.price - b.price; });
+      return true;
+    } catch (e) { return false; }
+  }
+  // What a player owns, or null if it can't be loaded.
+  async function loadOwned(id) {
+    try {
+      var res = await sbClient.from('estate_purchases').select('item').eq('user_id', id);
+      return res.error ? null : new Set(res.data.map(function (row) { return row.item; }));
+    } catch (e) { return null; }
+  }
+  function isMine() { return !!account && !!showing && showing.id === account.id; }
+
+  function buyHtml(it) {
+    var left = spendable() - it.price;
+    if (confirming !== it.item) {
+      return left < 0
+        ? '<span class="estate-need">' + money(-left) + ' to go</span>'
+        : '<button type="button" class="acct-btn" data-estate-buy="' + it.item + '" aria-label="Buy the ' + NAMES[it.item] + '">Buy</button>';
+    }
+    return '<div class="estate-confirm" id="estateConfirm" tabindex="-1"><p>Buy it for ' + money(it.price) +
+      '? You\'ll have ' + money(left) + ' left.</p>' +
+      '<button type="button" class="acct-btn" data-estate-yes="' + it.item + '">Buy it</button>' +
+      '<button type="button" class="acct-btn ghost" data-estate-no>Not now</button></div>';
+  }
+  function cardHtml(it) {
+    var has = showing.owned.has(it.item);
+    // In their own Estate, things they can afford stay in color.
+    var grey = !has && !(isMine() && spendable() >= it.price);
+    return '<li class="estate-item' + (has ? '' : ' estate-missing') + (grey ? ' estate-grey' : '') + '">' +
+      '<img src="/estate/' + it.item + '.webp" width="640" height="512" alt="">' +
+      '<div class="estate-label"><b>' + NAMES[it.item] + '</b>' +
+      '<span class="estate-price">' + (has || isMine() ? money(it.price) : 'Not yet') + '</span>' +
+      (isMine() ? (has ? '<span class="estate-owned">✓ Yours</span>' : buyHtml(it)) : '') +
+      '</div></li>';
+  }
+  function draw(message) {
+    var mine = isMine();
+    var owned = items.filter(function (it) { return showing.owned.has(it.item); }).reverse();
+    var rest = items.filter(function (it) { return !showing.owned.has(it.item); });
+    var value = owned.reduce(function (sum, it) { return sum + it.price; }, 0);
+    box.innerHTML =
+      '<button type="button" class="estate-close" data-estate-close aria-label="Close">×</button>' +
+      '<div class="estate-top">' + framedAvatarHtml(showing.id, showing.name) +
+      '<h2 id="estateTitle">' + (mine ? 'Your Estate' : escHtml(showing.name) + '\'s Estate') + '</h2></div>' +
+      '<div class="estate-value"><div><span>Estate value</span><b>' + money(value) + '</b></div>' +
+      '<div><span>Collected</span><i>' + owned.length + ' of ' + items.length + '</i></div></div>' +
+      (mine ? '<p class="estate-hint">You have <b>' + money(spendable()) + '</b> to spend. It\'s play money, never real money. Buying never lowers your savings total or your Top Savers spot.</p>' : '') +
+      '<p class="estate-msg" role="status">' + escHtml(message || '') + '</p>' +
+      '<ul class="estate-grid">' + owned.concat(rest).map(cardHtml).join('') + '</ul>';
+  }
+  async function open(id, name) {
+    var me = account;
+    if (!me || !await loadItems()) return;
+    var loaded = await Promise.all([loadOwned(id), loadAvatars([id]), id === me.id ? loadShop(id) : null]);
+    if (account !== me || !loaded[0]) return;
+    // Their own money to spend has to be known before anything is offered.
+    if (id === me.id && (!shop || shop.id !== id)) return;
+    showing = { id: id, name: name, owned: loaded[0] };
+    confirming = '';
+    draw('');
+    if (!box.open) box.showModal();
+    box.scrollTop = 0;
+  }
+  async function buy(key) {
+    var me = account;
+    var it = items.find(function (row) { return row.item === key; });
+    box.querySelectorAll('button').forEach(function (b) { b.disabled = !b.hasAttribute('data-estate-close'); });
+    var result = '';
+    try {
+      var res = await sbClient.rpc('buy_estate_item', { p_item: key, p_price: it.price });
+      if (!res.error) result = res.data;
+    } catch (e) {}
+    if (account !== me) return;
+    confirming = '';
+    shop = null;      // read prices and money to spend again
+    items = null;
+    var owned = (await Promise.all([loadItems(), loadOwned(me.id), loadShop(me.id)]))[1];
+    if (account !== me) return;
+    showMyAvatar();   // the money to spend shown there has changed too
+    refreshLink();
+    if (!isMine()) return;
+    if (!items || !owned || !shop) { box.close(); return; }
+    showing.owned = owned;
+    draw(
+      result === 'bought' ? 'The ' + NAMES[key].toLowerCase() + ' is yours!' :
+      result === 'owned' ? 'You already own that one.' :
+      result === 'price changed' ? 'That price just changed. Please look again.' :
+      result === 'not enough' ? "You don't have enough savings for that one yet." :
+      "We couldn't confirm that. Please check your Estate before trying again.");
+    box.scrollTop = 0;
+  }
+  box.addEventListener('click', function (e) {
+    if (e.target === box || e.target.closest('[data-estate-close]')) { box.close(); return; }
+    var b = e.target.closest('[data-estate-buy], [data-estate-yes], [data-estate-no]');
+    if (!b || !isMine()) return;
+    if (b.dataset.estateYes) { buy(b.dataset.estateYes); return; }
+    var was = confirming;
+    confirming = b.dataset.estateBuy || '';
+    draw('');
+    var next = document.getElementById('estateConfirm') || box.querySelector('[data-estate-buy="' + was + '"]');
+    if (next) { next.focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest' }); }
+  });
+  box.addEventListener('close', function () { showing = null; box.innerHTML = ''; });
+
+  // The link under the player's own avatar.
+  async function refreshLink() {
+    var me = account;
+    if (!me || !await loadItems()) { link.style.display = 'none'; return; }
+    var owned = await loadOwned(me.id);
+    if (account !== me) return;
+    link.style.display = owned ? '' : 'none';
+    if (owned) link.textContent = '🏛️ Your Estate: ' + owned.size + ' of ' + items.length + ' collected';
+    linkNames();      // the board may have been drawn before they signed in
+  }
+  link.addEventListener('click', function () { if (account) open(account.id, account.name); });
+
+  // Turns each name on the board into a button that opens that Estate.
+  async function linkNames() {
+    var hint = document.getElementById('estateTip');
+    if (!account || !await loadItems()) { hint.style.display = 'none'; return; }
+    var any = false;
+    document.querySelectorAll('#lbTableBody tr[data-uid]').forEach(function (tr) {
+      any = true;
+      if (tr.querySelector('.estate-name')) return;
+      var home = tr.querySelector('.lb-who > div') || tr.cells[1];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'estate-name';
+      while (home.firstChild && !(home.firstChild.matches && home.firstChild.matches('.founder-caption, .saver-badge, .avatar-framed'))) btn.append(home.firstChild);
+      btn.dataset.name = btn.textContent.replace(/ \(you\)$/, '').trim();
+      btn.setAttribute('aria-label', 'See ' + btn.dataset.name + "'s Estate");
+      home.prepend(btn);
+    });
+    hint.style.display = any ? '' : 'none';
+  }
+  document.getElementById('lbTableBody').addEventListener('click', function (e) {
+    var who = e.target.closest('.estate-name, .avatar-framed');
+    var tr = who && who.closest('tr[data-uid]');
+    var name = tr && tr.querySelector('.estate-name');
+    if (name) open(tr.dataset.uid, name.dataset.name);
+  });
+  window.estate = { linkNames: linkNames, refreshLink: refreshLink };
+  linkNames();
+  refreshLink();
+})();
