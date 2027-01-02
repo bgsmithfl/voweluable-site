@@ -1168,6 +1168,10 @@
   .guide-card h2{ font-family:'Space Grotesk',sans-serif; font-size:28px; line-height:1.1; color:#1a1305; margin:0 0 6px; }
   .guide-card .founding-sub{ font-size:16px; line-height:1.45; color:#1a1305; margin:0 0 14px; }
   .guide-card .founding-sub strong{ color:#1a1305; }
+  .guide-bonus{ border:2px dashed #ffd766; background:#10182b; color:#f5efe0; border-radius:10px; padding:11px 13px; margin:0 0 14px; font-size:15px; line-height:1.4; }
+  .guide-bonus b{ color:#ffd766; }
+  .guide-bonus-name{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-top:7px; font-size:18px; font-weight:700; }
+  .guide-bonus-name small{ font-size:13px; font-weight:400; color:#d5dbe8; }
   .guide-card .founding-btn{ background:#10182b; color:#ffd766; font-size:18px; padding:15px 12px; box-shadow:0 4px 0 #050914; }
   .guide-card .founding-note{ font-size:13px; line-height:1.4; color:#3a2a06; }
   @media (max-width:480px){
@@ -1500,8 +1504,12 @@
     <div>
       <h2>The Winning Guide</h2>
       <p class="founding-sub"><strong>Want a higher score?</strong> Learn which vowels to buy and where the big words hide. An 11-page PDF.</p>
+      <div class="guide-bonus">
+        <b>Added bonus:</b> a gold $ by your name on every leaderboard.
+        <div class="guide-bonus-name"><span class="lb-supporter"><svg class="founder-badge" aria-hidden="true"><use href="#founderBadge"></use></svg>YourName</span><small>Added within a day</small></div>
+      </div>
       <a class="founding-btn" id="guideBtn" href="#" target="_blank" rel="noopener">Get the guide — $4.99</a>
-      <div class="founding-note" id="guideGuestNote">No account yet? At checkout, type the player name you plan to use.</div>
+      <div class="founding-note" id="guideGuestNote">Type your player name at checkout. No account yet? Type the name you plan to use.</div>
     </div>
   </div>
 
