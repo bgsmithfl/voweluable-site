@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(__file__))
 from common import (sb_get, derive_board, hn_to_date, display_game_number,
-                    load_dictionary, top_findable_words, TATER_RULE_HN)
+                    load_dictionary, top_findable_words, play_money, TATER_RULE_HN)
 
 ET = ZoneInfo("America/New_York")
 TODAY_HN = int(datetime.datetime.now(ET).strftime("%Y%m%d"))
@@ -57,7 +57,7 @@ def page(hn, prev_hn, next_hn):
     entries = sorted(by_hand[hn], key=lambda r: -r["combined_score"])
     champ = entries[0]
     top, total = top_findable_words(board, DICT)
-    era = "Tater Rule pricing" if hn >= TATER_RULE_HN else "launch pricing (+$0.75 on the 2nd vowel bought)"
+    era = "Tater Rule pricing" if hn >= TATER_RULE_HN else "launch pricing (+$750 on the 2nd vowel bought)"
 
     # Challenge rounds always use today's vowel prices, even on older boards.
     old_prices = "" if hn >= TATER_RULE_HN else ", played at the newer vowel prices"
@@ -65,7 +65,7 @@ def page(hn, prev_hn, next_hn):
     tiles = "".join(f'<div class="tile tc">{c}</div>' for c in board["base"])
     tiles += f'<div class="tile tv">{board["auto"]}</div>'
     slots = "".join(
-        f'<div class="slotrow">Slot {i+1}: buy <b>{v}</b> for <b>${p:.2f}</b> — or take the free consonant <b>{c}</b></div>'
+        f'<div class="slotrow">Slot {i+1}: buy <b>{v}</b> for <b>{play_money(p)}</b> — or take the free consonant <b>{c}</b></div>'
         for i, ((v, c), p) in enumerate(zip(board["slots"], board["prices"])))
     scoreboard = "".join(
         f'<tr><td>{i+1}</td><td>{html.escape(str(r["name"]))}</td><td class="pts">{round(r["combined_score"])} pts</td></tr>'

@@ -51,7 +51,7 @@ declare
   hello text := case when coalesce(p_name, '') = '' then 'Hi there,' else 'Hi ' || p_name || ',' end;
   line text := case when p_streak >= 1
     then 'Today''s board is up. Play before midnight to make your streak ' || (p_streak + 1) || ' days.'
-    else 'Today''s board is up. You have $10 in Vowel Bucks and 3 minutes.' end;
+    else 'Today''s board is up. You have $10,000 in Vowel Bucks and 3 minutes.' end;
   why text := 'You asked for this daily reminder at voweluable.com.';
 begin
   select * into cfg from reminders.settings;
