@@ -2,7 +2,8 @@
 -- official games. The database adds them up itself, so an old copy of the site
 -- can't overwrite a total. Run in Supabase -> SQL Editor just before the
 -- matching site update. It changes profiles.savings only: no scores or streaks.
--- Safe to run again.
+-- If you run this again, run champion_bonus.sql after it: that file adds the
+-- daily winner bonuses to savings.
 begin;
 
 create or replace function public.set_savings_from_games()
