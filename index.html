@@ -717,7 +717,7 @@
   }
   .leaderboard-panel .lb-target{ margin:0 0 6px; font-size:18px; line-height:1.35; }
   .lb-target b{ color:var(--gold); }
-  .lb-collapsed .lb-tabs, .lb-collapsed thead, .lb-collapsed .founder-caption, .lb-collapsed tbody tr:nth-child(n+4):not(.me):not(.lb-gap){ display:none; }
+  .lb-collapsed .lb-tabs, .lb-collapsed thead, .lb-collapsed .founder-caption, .lb-collapsed tbody tr.lb-extra:not(.me){ display:none; }
   /* The short view stays small so Play still shows on a phone's first screen. */
   .lb-collapsed .avatar-framed{ width:28px; height:28px; }
   .lb-collapsed .avatar-framed .avatar{ width:22px; height:22px; }
@@ -758,6 +758,13 @@
   .lb-rank{color:var(--muted); font-family:'JetBrains Mono',monospace;}
   .lb-score{color:var(--gold); font-family:'JetBrains Mono',monospace; font-weight:700;}
   .lb-streak{color:var(--orange); font-family:'JetBrains Mono',monospace; font-weight:700;}
+  /* Computer rivals (rivals.js) sit in today's scores, blue and with no place number. */
+  .lb-table tr.lb-robot td{ background:rgba(90,169,216,0.13); }
+  .lb-robot svg{ flex:none; }
+  .lb-robot small{ display:block; font-size:12px; color:#8fd3ff; }
+  .lb-robot .lb-score{ color:#c9d3e0; }
+  .robot-note{ margin:10px 0 0; font-size:13px; line-height:1.4; color:#8fd3ff; }
+  .lb-collapsed .robot-note, .lb-collapsed .robot-ahead{ display:none; }
   .lb-tabs{display:flex; gap:8px; margin-bottom:12px;}
   .lb-tab{
     background:none;
@@ -1401,6 +1408,7 @@
           <tr><td colspan="4" class="shop-hint">Loading…</td></tr>
         </tbody>
       </table>
+      <p class="robot-note" id="robotNote" style="display:none;">Robots are computer players, not people. They can't take a place, be champion or win the bonus.</p>
       <button type="button" class="link-btn lb-more" id="lbMoreBtn">See all scores, streaks and savers</button>
     </div>
   </div>
@@ -2258,6 +2266,11 @@
     return blocked.some(w => normalized.includes(w));
   }
 
+  // The computer rivals' names (rivals.js), so no player can be mistaken for one.
+  function isRivalName(name){
+    return /^robo(penny|buck|ben)$/.test((name || '').toLowerCase().replace(/[^a-z]/g, ''));
+  }
+
   async function sendMagicLink(name, email, errEl){
     errEl.textContent = '';
     if (!name || !email || !email.includes('@')){
@@ -2266,6 +2279,10 @@
     }
     if (containsBlockedWord(name)){
       errEl.textContent = 'Please choose an appropriate display name.';
+      return false;
+    }
+    if (isRivalName(name)){
+      errEl.textContent = 'That name belongs to a computer rival. Please pick another.';
       return false;
     }
     errEl.textContent = 'Checking…';
@@ -2468,6 +2485,10 @@
     }
     if (containsBlockedWord(name)){
       errEl.textContent = 'Please choose an appropriate display name.';
+      return;
+    }
+    if (isRivalName(name)){
+      errEl.textContent = 'That name belongs to a computer rival. Please pick another.';
       return;
     }
     if (!pendingAuthUser){
@@ -3783,6 +3804,7 @@
       }
       await drawLeaderboard(hn, mode);
       await showBoardAvatars();
+      if (window.rivals) window.rivals.show(hn, mode);
       if (window.estate) window.estate.addButtons();
     });
     boardQueue = turn.catch(() => {});
@@ -3805,6 +3827,12 @@
     if (boardShownTo === who) return;
     boardShownTo = who;
     renderLeaderboard(handNumber());
+  }
+
+  // Places after the third are left out of the short view.
+  function rowClass(isMe, i){
+    const names = [isMe && 'me', i > 2 && 'lb-extra'].filter(Boolean);
+    return names.length ? ' class="' + names.join(' ') + '"' : '';
   }
 
   async function drawLeaderboard(hn, mode){
@@ -3833,7 +3861,7 @@
       tbody.innerHTML = data.map((row, i) => {
         const isMe = account && row.user_id === account.id;
         const streak = row.current_streak || 0;
-        return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+        return '<tr data-uid="' + escHtml(row.user_id) + '"' + rowClass(isMe, i) + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
           renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">' +
           money(row.savings) + '</td></tr>';
       }).join('');
@@ -3865,7 +3893,7 @@
         // they played today or yesterday — otherwise the streak is broken.
         const alive = (row.last_played_hand || 0) >= hn - 1;
         const cur = alive ? (row.current_streak || 0) : 0;
-        return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+        return '<tr data-uid="' + escHtml(row.user_id) + '"' + rowClass(isMe, i) + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
           renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (cur > 0 ? '🔥 ' + cur : '—') + '</td><td class="lb-score">best: ' +
           (row.longest_streak || 0) + '</td></tr>';
       }).join('');
@@ -3890,13 +3918,13 @@
     todaysLeader = data && data[0] || null;
     if (!data || data.length === 0){
       renderScoreToBeat();
-      tbody.innerHTML = '<tr><td colspan="4" class="shop-hint">No scores yet today.</td></tr>';
+      tbody.innerHTML = '<tr class="lb-empty"><td colspan="4" class="shop-hint">No players yet today. Be the first!</td></tr>';
       return;
     }
     tbody.innerHTML = data.map((row, i) => {
       const isMe = account && row.user_id === account.id;
       const streak = row.current_streak || 0;
-      return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+      return '<tr data-uid="' + escHtml(row.user_id) + '"' + rowClass(isMe, i) + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
         renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">' +
         Number(row.combined_score).toFixed(0) + ' pts</td></tr>';
     }).join('');
@@ -4570,5 +4598,6 @@
     window.addEventListener('focus', window.vbCheckForUpdate);
   })();
 </script>
+<script src="/rivals.js"></script>
 </body>
 </html>
