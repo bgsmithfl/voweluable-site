@@ -717,7 +717,7 @@
   }
   .leaderboard-panel .lb-target{ margin:0 0 6px; font-size:18px; line-height:1.35; }
   .lb-target b{ color:var(--gold); }
-  .lb-collapsed .lb-tabs, .lb-collapsed thead, .lb-collapsed .founder-caption, .lb-collapsed tbody tr:nth-child(n+4):not(.me):not(.lb-gap){ display:none; }
+  .lb-collapsed .lb-tabs, .lb-collapsed thead, .lb-collapsed .founder-caption, .lb-collapsed tbody tr.lb-extra:not(.me){ display:none; }
   /* The short view stays small so Play still shows on a phone's first screen. */
   .lb-collapsed .avatar-framed{ width:28px; height:28px; }
   .lb-collapsed .avatar-framed .avatar{ width:22px; height:22px; }
@@ -758,26 +758,13 @@
   .lb-rank{color:var(--muted); font-family:'JetBrains Mono',monospace;}
   .lb-score{color:var(--gold); font-family:'JetBrains Mono',monospace; font-weight:700;}
   .lb-streak{color:var(--orange); font-family:'JetBrains Mono',monospace; font-weight:700;}
-  /* Computer rivals (rivals.js): always boxed and blue, apart from the real players. */
-  .rivals{ margin:14px 0 12px; padding:10px 12px; border:1.5px dashed #5aa9d8; border-radius:10px; background:rgba(90,169,216,0.10); text-align:left; }
-  .rivals h3{ margin:0; font:700 15px 'Space Grotesk',sans-serif; color:#8fd3ff; }
-  .rivals p{ margin:2px 0 6px; font-size:13px; line-height:1.35; color:#c9d3e0; }
-  .rival-list{ list-style:none; margin:0; padding:0; }
-  .rival-list li{ display:flex; align-items:center; gap:9px; padding:6px 0; border-top:1px solid rgba(143,211,255,0.18); font-size:14px; color:var(--cream); }
-  .rival-list svg{ flex:none; }
-  .rival-list div{ flex:1; min-width:0; }
-  .rival-list small{ display:block; font-size:12px; color:#8fd3ff; }
-  .rival-list b{ font:700 14px 'JetBrains Mono',monospace; color:#c9d3e0; text-align:right; white-space:nowrap; }
-  .rival-list i{ display:block; font:600 12px 'Inter',sans-serif; }
-  .rival-list .beat{ color:#7df0b8; }
-  /* Short view: the three side by side, so Play stays near the top. */
-  .lb-collapsed .rivals{ margin:8px 0 4px; padding:7px 10px; }
-  .lb-collapsed .rivals p{ margin:0 0 4px; }
-  .lb-collapsed .rivals p span, .lb-collapsed .rival-list small, .lb-collapsed .rival-list i{ display:none; }
-  .lb-collapsed .rival-list{ display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:4px; }
-  .lb-collapsed .rival-list li{ display:grid; grid-template-columns:20px auto; gap:0 6px; padding:0; border:0; font-size:13px; }
-  .lb-collapsed .rival-list svg{ grid-row:span 2; width:20px; height:20px; }
-  .lb-collapsed .rival-list b{ font-size:13px; text-align:left; }
+  /* Computer rivals (rivals.js) sit in today's scores, blue and with no place number. */
+  .lb-table tr.lb-robot td{ background:rgba(90,169,216,0.13); }
+  .lb-robot svg{ flex:none; }
+  .lb-robot small{ display:block; font-size:12px; color:#8fd3ff; }
+  .lb-robot .lb-score{ color:#c9d3e0; }
+  .robot-note{ margin:10px 0 0; font-size:13px; line-height:1.4; color:#8fd3ff; }
+  .lb-collapsed .robot-note, .lb-collapsed .robot-ahead{ display:none; }
   .lb-tabs{display:flex; gap:8px; margin-bottom:12px;}
   .lb-tab{
     background:none;
@@ -1397,12 +1384,6 @@
     <p class="lb-target" id="lbTarget" style="display:none;"></p>
     <!-- The amount is set in sql/champion_bonus.sql. -->
     <p class="lb-prize">🏆 Today's winner gets <b>$5,000 in Vowel Bucks</b> added to their savings.</p>
-    <!-- Filled in and placed by rivals.js. -->
-    <div class="rivals" id="rivalsBox" style="display:none;">
-      <h3>Computer rivals</h3>
-      <p>Not real players. <span>They play today's letters so you always have a score to beat.</span></p>
-      <ul class="rival-list"></ul>
-    </div>
     <div class="top-scores" id="topScores">
       <div class="champ-banner">
         <span>🏆 Yesterday's Champion</span>
@@ -1427,6 +1408,7 @@
           <tr><td colspan="4" class="shop-hint">Loading…</td></tr>
         </tbody>
       </table>
+      <p class="robot-note" id="robotNote" style="display:none;">Robots are computer players, not people. They can't take a place, be champion or win the bonus.</p>
       <button type="button" class="link-btn lb-more" id="lbMoreBtn">See all scores, streaks and savers</button>
     </div>
   </div>
@@ -3783,7 +3765,6 @@
   // The line under the heading: today's score to beat. undefined = not loaded, null = no scores yet.
   let todaysLeader;
   function renderScoreToBeat(){
-    if (window.rivals) window.rivals.show();
     const el = document.getElementById('lbTarget');
     el.style.display = todaysLeader === undefined && account ? 'none' : 'block';
     if (todaysLeader === undefined){ el.textContent = "⚔️ Can you beat today's best score?"; return; }
@@ -3823,7 +3804,7 @@
       }
       await drawLeaderboard(hn, mode);
       await showBoardAvatars();
-      if (window.rivals) window.rivals.show();
+      if (window.rivals) window.rivals.show(hn, mode);
       if (window.estate) window.estate.addButtons();
     });
     boardQueue = turn.catch(() => {});
@@ -3846,6 +3827,12 @@
     if (boardShownTo === who) return;
     boardShownTo = who;
     renderLeaderboard(handNumber());
+  }
+
+  // Places after the third are left out of the short view.
+  function rowClass(isMe, i){
+    const names = [isMe && 'me', i > 2 && 'lb-extra'].filter(Boolean);
+    return names.length ? ' class="' + names.join(' ') + '"' : '';
   }
 
   async function drawLeaderboard(hn, mode){
@@ -3874,7 +3861,7 @@
       tbody.innerHTML = data.map((row, i) => {
         const isMe = account && row.user_id === account.id;
         const streak = row.current_streak || 0;
-        return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+        return '<tr data-uid="' + escHtml(row.user_id) + '"' + rowClass(isMe, i) + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
           renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">' +
           money(row.savings) + '</td></tr>';
       }).join('');
@@ -3906,7 +3893,7 @@
         // they played today or yesterday — otherwise the streak is broken.
         const alive = (row.last_played_hand || 0) >= hn - 1;
         const cur = alive ? (row.current_streak || 0) : 0;
-        return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+        return '<tr data-uid="' + escHtml(row.user_id) + '"' + rowClass(isMe, i) + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
           renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (cur > 0 ? '🔥 ' + cur : '—') + '</td><td class="lb-score">best: ' +
           (row.longest_streak || 0) + '</td></tr>';
       }).join('');
@@ -3931,13 +3918,13 @@
     todaysLeader = data && data[0] || null;
     if (!data || data.length === 0){
       renderScoreToBeat();
-      tbody.innerHTML = '<tr><td colspan="4" class="shop-hint">No scores yet today.</td></tr>';
+      tbody.innerHTML = '<tr class="lb-empty"><td colspan="4" class="shop-hint">No players yet today. Be the first!</td></tr>';
       return;
     }
     tbody.innerHTML = data.map((row, i) => {
       const isMe = account && row.user_id === account.id;
       const streak = row.current_streak || 0;
-      return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
+      return '<tr data-uid="' + escHtml(row.user_id) + '"' + rowClass(isMe, i) + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
         renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">' +
         Number(row.combined_score).toFixed(0) + ' pts</td></tr>';
     }).join('');

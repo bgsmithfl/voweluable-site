@@ -2,8 +2,7 @@
 // letters so there is always a score to beat. They are not players: each score
 // is worked out here from the day's number and never saved, so a rival can't
 // take a rank, be champion, win the daily bonus or count as a player.
-// Uses the board and scoring rules, WORD_LIST_RAW, account, handNumber() and
-// guestResultToday() from index.html.
+// Uses the board and scoring rules, WORD_LIST_RAW and handNumber() from index.html.
 (function () {
   // spot: the chance of finding a word, by its length. max: most words in three minutes.
   const RIVALS = [
@@ -64,37 +63,32 @@
   }
 
   const ROBOT = '<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M14 3v4" stroke="#8fd3ff" stroke-width="2"/><circle cx="14" cy="3" r="2" fill="#8fd3ff"/><rect x="4" y="7" width="20" height="16" rx="4" fill="#8fd3ff"/><path d="M1 12h3v6H1zM24 12h3v6h-3z" fill="#5aa9d8"/><circle cx="10" cy="14" r="2.3" fill="#0B1220"/><circle cx="18" cy="14" r="2.3" fill="#0B1220"/><path d="M10 19h8" stroke="#0B1220" stroke-width="2"/></svg>';
-  const box = document.getElementById('rivalsBox');
   let played = null;   // { hn, rivals }
 
-  // The score this person posted today, or null.
-  function myScore() {
-    if (account) {
-      const cell = document.querySelector('#lbTableBody tr.me .lb-score');
-      return cell ? parseInt(cell.textContent, 10) : null;
-    }
-    const guest = guestResultToday();
-    return guest ? Math.round(guest.combinedScore) : null;
-  }
-  function compare(mine, score) {
-    if (mine === null) return '';
-    if (mine > score) return '<i class="beat">✓ You beat it</i>';
-    return '<i>' + (mine === score ? 'You tied it' : (score - mine + 1) + ' more to beat') + '</i>';
-  }
-  // Visitors see the rivals under today's score to beat; players see them under today's scores.
-  function show() {
-    const hn = handNumber();
+  // Puts the rivals into today's scores, in score order but with no place number.
+  // A player goes above a rival on the same score.
+  function show(hn, mode) {
+    const note = document.getElementById('robotNote');
+    const body = document.getElementById('lbTableBody');
+    body.querySelectorAll('.lb-robot').forEach(row => row.remove());
+    const ready = mode === 'scores' && body.querySelector('tr[data-uid], .lb-empty');
+    note.style.display = ready ? '' : 'none';
+    if (!ready) return;
     if (!played || played.hn !== hn) played = { hn, rivals: playDay(hn) };
-    if (account) document.querySelector('#lbPanel .lb-table').after(box);
-    else document.querySelector('#visitorTop > .lb-prize').after(box);
-    const showing = !account || document.getElementById('lbTabScores').classList.contains('active');
-    box.style.display = showing ? '' : 'none';
-    if (!showing) return;
-    const mine = myScore();
-    box.querySelector('.rival-list').innerHTML = played.rivals.map(r =>
-      '<li>' + ROBOT + '<div>' + r.name + '<small>Computer · ' + r.level + '</small></div>' +
-      '<b>' + r.score + ' pts' + compare(mine, r.score) + '</b></li>').join('');
+    const players = [...body.querySelectorAll('tr[data-uid]')];
+    const points = row => parseInt(row.querySelector('.lb-score').textContent, 10);
+    played.rivals.slice().reverse().forEach(r => {
+      const row = document.createElement('tr');
+      const next = players.find(p => points(p) < r.score);
+      // The short view starts with a real player whenever someone has played.
+      row.className = 'lb-robot' + (next && next === players[0] ? ' robot-ahead' : '');
+      row.innerHTML = '<td class="lb-rank"></td><td><div class="lb-who">' + ROBOT + '<div>' + r.name +
+        '<small>Computer · ' + r.level + '</small></div></div></td><td></td><td class="lb-score">' + r.score + ' pts</td>';
+      const gap = next && next.previousElementSibling;
+      body.insertBefore(row, gap && gap.classList.contains('lb-gap') ? gap : next || null);
+    });
   }
   window.rivals = { show, playDay, dealBoard };
-  show();
+  // The list may have been drawn before this file loaded.
+  if (document.getElementById('lbTabScores').classList.contains('active')) show(handNumber(), 'scores');
 })();
