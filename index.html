@@ -685,30 +685,6 @@
     .top-scores .wide-only{ display:none; }
   }
 
-  .weekly-champs{
-    background:var(--ink-light);
-    border:1px solid rgba(227,178,60,0.25);
-    border-radius:12px;
-    padding:12px 18px;
-    margin:-10px 0 20px;
-    font-size:14px;
-  }
-  .weekly-champs-heading{
-    font-family:'Space Grotesk',sans-serif;
-    font-size:12px;
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    color:var(--gold);
-    margin-bottom:8px;
-  }
-  .weekly-champ-row{
-    display:flex; justify-content:space-between;
-    padding:4px 0;
-    color:var(--cream);
-  }
-  .weekly-champ-row .day{color:var(--muted);}
-  .weekly-champ-row b{color:var(--gold); font-weight:600;}
-
   .intro{
     background:var(--ink-light);
     border:1px solid rgba(245,239,224,0.1);
@@ -749,7 +725,7 @@
   .lb-collapsed .lb-table td{ padding-top:3px; padding-bottom:3px; }
   .leaderboard-panel.lb-collapsed{ padding-top:12px; padding-bottom:8px; }
   .leaderboard-panel.lb-collapsed h2{ margin-bottom:6px; }
-  /* Signed out: one card holds the score to beat, records, Top Savers and the week's champions. */
+  /* Signed out: one card holds the score to beat, records and Top Savers. */
   #visitorTop{ padding:14px; }
   #visitorTop .lb-target, #visitorTop > .lb-prize{ text-align:center; text-wrap:balance; }
   #visitorTop .lb-target{ margin:0; }
@@ -757,10 +733,6 @@
   #visitorTop .top-scores{ gap:0; margin:0; padding:10px 0; border:solid rgba(245,239,224,0.14); border-width:1px 0; }
   #visitorTop .champ-banner, #visitorTop .alltime-best{ padding:0 2px; border:0; border-radius:0; background:none; box-shadow:none; }
   #visitorTop #lbPanel{ margin:0; padding:12px 0 0; border:0; border-radius:0; background:none; box-shadow:none; }
-  #visitorTop .weekly-champs{ margin:8px 0 0; padding:0; border:0; background:none; box-shadow:none; }
-  #visitorTop .weekly-champs summary{ padding:4px 0; font:inherit; font-size:14px; font-weight:700; letter-spacing:0; text-transform:none; cursor:pointer; }
-  body:not(.signed-out) .weekly-champs summary{ list-style:none; pointer-events:none; }
-  body:not(.signed-out) .weekly-champs summary::-webkit-details-marker{ display:none; }
   .spread-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 22px; margin:14px 0 0; }
   .spread-links a{ color:var(--gold); font-weight:700; }
   #spreadPanel #homeChallengeBtn{ margin:0 0 10px !important; }
@@ -965,7 +937,7 @@
   /* ===== Glossy premium treatment (site-wide) ===== */
   /* Dark cards: gold-trimmed gradient surfaces that lift off the white page */
   .shop-panel, .score-panel, .intro, .leaderboard-panel, .acct-panel,
-  .choice-panel, .locked-panel, .weekly-champs, .status-box, .result-note{
+  .choice-panel, .locked-panel, .status-box, .result-note{
     background:linear-gradient(180deg, #1b2840 0%, #111a2c 100%);
     border-color:rgba(227,178,60,0.30);
     box-shadow:0 10px 26px rgba(11,18,32,0.22), inset 0 1px 0 rgba(245,239,224,0.07);
@@ -1012,7 +984,7 @@
   /* Inputs: subtle inset depth */
   .acct-field input{ box-shadow:inset 0 2px 4px rgba(0,0,0,0.30); }
   /* Gold section labels: faint sheen */
-  .leaderboard-panel h2, .acct-panel h2, .weekly-champs-heading, .shop-balance{
+  .leaderboard-panel h2, .acct-panel h2, .shop-balance{
     text-shadow:0 1px 0 rgba(0,0,0,0.35);
   }
 
@@ -1428,10 +1400,6 @@
       </table>
       <button type="button" class="link-btn lb-more" id="lbMoreBtn">See all scores, streaks and savers</button>
     </div>
-    <details class="weekly-champs" id="weeklyChamps" style="display:none;">
-      <summary class="weekly-champs-heading">This week's champions</summary>
-      <div id="weeklyChampsList"></div>
-    </details>
   </div>
 
   <div class="how-panel" id="howPanel">
@@ -2186,7 +2154,7 @@
   // Visitors: what the game is and Play first, then one card with every score.
   // Players: today's board first, then the records and the play buttons.
   const VISITOR_ORDER = ['choicePanel', 'lockedPanel', 'visitorTop', 'howPanel', 'guideCard', 'saveCard', 'acctHome', 'spreadPanel'];
-  const PLAYER_ORDER = ['lbPanel', 'topScores', 'choicePanel', 'lockedPanel', 'guideCard', 'howPanel', 'weeklyChamps', 'acctHome', 'spreadPanel'];
+  const PLAYER_ORDER = ['lbPanel', 'topScores', 'choicePanel', 'lockedPanel', 'guideCard', 'howPanel', 'acctHome', 'spreadPanel'];
   let sectionsFor = 'visitor';   // the order in the page's HTML
   function placeSections(){
     const el = id => document.getElementById(id);
@@ -2195,9 +2163,8 @@
     sectionsFor = who;
     const lines = [el('lbTarget'), document.querySelector('.lb-prize')];
     if (account) el('lbHeading').after(...lines);
-    else el('visitorTop').append(...lines, el('topScores'), el('lbPanel'), el('weeklyChamps'));
+    else el('visitorTop').append(...lines, el('topScores'), el('lbPanel'));
     (account ? PLAYER_ORDER : VISITOR_ORDER).forEach(id => el('gameArea').before(el(id)));
-    el('weeklyChamps').open = !!account;
     const challenge = [el('homeChallengeBtn'), el('homeChallengeNote')];
     if (account) el('playPracticeBtn').after(...challenge);
     else el('shareFacebookBtn').before(...challenge);
@@ -2787,57 +2754,6 @@
     el.innerHTML = renderName(data.champion_name) + ' — ' + Number(data.champion_score).toFixed(0) + '<span class="wide-only"> pts</span>';
   }
 
-  async function renderWeeklyChampions(){
-    const container = document.getElementById('weeklyChamps');
-    const listEl = document.getElementById('weeklyChampsList');
-    if (!sbClient){ container.style.display = 'none'; return; }
-
-    // "Yesterday's Champion" above already covers 1 day ago. This covers the
-    // remaining 6 days of a rolling 7-day window (2 through 7 days ago) — so
-    // together they always show the last full week, shifting forward by one
-    // day automatically at each midnight with no special reset logic needed.
-    const days = [];
-    for (let i = 2; i <= 7; i++){
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const hn = parseInt(
-        `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`,
-        10
-      );
-      const weekday = d.toLocaleDateString('en-US', { weekday: 'long' });
-      days.push({ hn, weekday });
-    }
-
-    const { data, error } = await sbClient
-      .from('daily_champions')
-      .select('hand_number, champion_name, champion_score')
-      .in('hand_number', days.map(d => d.hn))
-      .not('champion_name', 'is', null);
-
-    if (error || !data || data.length === 0){
-      container.style.display = 'none';
-      return;
-    }
-
-    const byHn = {};
-    data.forEach(row => { byHn[row.hand_number] = row; });
-
-    const rows = days
-      .filter(d => byHn[d.hn])
-      .map(d => {
-        const row = byHn[d.hn];
-        return '<div class="weekly-champ-row"><span class="day">' + d.weekday + '</span><b>' +
-          renderName(row.champion_name) + ' — ' + Number(row.champion_score).toFixed(0) + ' pts</b></div>';
-      });
-
-    if (rows.length === 0){
-      container.style.display = 'none';
-      return;
-    }
-    listEl.innerHTML = rows.join('');
-    container.style.display = 'block';
-  }
-
   async function renderAlltimeBest(){
     const container = document.getElementById('alltimeBest');
     const el = document.getElementById('alltimeBestText');
@@ -2975,7 +2891,6 @@
 
   accountReady = loadAccount().catch(() => {});
   renderChampBanner();
-  renderWeeklyChampions();
   renderAlltimeBest();
 </script>
 <script>
