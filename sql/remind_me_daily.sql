@@ -53,10 +53,11 @@ declare
   yes text := 'https://voweluable.com/remind.html?t=' || p_token;
   stop text := 'https://voweluable.com/unsubscribe.html?t=' || p_token;
   hello text := case when coalesce(p_name, '') = '' then 'Hi there,' else 'Hi ' || p_name || ',' end;
-  intro text := 'There''s a lot new in Voweluable, the daily word game where vowels cost fake money.';
+  intro text := 'Voweluable, the daily word game where vowels cost fake money, has changed a lot. Come back and give today''s board a try.';
   n1 text := 'Every game now starts with $10,000 in Vowel Bucks, and your savings grew 1,000 times to match.';
   n2 text := 'Spend your savings on a new avatar: a Doctor, a Judge or even an Astronaut.';
   n3 text := 'Save up for a sports car, a yacht or your own island, and show other players what you own.';
+  n4 text := 'The top score each day adds $5,000 to that player''s savings.';
   ask text := 'Want a short email each morning when the new board is up?';
 begin
   select * into cfg from reminders.settings;
@@ -71,15 +72,15 @@ begin
       'to', jsonb_build_array(p_email),
       'subject', 'New in Voweluable: $10,000 a day, avatars and Estates',
       'text_body', hello || E'\n\n' || intro || E'\n\n$10,000 a day: ' || n1 || E'\n\nAvatars: ' || n2 ||
-        E'\n\nYour Estate: ' || n3 || E'\n\nPlay today''s board: ' || play || E'\n\n' || ask ||
+        E'\n\nA daily winner bonus: ' || n4 || E'\n\nYour Estate: ' || n3 || E'\n\nIt''s all play money.\n\nPlay today''s board: ' || play || E'\n\n' || ask ||
         E'\nYes, remind me daily: ' || yes || E'\n\n--\n' || p_why || E'\nUnsubscribe: ' || stop || E'\n' || cfg.postal_address,
       'html_body',
         '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#0B1220;max-width:480px;margin:0 auto;padding:16px">' ||
         '<p>' || reminders.esc(hello) || '</p><p>' || intro || '</p>' ||
-        '<p><b>$10,000 a day.</b> ' || n1 || '</p><p><b>Avatars.</b> ' || n2 || '</p><p><b>Your Estate.</b> ' || n3 || '</p>' ||
-        '<p><a href="' || play || '" style="color:#0B1220;font-weight:bold">Play today''s board</a></p>' ||
+        '<p><b>$10,000 a day.</b> ' || n1 || '</p><p><b>Avatars.</b> ' || n2 || '</p><p><b>A daily winner bonus.</b> ' || n4 || '</p><p><b>Your Estate.</b> ' || n3 || '</p><p>It''s all play money.</p>' ||
+        '<p><a href="' || play || '" style="display:inline-block;background:#E3B23C;color:#0B1220;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:10px">Play today''s board</a></p>' ||
         '<div style="background:#FBF3DC;border-radius:10px;padding:16px;margin-top:24px"><p style="margin:0 0 12px">' || ask || '</p>' ||
-        '<a href="' || yes || '" style="display:inline-block;background:#E3B23C;color:#0B1220;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:10px">Yes, remind me daily</a></div>' ||
+        '<a href="' || yes || '" style="display:inline-block;background:#FFFFFF;border:2px solid #0B1220;color:#0B1220;font-weight:bold;text-decoration:none;padding:10px 20px;border-radius:10px">Yes, remind me daily</a></div>' ||
         '<p style="font-size:12px;color:#5B6B85;margin-top:28px">' || reminders.esc(p_why) || ' <a href="' || stop || '" style="color:#5B6B85">Unsubscribe</a><br>' ||
         reminders.esc(cfg.postal_address) || '</p></div>',
       'custom_headers', jsonb_build_array(
