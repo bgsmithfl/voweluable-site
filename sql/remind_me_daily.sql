@@ -55,7 +55,7 @@ declare
   hello text := case when coalesce(p_name, '') = '' then 'Hi there,' else 'Hi ' || p_name || ',' end;
   intro text := 'There''s a lot new in Voweluable, the daily word game where vowels cost fake money.';
   n1 text := 'Every game now starts with $10,000 in Vowel Bucks, and your savings grew 1,000 times to match.';
-  n2 text := 'Spend your savings to become a Doctor, a Judge or even an Astronaut.';
+  n2 text := 'Spend your savings on a new avatar: a Doctor, a Judge or even an Astronaut.';
   n3 text := 'Save up for a sports car, a yacht or your own island, and show other players what you own.';
   ask text := 'Want a short email each morning when the new board is up?';
 begin
@@ -69,14 +69,14 @@ begin
     body := jsonb_build_object(
       'sender', cfg.sender,
       'to', jsonb_build_array(p_email),
-      'subject', 'New in Voweluable: $10,000 a day, professions and Estates',
-      'text_body', hello || E'\n\n' || intro || E'\n\n$10,000 a day: ' || n1 || E'\n\nProfessions: ' || n2 ||
+      'subject', 'New in Voweluable: $10,000 a day, avatars and Estates',
+      'text_body', hello || E'\n\n' || intro || E'\n\n$10,000 a day: ' || n1 || E'\n\nAvatars: ' || n2 ||
         E'\n\nYour Estate: ' || n3 || E'\n\nPlay today''s board: ' || play || E'\n\n' || ask ||
         E'\nYes, remind me daily: ' || yes || E'\n\n--\n' || p_why || E'\nUnsubscribe: ' || stop || E'\n' || cfg.postal_address,
       'html_body',
         '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#0B1220;max-width:480px;margin:0 auto;padding:16px">' ||
         '<p>' || reminders.esc(hello) || '</p><p>' || intro || '</p>' ||
-        '<p><b>$10,000 a day.</b> ' || n1 || '</p><p><b>Professions.</b> ' || n2 || '</p><p><b>Your Estate.</b> ' || n3 || '</p>' ||
+        '<p><b>$10,000 a day.</b> ' || n1 || '</p><p><b>Avatars.</b> ' || n2 || '</p><p><b>Your Estate.</b> ' || n3 || '</p>' ||
         '<p><a href="' || play || '" style="color:#0B1220;font-weight:bold">Play today''s board</a></p>' ||
         '<div style="background:#FBF3DC;border-radius:10px;padding:16px;margin-top:24px"><p style="margin:0 0 12px">' || ask || '</p>' ||
         '<a href="' || yes || '" style="display:inline-block;background:#E3B23C;color:#0B1220;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:10px">Yes, remind me daily</a></div>' ||
