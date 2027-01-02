@@ -1483,7 +1483,7 @@
     <p class="shop-hint" style="margin-top:6px;">This pricing is officially known as <b>the Tater Rule</b> — adopted September 2026, after one player broke the all-time record four times in three weeks and the vowel market had to answer for it.</p>
     <p><b>Scoring:</b> word length pays off fast — 3 letters: 10 pts, 4 letters: 25 pts, 5 letters: 50 pts, 6 letters: 90 pts, 7 letters: 150 pts (the max, using every tile).</p>
     <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3,000 left over = 5 pts, $4,000 = 13 pts, $5,000 or more = 25 pts (the cap — saving beyond $5,000 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
-    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $25,000, silver at $100,000, gold at $500,000</b>. You can also spend savings on extra avatars, and on luxury items for <b>your Estate</b>, from a gold watch to a private island. Tap a name on the leaderboard to see what that player owns. Buying never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
+    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your profession picture: <b>bronze at $25,000, silver at $100,000, gold at $500,000</b>. You can also spend savings on new professions, and on luxury items for <b>your Estate</b>, from a gold watch to a private island. Tap a name on the leaderboard to see what that player owns. Buying never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
     </details>
   </div>
@@ -1844,6 +1844,7 @@
   // store or send the large number.
   function money(n){ return '$' + Math.round(Number(n) * 1000).toLocaleString('en-US'); }
   function avatarName(key){ return key === 'ceo' ? 'CEO' : key[0].toUpperCase() + key.slice(1); }
+  function aProfession(key){ return (key[0] === 'a' ? 'an ' : 'a ') + avatarName(key); }
   function pickHtml(key, mine, price){
     const short = price && price > spendable();
     return '<button type="button" class="avatar-pick' + (short ? ' cant-afford' : '') + '" data-avatar="' + key + '" aria-pressed="' + (key === mine) + '">' +
@@ -1851,9 +1852,9 @@
   }
   function buyBoxHtml(){
     const price = shop.prices.get(buying), left = spendable() - price;
-    if (left < 0) return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>The ' + avatarName(buying) + ' avatar costs ' + money(price) +
+    if (left < 0) return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>Becoming ' + aProfession(buying) + ' costs ' + money(price) +
       '. You need ' + money(-left) + ' more. Money you don\'t spend in official games adds up here.</p></div>';
-    return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>Buy the <b>' + avatarName(buying) + '</b> avatar for ' + money(price) + '? You\'ll have ' +
+    return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>Become <b>' + aProfession(buying) + '</b> for ' + money(price) + '? You\'ll have ' +
       money(left) + ' left to spend. It\'s yours to keep, and your frame and Top Savers spot won\'t change.</p>' +
       '<div class="avatar-buy-btns"><button type="button" class="acct-btn" data-buy="yes">Buy it</button>' +
       '<button type="button" class="acct-btn ghost" data-buy="no">Not now</button></div></div>';
@@ -1884,7 +1885,7 @@
       (shop && shop.id === me.id ? ' · To spend: ' + money(spendable()) : '') +
       (next ? '. Next: a ' + next.frame + ' frame at ' + money(next.at) + '.' : '. You have the top frame!');
     document.getElementById('avatarToggle').innerHTML = framedAvatarHtml(me.id, me.name) +
-      (mine ? 'Change your avatar' : 'Pick an avatar');
+      'Choose your profession';
     document.getElementById('avatarGrid').innerHTML = avatarGridHtml(mine);
     document.getElementById('avatarBox').style.display = 'block';
   }
@@ -1914,7 +1915,7 @@
       result === 'owned' ? 'You already own that one. Tap it to wear it.' :
       result === 'price changed' ? 'That price just changed. Please look again.' :
       result === 'not enough' ? "You don't have enough savings for that one yet." :
-      "We couldn't confirm that. Please check your avatars before trying again.";
+      "We couldn't confirm that. Please check your professions before trying again.";
     if (result === 'bought') toggleAvatarPicker(false);
     await showMyAvatar();
     showBoardAvatars();
@@ -3977,7 +3978,7 @@
           ' went into your savings bank 🏦 (total: ' + money(account.savings || 0) + ')';
         const reward = savingsReward(account.savings);
         if (reward && reward !== savingsReward(account.savings - savingsDeposited)){
-          resultText.textContent += '. You earned a ' + reward.frame + ' frame for your avatar!';
+          resultText.textContent += '. You earned a ' + reward.frame + ' frame for your profession picture!';
         }
         showMyAvatar();
       }
