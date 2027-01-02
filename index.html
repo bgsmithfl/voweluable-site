@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Voweluable — the daily word game where vowels cost fake money</title>
-<meta name="description" content="Voweluable is a free daily word game with a twist: every vowel costs play money. You get 3 free letters and a $10 budget to buy vowels — spend smart, build the highest-scoring words in 3 minutes, bank what you don't spend, and top the daily leaderboard. New puzzle every midnight.">
+<meta name="description" content="Voweluable is a free daily word game with a twist: every vowel costs play money. You get 3 free letters and a $10,000 budget to buy vowels — spend smart, build the highest-scoring words in 3 minutes, bank what you don't spend, and top the daily leaderboard. New puzzle every midnight.">
 <meta name="google-site-verification" content="cDLqFGsThpNKUwG4-rsc7gkYL2KELHdpBqRMqZ2ukv8">
 <link rel="canonical" href="https://voweluable.com/">
 <meta property="og:title" content="Voweluable — the daily word game where vowels cost fake money">
-<meta property="og:description" content="A free daily word game with a twist: vowels cost play money. Buy them from a $10 budget, build your words, beat the 3-minute clock. New board every midnight, one champion crowned.">
+<meta property="og:description" content="A free daily word game with a twist: vowels cost play money. Buy them from a $10,000 budget, build your words, beat the 3-minute clock. New board every midnight, one champion crowned.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://voweluable.com/">
 <meta property="og:image" content="https://voweluable.com/social-share.png">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Voweluable — the daily word game where vowels cost fake money">
-<meta name="twitter:description" content="A free daily word game with a twist: vowels cost play money. Buy them from a $10 budget, build your words, beat the clock. New board every midnight.">
+<meta name="twitter:description" content="A free daily word game with a twist: vowels cost play money. Buy them from a $10,000 budget, build your words, beat the clock. New board every midnight.">
 <meta name="twitter:image" content="https://voweluable.com/social-share.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
@@ -34,7 +34,7 @@
   "name": "Voweluable",
   "alternateName": "Voweluable - the word game where vowels cost fake money",
   "url": "https://voweluable.com/",
-  "description": "Voweluable is a free daily word game with a twist: every vowel costs play money. You get 3 free letters and a $10 budget to buy vowels, then build the highest-scoring words you can in 3 minutes and bank what you don't spend. A new board every midnight, one champion crowned.",
+  "description": "Voweluable is a free daily word game with a twist: every vowel costs play money. You get 3 free letters and a $10,000 budget to buy vowels, then build the highest-scoring words you can in 3 minutes and bank what you don't spend. A new board every midnight, one champion crowned.",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Word Game",
   "genre": "Word game",
@@ -450,6 +450,8 @@
     box-shadow:0 0 0 1px #1a1200, 0 2px 4px rgba(0,0,0,0.5);
     white-space:nowrap;
   }
+  /* Seven tiles side by side leave little room for a tag like $2,500. */
+  @media (max-width: 559px){ .tile .cost{ padding:3px 2px; letter-spacing:-0.3px; } }
 
   .shop-panel{
     background:var(--ink-light);
@@ -1281,7 +1283,7 @@
 
   <div class="challenge-banner" id="challengeBanner" style="display:none;">
     <div id="challengeBannerText"></div>
-    <div class="challenge-how"><b>New here?</b> Buy vowels with $10 of fake money, then make as many words as you can in 3 minutes. No account needed.</div>
+    <div class="challenge-how"><b>New here?</b> Buy vowels with $10,000 of fake money, then make as many words as you can in 3 minutes. No account needed.</div>
     <button class="acct-btn" id="challengePlayBtn" style="width:100%; margin-top:10px;">⚔️ Play this board</button>
     <div class="shop-hint" id="challengeBannerNote" style="display:none; margin-top:8px;"></div>
     <button id="challengeListBtn" aria-expanded="false" aria-controls="challengeList" style="display:none; margin:8px auto 0; padding:6px 10px; background:none; border:0; color:var(--gold); font:inherit; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer;">See challenge scores</button>
@@ -1313,7 +1315,7 @@
 
 <div class="choice-panel" id="choicePanel">
     <h1 class="home-pitch">The daily word game where vowels cost fake money</h1>
-    <p class="home-pitch-sub">Spend $10 in Vowel Bucks on vowels, then make as many words as you can in 3 minutes.</p>
+    <p class="home-pitch-sub">Spend $10,000 in Vowel Bucks on vowels, then make as many words as you can in 3 minutes.</p>
     <button class="acct-btn play-btn" id="playOfficialBtn" style="width:100%; margin-bottom:10px;">🎮 Play today's game</button>
     <p class="new-here" id="newHereNote"><b>New here?</b> Try a practice game first. Today's game can only be played once.</p>
     <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Try a practice game</button>
@@ -1349,7 +1351,7 @@
   <div class="how-panel" id="howPanel">
     <h2>How to play</h2>
     <ol class="how-steps">
-      <li><b>Pick your letters.</b> You get 3 consonants and a free vowel. Spend $10 of fake money on more vowels, or take free consonants.</li>
+      <li><b>Pick your letters.</b> You get 3 consonants and a free vowel. Spend $10,000 of fake money on more vowels, or take free consonants.</li>
       <li><b>Make words.</b> You have 3 minutes. Longer words score more.</li>
       <li><b>Beat the leaderboard.</b> Everyone gets the same letters, with a new board every midnight.</li>
     </ol>
@@ -1425,16 +1427,16 @@
     <p><b>Your clock starts the moment you begin</b> — you have 3 minutes to build as many words as you can.</p>
     <p><b>Each letter can only be used once per word</b> — tap it, and it locks until you clear or submit that word, then it's free again for your next one.</p>
     <p><b>Check the tag at the top of the bill.</b> It always says "Official Game" or "Practice Game," so it's easy to tell which one you're in even at a glance.</p>
-    <p><b>Buy more, or play it safe:</b> you get $10 in Vowel Bucks (fake, in-game money only — never real currency) to spend on up to 3 more vowels. Skip any of them and get a free consonant instead — either way you land on 7 letters total.</p>
+    <p><b>Buy more, or play it safe:</b> you get $10,000 in Vowel Bucks (fake, in-game money only — never real currency) to spend on up to 3 more vowels. Skip any of them and get a free consonant instead — either way you land on 7 letters total.</p>
     <p><b>Exactly what each vowel costs</b> — priced by what they're actually worth (we measured, across the whole dictionary):</p>
     <ul class="vowel-price-list">
-      <li><b>E — $5.75</b> and <b>A — $4.75</b>: the blue-chips. Note the math: you can afford one of them, <b>never both</b>.</li>
-      <li><b>O — $2.50</b>, <b>I — $2.00</b>, <b>U — $1.50</b>: budget vowels. Sometimes the free consonant is the better deal — that's the game.</li>
+      <li><b>E — $5,750</b> and <b>A — $4,750</b>: the blue-chips. Note the math: you can afford one of them, <b>never both</b>.</li>
+      <li><b>O — $2,500</b>, <b>I — $2,000</b>, <b>U — $1,500</b>: budget vowels. Sometimes the free consonant is the better deal — that's the game.</li>
     </ul>
     <p class="shop-hint" style="margin-top:6px;">This pricing is officially known as <b>the Tater Rule</b> — adopted September 2026, after one player broke the all-time record four times in three weeks and the vowel market had to answer for it.</p>
     <p><b>Scoring:</b> word length pays off fast — 3 letters: 10 pts, 4 letters: 25 pts, 5 letters: 50 pts, 6 letters: 90 pts, 7 letters: 150 pts (the max, using every tile).</p>
-    <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3 left over = 5 pts, $4 = 13 pts, $5 or more = 25 pts (the cap — saving beyond $5 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
-    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $25, silver at $100, gold at $500</b>. You can also spend savings on extra avatars. Buying one never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
+    <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3,000 left over = 5 pts, $4,000 = 13 pts, $5,000 or more = 25 pts (the cap — saving beyond $5,000 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
+    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $25,000, silver at $100,000, gold at $500,000</b>. You can also spend savings on extra avatars. Buying one never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
     </details>
   </div>
@@ -1521,7 +1523,7 @@
 
   <div class="bank-row">
     <span>Vowel Bucks remaining</span>
-    <b id="bankDisplay">$10.00</b>
+    <b id="bankDisplay">$10,000</b>
   </div>
 
   <div class="bill-stage" id="coinStage">
@@ -1564,7 +1566,7 @@
 
   <div class="shop-panel" id="shopPanel">
     <div class="shop-callout" style="font-weight:700;">🎟️ Vowel Bucks are play money. They are free and never sold.</div>
-    <div class="shop-balance" id="shopBalance">Vowel Bucks to spend: $10.00</div>
+    <div class="shop-balance" id="shopBalance">Vowel Bucks to spend: $10,000</div>
     <h2 id="shopHeading">Your auto vowel is locked in — ...</h2>
     <div class="shop-callout">👆 Tap below to spend Vowel Bucks on a vowel, or skip it for a free consonant instead.</div>
     <div class="shop-options" id="shopOptions"></div>
@@ -1788,7 +1790,10 @@
   function spendable(){
     return Math.max(0, account.savings - [...shop.paid.values()].reduce((sum, price) => sum + price, 0));
   }
-  function money(n){ return '$' + (Number.isInteger(n) ? n : n.toFixed(2)); }
+  // Play money is stored in thousands everywhere (code, database, vowel costs):
+  // 10 is shown as $10,000. Always show an amount through money(), and never
+  // store or send the large number.
+  function money(n){ return '$' + Math.round(Number(n) * 1000).toLocaleString('en-US'); }
   function avatarName(key){ return key === 'ceo' ? 'CEO' : key[0].toUpperCase() + key.slice(1); }
   function pickHtml(key, mine, price){
     const short = price && price > spendable();
@@ -1826,9 +1831,9 @@
     if (account !== me) return;
     const mine = avatarOf.get(me.id);
     const next = SAVINGS_REWARDS.filter(r => r.at > me.savings).pop();
-    document.getElementById('saverGoal').textContent = '🏦 Savings bank: $' + me.savings.toFixed(2) +
-      (shop && shop.id === me.id ? ' · To spend: $' + spendable().toFixed(2) : '') +
-      (next ? '. Next: a ' + next.frame + ' frame at $' + next.at + '.' : '. You have the top frame!');
+    document.getElementById('saverGoal').textContent = '🏦 Savings bank: ' + money(me.savings) +
+      (shop && shop.id === me.id ? ' · To spend: ' + money(spendable()) : '') +
+      (next ? '. Next: a ' + next.frame + ' frame at ' + money(next.at) + '.' : '. You have the top frame!');
     document.getElementById('avatarToggle').innerHTML = framedAvatarHtml(me.id, me.name) +
       (mine ? 'Change your avatar' : 'Pick an avatar');
     document.getElementById('avatarGrid').innerHTML = avatarGridHtml(mine);
@@ -2607,7 +2612,7 @@
     guestLine.style.display = !account && waiting && !waiting.status ? 'block' : 'none';
     const savLine = document.getElementById('lockedSavingsLine');
     if (account && account.savings > 0){
-      savLine.querySelector('b').textContent = '$' + account.savings.toFixed(2);
+      savLine.querySelector('b').textContent = money(account.savings);
       savLine.style.display = 'block';
     } else {
       savLine.style.display = 'none';
@@ -2963,7 +2968,7 @@
   const EASY_CONSONANTS = ['L','N','S','T','R','D','G','B','C','M','P'];
   const HARD_CONSONANTS = ['F','H','V','W','Y','K','J','X','Q','Z'];
   const VOWELS = ['A','E','I','O','U'];
-  const VOWEL_COSTS = { A: 4.75, E: 5.75, I: 2.00, O: 2.50, U: 1.50 };  // v14: study-calibrated; E+A > $10 by design
+  const VOWEL_COSTS = { A: 4.75, E: 5.75, I: 2.00, O: 2.50, U: 1.50 };  // in thousands, see money(); study-calibrated; E+A > 10 by design
   // Pricing era stamp. BUMP whenever VOWEL_COSTS changes. Written on every
   // score submission so the leaderboard can exclude scores played on a stale,
   // outdated client running old pricing. 2 = "Tater Rule" flat pricing.
@@ -3053,12 +3058,12 @@
   function renderShop(){
     document.getElementById('startRoundBtn').disabled = false;
     const remaining = BUDGET - moneySpent();
-    document.getElementById('bankDisplay').textContent = '$' + remaining.toFixed(2);
-    let balanceText = 'Vowel Bucks to spend: $' + remaining.toFixed(2);
+    document.getElementById('bankDisplay').textContent = money(remaining);
+    let balanceText = 'Vowel Bucks to spend: ' + money(remaining);
     document.getElementById('shopBalance').textContent = balanceText;
     document.getElementById('shopHeading').textContent =
       'Your auto vowel is locked in — ' + AUTO_VOWEL.letter +
-      ' (a $' + AUTO_VOWEL.cost.toFixed(2).replace('.00','') + ' value, free)';
+      ' (a ' + money(AUTO_VOWEL.cost) + ' value, free)';
     const wrap = document.getElementById('shopOptions');
     wrap.innerHTML = '';
     OPTIONAL_SLOTS.forEach((slot, i) => {
@@ -3067,7 +3072,7 @@
       const row = document.createElement('div');
       row.className = 'shop-option' + (isBought ? ' bought' : '') + (canAfford ? '' : ' disabled');
       row.innerHTML =
-        '<span class="opt-label">' + slot.vowel + ' — $' + slot.cost.toFixed(2) +
+        '<span class="opt-label">' + slot.vowel + ' — ' + money(slot.cost) +
         ' <span style="color:var(--muted);">(or free ' + slot.freeConsonant + ')</span></span>' +
         '<span class="opt-toggle">' + (isBought ? 'BOUGHT ✓' : 'BUY') + '</span>';
       if (canAfford){
@@ -3087,7 +3092,7 @@
       if (item.cls === 'vowel-auto'){
         badge = '<span class="cost">AUTO</span>';
       } else if (item.cls === 'vowel-bought'){
-        badge = '<span class="cost">$' + item.cost.toFixed(2).replace('.00','') + '</span>';
+        badge = '<span class="cost">' + money(item.cost) + '</span>';
       }
       el.innerHTML = item.letter + badge;
       el.dataset.baseClass = item.cls;
@@ -3135,7 +3140,7 @@
     currentRoundTiles = finalLetters;
     renderTiles(finalLetters);
 
-    document.getElementById('bankDisplay').textContent = '$' + (BUDGET - moneySpent()).toFixed(2);
+    document.getElementById('bankDisplay').textContent = money(BUDGET - moneySpent());
     document.getElementById('shopPanel').style.display = 'none';
     document.getElementById('buildRow').style.display = 'flex';
     document.getElementById('spinBtn').style.display = 'flex';
@@ -3658,7 +3663,7 @@
         const streak = me.current_streak || 0;
         rowHtml = '<td class="lb-rank">' + rank + '</td><td>' + renderName(account.name) +
           ' (you)</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') +
-          '</td><td class="lb-score">$' + Number(me.savings).toFixed(2) + '</td>';
+          '</td><td class="lb-score">' + money(me.savings) + '</td>';
       }
       if (!rowHtml) return;
       tbody.insertAdjacentHTML('beforeend',
@@ -3729,8 +3734,8 @@
         const isMe = account && row.user_id === account.id;
         const streak = row.current_streak || 0;
         return '<tr data-uid="' + escHtml(row.user_id) + '"' + (isMe ? ' class="me"' : '') + '><td class="lb-rank">' + (i + 1) + '</td><td>' +
-          renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">$' +
-          Number(row.savings).toFixed(2) + '</td></tr>';
+          renderName(row.name) + supporterCaption(row.name) + '</td><td class="lb-streak">' + (streak > 0 ? '🔥 ' + streak : '—') + '</td><td class="lb-score">' +
+          money(row.savings) + '</td></tr>';
       }).join('');
       if (account && !data.some(r => r.user_id === account.id)){
         await appendMyRankRow(tbody, 'savers', hn);
@@ -3917,8 +3922,8 @@
       resultText.textContent = 'You placed #' + rank + ' today — ' + savedScore.toFixed(0) +
         ' pts (' + wordPoints + ' word pts + ' + bonusPoints + ' bonus)';
       if (typeof savingsDeposited === 'number' && savingsDeposited > 0){
-        resultText.textContent += ' — and $' + savingsDeposited.toFixed(2) +
-          ' went into your savings bank 🏦 (total: $' + (account.savings || 0).toFixed(2) + ')';
+        resultText.textContent += ' — and ' + money(savingsDeposited) +
+          ' went into your savings bank 🏦 (total: ' + money(account.savings || 0) + ')';
         const reward = savingsReward(account.savings);
         if (reward && reward !== savingsReward(account.savings - savingsDeposited)){
           resultText.textContent += '. You earned a ' + reward.frame + ' frame for your avatar!';
@@ -4377,7 +4382,7 @@
       const bonus = cashBonusPoints(remaining);
       total += bonus;
       if (bonus > 0){
-        bonusEl.textContent = '+' + bonus + ' bonus pts from $' + remaining.toFixed(2) + ' Vowel Bucks remaining';
+        bonusEl.textContent = '+' + bonus + ' bonus pts from ' + money(remaining) + ' Vowel Bucks remaining';
         bonusEl.style.display = 'block';
       } else {
         bonusEl.style.display = 'none';

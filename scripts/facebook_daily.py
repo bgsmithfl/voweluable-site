@@ -17,7 +17,7 @@ import base64, datetime, io, json, os, re, subprocess, sys, tempfile, uuid
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import derive_board, display_game_number
+from common import derive_board, display_game_number, play_money
 from facebook_post import PostError, call, get_page
 from facebook_reel import tag_api
 
@@ -49,7 +49,7 @@ h1 b{color:#ffd21f;font-weight:800}
 .foot{position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(#ffd94a,#efa90f);color:#0a0a0a;font-weight:800;font-size:46px;display:flex;align-items:center;justify-content:center}
 </style><div class=bg></div><div class=logo></div>
 <div class=day>TODAY’S CHALLENGE · #@NUM@ · @DATE@</div>
-<h1>You have <b>$10.</b><br>Which do you buy?</h1>
+<h1>You have <b>$10,000.</b><br>Which do you buy?</h1>
 <div class=board>
 <div class=row><div class="t o">?</div><div class="t o">?</div><div class="t o">?</div><div class="t f">@FREE@</div></div>
 <div class=lab>3 mystery consonants, and @AN@ @FREE@ for free</div>
@@ -91,10 +91,10 @@ def check_prices(board):
 def make_caption(day, board):
     hn = int(day.strftime("%Y%m%d"))
     n = day.toordinal()
-    shop = ", ".join(f"{v} for ${p:.2f}" for (v, _), p in zip(board["slots"], board["prices"]))
+    shop = ", ".join(f"{v} for {play_money(p)}" for (v, _), p in zip(board["slots"], board["prices"]))
     lines = CAN_BUY_ALL if sum(board["prices"]) <= 10 else CANT_BUY_ALL
     return (f"💰 Voweluable daily challenge #{display_game_number(hn)}\n\n"
-            f"You have $10 in play money and a free {board['auto']}. "
+            f"You have $10,000 in play money and a free {board['auto']}. "
             f"Today's shop: {shop}. {lines[n % len(lines)]}\n\n"
             f"{ASKS[n % len(ASKS)]} Free, no account needed, new letters at midnight: {LINK}\n\n"
             "#wordgame #wordpuzzle #dailypuzzle")
@@ -106,7 +106,7 @@ def make_picture(day, board):
         raise PostError("The Inter font is missing, so the picture would look wrong.")
     with open("banner.png", "rb") as f:
         logo = "data:image/png;base64," + base64.b64encode(f.read()).decode()
-    shop = "".join(f'<div class="t g">{v}<i>${p:.2f}</i></div>'
+    shop = "".join(f'<div class="t g">{v}<i>{play_money(p)}</i></div>'
                    for (v, _), p in zip(board["slots"], board["prices"]))
     html = PAGE
     for key, value in {"NUM": display_game_number(int(day.strftime("%Y%m%d"))),

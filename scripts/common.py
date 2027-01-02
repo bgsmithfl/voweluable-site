@@ -16,6 +16,10 @@ TATER_RULE_HN = 20260915
 OLD_COSTS = {'A':2.75,'E':3.50,'I':1.75,'O':2.75,'U':2.00}
 NEW_COSTS = {'A':4.75,'E':5.75,'I':2.00,'O':2.50,'U':1.50}
 
+# Play money is stored in thousands: 10 is shown as $10,000 (money() in index.html).
+def play_money(amount):
+    return f"${round(amount * 1000):,}"
+
 def slot_prices(hn, vowel_order):
     """Price for each purchasable slot (index 0-2), era-aware."""
     if hn >= TATER_RULE_HN:
