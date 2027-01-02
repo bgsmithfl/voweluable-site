@@ -749,10 +749,23 @@
   .lb-collapsed .lb-table td{ padding-top:3px; padding-bottom:3px; }
   .leaderboard-panel.lb-collapsed{ padding-top:12px; padding-bottom:8px; }
   .leaderboard-panel.lb-collapsed h2{ margin-bottom:6px; }
-  /* Signed out: the score to beat on top, and the lists under the play buttons (placeBoard). */
-  #visitorTop{ padding:12px 14px; text-align:center; text-wrap:balance; }
+  /* Signed out: one card holds the score to beat, records, Top Savers and the week's champions. */
+  #visitorTop{ padding:14px; }
+  #visitorTop .lb-target, #visitorTop > .lb-prize{ text-align:center; text-wrap:balance; }
   #visitorTop .lb-target{ margin:0; }
-  #visitorTop .lb-prize{ margin:4px 0 0; }
+  #visitorTop .lb-prize{ margin:4px 0 12px; }
+  #visitorTop .top-scores{ gap:0; margin:0; padding:10px 0; border:solid rgba(245,239,224,0.14); border-width:1px 0; }
+  #visitorTop .champ-banner, #visitorTop .alltime-best{ padding:0 2px; border:0; border-radius:0; background:none; box-shadow:none; }
+  #visitorTop #lbPanel{ margin:0; padding:12px 0 0; border:0; border-radius:0; background:none; box-shadow:none; }
+  #visitorTop .weekly-champs{ margin:8px 0 0; padding:0; border:0; background:none; box-shadow:none; }
+  #visitorTop .weekly-champs summary{ padding:4px 0; font:inherit; font-size:14px; font-weight:700; letter-spacing:0; text-transform:none; cursor:pointer; }
+  body:not(.signed-out) .weekly-champs summary{ list-style:none; pointer-events:none; }
+  body:not(.signed-out) .weekly-champs summary::-webkit-details-marker{ display:none; }
+  .spread-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 22px; margin:14px 0 0; }
+  .spread-links a{ color:var(--gold); font-weight:700; }
+  #spreadPanel #homeChallengeBtn{ margin:0 0 10px !important; }
+  #spreadPanel #homeChallengeNote{ margin:0 0 10px; }
+  .signed-out .acct-panel.acct-folded{ display:none; }
   body:not(.signed-out) #visitorTop{ display:none; }
   .signed-out #lbPanel:not(.lb-collapsed) h2{ display:none; }   /* the tabs name the list */
   .lb-score{ white-space:nowrap; }
@@ -1363,48 +1376,12 @@
     </div>
   </div>
 
-  <!-- Visitors only. placeBoard moves these lines into the leaderboard for players. -->
-  <div class="leaderboard-panel" id="visitorTop">
-    <p class="lb-target" id="lbTarget" style="display:none;"></p>
-    <!-- The amount is set in sql/champion_bonus.sql. -->
-    <p class="lb-prize">🏆 Today's winner gets <b>$5,000 in Vowel Bucks</b> added to their savings.</p>
-  </div>
-  <div class="leaderboard-panel lb-collapsed" id="lbPanel">
-    <h2 id="lbHeading">Top Savers</h2>
-    <div class="lb-tabs">
-      <button class="lb-tab active" id="lbTabScores">Today's Scores</button>
-      <button class="lb-tab" id="lbTabStreaks">Longest Streaks</button>
-      <button class="lb-tab" id="lbTabSavers">Top Savers</button>
-    </div>
-    <p class="estate-tip" id="estateTip" style="display:none;">Tap <svg aria-hidden="true"><use href="#estateIcon"></use></svg> to see what a player owns.</p>
-    <table class="lb-table">
-      <thead><tr><th>#</th><th>Player</th><th>Streak</th><th id="lbHeadScore">Score</th></tr></thead>
-      <tbody id="lbTableBody">
-        <tr><td colspan="4" class="shop-hint">Loading…</td></tr>
-      </tbody>
-    </table>
-    <button type="button" class="link-btn lb-more" id="lbMoreBtn">See all scores, streaks and savers</button>
-  </div>
-
-  <div class="top-scores">
-    <div class="champ-banner">
-      <span>🏆 Yesterday's Champion</span>
-      <b id="champBannerText">Loading…</b>
-    </div>
-    <div class="alltime-best" id="alltimeBest">
-      <span>🏅 All Time Best Score</span>
-      <b id="alltimeBestText">Loading…</b>
-    </div>
-  </div>
-
 <div class="choice-panel" id="choicePanel">
     <h1 class="home-pitch">The daily word game where vowels cost fake money</h1>
     <p class="home-pitch-sub">Spend $10,000 in Vowel Bucks on vowels, then make as many words as you can in 3 minutes.</p>
     <button class="acct-btn play-btn" id="playOfficialBtn" style="width:100%; margin-bottom:10px;">🎮 Play today's game</button>
     <p class="new-here" id="newHereNote"><b>New here?</b> Try a practice game first. Today's game can only be played once.</p>
     <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Try a practice game</button>
-    <button class="acct-btn ghost" id="homeChallengeBtn" style="width:100%; margin-top:10px;">⚔️ Challenge a friend</button>
-    <div class="shop-hint" id="homeChallengeNote" style="display:none; margin-top:8px;"></div>
     <div class="acct-error" id="playLockNote" style="display:none; margin-top:8px;"></div>
     <p class="shop-hint" style="margin-top:12px; margin-bottom:0;">Free, and no account needed. <span id="signInPrompt">Already have one? <button type="button" class="link-btn" id="signInLink">Sign in</button></span></p>
   </div>
@@ -1421,27 +1398,41 @@
     <button class="acct-btn" id="lockedShareResultBtn" style="width:100%; margin-top:8px;">📋 Share your result</button>
   </div>
 
-  <!-- Signed-out visitors only. Savings need an account and an official game. -->
-  <div class="save-card" id="saveCard">
-    <h2>Save your Vowel Bucks. Build your Estate.</h2>
-    <p>With a free account, any Vowel Bucks left over from the daily game go into your savings account. Use them to choose a profession and build your Estate.</p>
-    <div class="save-pics">
-      <img src="/estate/car.webp" width="640" height="512" loading="lazy" alt="Red sports car">
-      <img src="/estate/yacht.webp" width="640" height="512" loading="lazy" alt="Yacht">
-      <img src="/estate/mansion.webp" width="640" height="512" loading="lazy" alt="Mansion">
+  <!-- Visitors get every score in this one card. Players get the parts as separate boxes: see placeSections. -->
+  <div class="leaderboard-panel" id="visitorTop">
+    <p class="lb-target" id="lbTarget" style="display:none;"></p>
+    <!-- The amount is set in sql/champion_bonus.sql. -->
+    <p class="lb-prize">🏆 Today's winner gets <b>$5,000 in Vowel Bucks</b> added to their savings.</p>
+    <div class="top-scores" id="topScores">
+      <div class="champ-banner">
+        <span>🏆 Yesterday's Champion</span>
+        <b id="champBannerText">Loading…</b>
+      </div>
+      <div class="alltime-best" id="alltimeBest">
+        <span>🏅 All Time Best Score</span>
+        <b id="alltimeBestText">Loading…</b>
+      </div>
     </div>
-    <button type="button" class="acct-btn" id="saveSignUpBtn">Create a free account</button>
-  </div>
-
-  <!-- Hidden for players who already have the guide or badge: see renderGuideCard. -->
-  <div class="founding-card guide-card" id="guideCard" style="display:none;">
-    <img src="winning-guide-cover.webp" width="264" height="342" alt="Cover of The Winning Guide">
-    <div>
-      <h2>The Winning Guide</h2>
-      <p class="founding-sub"><strong>Want a higher score?</strong> Learn which vowels to buy and where the big words hide. An 11-page PDF.</p>
-      <a class="founding-btn" id="guideBtn" href="#" target="_blank" rel="noopener">Get the guide — $4.99</a>
-      <div class="founding-note" id="guideGuestNote">No account yet? At checkout, type the player name you plan to use.</div>
+    <div class="leaderboard-panel lb-collapsed" id="lbPanel">
+      <h2 id="lbHeading">Top Savers</h2>
+      <div class="lb-tabs">
+        <button class="lb-tab active" id="lbTabScores">Today's Scores</button>
+        <button class="lb-tab" id="lbTabStreaks">Longest Streaks</button>
+        <button class="lb-tab" id="lbTabSavers">Top Savers</button>
+      </div>
+      <p class="estate-tip" id="estateTip" style="display:none;">Tap <svg aria-hidden="true"><use href="#estateIcon"></use></svg> to see what a player owns.</p>
+      <table class="lb-table">
+        <thead><tr><th>#</th><th>Player</th><th>Streak</th><th id="lbHeadScore">Score</th></tr></thead>
+        <tbody id="lbTableBody">
+          <tr><td colspan="4" class="shop-hint">Loading…</td></tr>
+        </tbody>
+      </table>
+      <button type="button" class="link-btn lb-more" id="lbMoreBtn">See all scores, streaks and savers</button>
     </div>
+    <details class="weekly-champs" id="weeklyChamps" style="display:none;">
+      <summary class="weekly-champs-heading">This week's champions</summary>
+      <div id="weeklyChampsList"></div>
+    </details>
   </div>
 
   <div class="how-panel" id="howPanel">
@@ -1451,6 +1442,8 @@
       <li><b>Make words.</b> You have 3 minutes. Longer words score more.</li>
       <li><b>Beat the leaderboard.</b> Everyone gets the same letters, with a new board every midnight.</li>
     </ol>
+    <details class="intro" id="introBox">
+      <summary>See the board and full rules</summary>
   <div class="board-preview">
     <h2 class="sr-only">How the board works</h2>
     <img class="board-tutorial-img" src="board-tutorial.webp" width="1672" height="941" loading="lazy" alt="How the Voweluable board works: orange tiles are consonants, the cream dashed tile is your free auto vowel with an AUTO tag, and green tiles are purchased vowels with a price tag. Come back tomorrow to keep your streak alive.">
@@ -1515,8 +1508,6 @@
     </div>
     <p style="display:none; text-align:center; color:var(--orange); font-weight:700; font-size:13px; margin-top:14px;">Come back tomorrow to keep your streak alive 🔥</p>
   </div>
-    <details class="intro" id="introBox">
-      <summary>Full rules, prices and scoring</summary>
     <p style="color:var(--orange); font-weight:700;">Play daily. Build your streak. Every missed day resets it to zero.</p>
     <p><b>Voweluable is 100% free to play.</b> There's no cost to play and nothing in the game costs real money. The only thing for sale is The Winning Guide, an optional strategy PDF that comes with a gold supporter badge. It never changes your letters, prices or scoring. "Vowel Bucks" are a made-up, play-money budget used only to keep score — they have no cash value and can never be bought, sold, or redeemed for anything real.</p>
     <p><b>Today's letters:</b> everyone gets the exact same 3 consonants plus 1 auto-selected vowel today. Same letters, same order — the only thing that changes is what you build from them.</p>
@@ -1537,16 +1528,32 @@
     </details>
   </div>
 
-  <div class="weekly-champs" id="weeklyChamps" style="display:none;">
-    <div class="weekly-champs-heading">This Week's Champions</div>
-    <div id="weeklyChampsList"></div>
+  <!-- Hidden for players who already have the guide or badge: see renderGuideCard. -->
+  <div class="founding-card guide-card" id="guideCard" style="display:none;">
+    <img src="winning-guide-cover.webp" width="264" height="342" alt="Cover of The Winning Guide">
+    <div>
+      <h2>The Winning Guide</h2>
+      <p class="founding-sub"><strong>Want a higher score?</strong> Learn which vowels to buy and where the big words hide. An 11-page PDF.</p>
+      <a class="founding-btn" id="guideBtn" href="#" target="_blank" rel="noopener">Get the guide — $4.99</a>
+      <div class="founding-note" id="guideGuestNote">No account yet? At checkout, type the player name you plan to use.</div>
+    </div>
   </div>
 
-  
+  <!-- Signed-out visitors only. Savings need an account and an official game. -->
+  <div class="save-card" id="saveCard">
+    <h2>Save your Vowel Bucks. Build your Estate.</h2>
+    <p>With a free account, the Vowel Bucks you don't spend go into savings. Use them to choose a profession and buy things like these.</p>
+    <div class="save-pics">
+      <img src="/estate/car.webp" width="640" height="512" loading="lazy" alt="Red sports car">
+      <img src="/estate/yacht.webp" width="640" height="512" loading="lazy" alt="Yacht">
+      <img src="/estate/mansion.webp" width="640" height="512" loading="lazy" alt="Mansion">
+    </div>
+    <button type="button" class="acct-btn" id="saveSignUpBtn">Create a free account</button>
+  </div>
 
   <!-- Moves up under the play buttons while a sign-in needs attention: see placeAccountPanel. -->
   <div id="acctHome"></div>
-<div class="acct-panel" id="acctPanel">
+<div class="acct-panel acct-folded" id="acctPanel">
     <h2 id="acctHeading">Join the leaderboard</h2>
     <p class="shop-hint" id="acctHint" style="margin-top:4px;">You can <b>play today's game without an account</b>. Sign in to save your scores, build a streak and start your own Estate.</p>
     <div id="acctStepSignup">
@@ -1580,9 +1587,10 @@
 
   <div class="choice-panel" id="spreadPanel">
     <h2>Enjoying Voweluable?</h2>
-    <button class="acct-btn ghost" id="shareFacebookBtn" style="width:100%;">📣 Share on Facebook — invite your friends!</button>
-    <a href="https://www.facebook.com/share/1E9r2yNthm/?mibextid=wwXIfr" target="_blank" rel="noopener" class="acct-btn ghost" style="width:100%; display:block; box-sizing:border-box; text-align:center; text-decoration:none; margin-top:10px;">👍 Like us on Facebook</a>
-    <p class="shop-hint" style="margin-top:12px; margin-bottom:0; text-align:center;"><a href="https://votekicker.com/projects/voweluable" target="_blank" rel="noopener" style="color:var(--gold); font-weight:bold;">⭐ Vote for us on Votekicker</a></p>
+    <button class="acct-btn ghost" id="homeChallengeBtn" style="width:100%; margin-top:10px;">⚔️ Challenge a friend</button>
+    <div class="shop-hint" id="homeChallengeNote" style="display:none; "></div>
+    <button class="acct-btn ghost" id="shareFacebookBtn" style="width:100%;">📣 Share on Facebook</button>
+    <p class="shop-hint spread-links"><a href="https://www.facebook.com/share/1E9r2yNthm/?mibextid=wwXIfr" target="_blank" rel="noopener">👍 Like us on Facebook</a> <a href="https://votekicker.com/projects/voweluable" target="_blank" rel="noopener">⭐ Vote on Votekicker</a></p>
   </div>
 
   <div id="gameArea" style="display:none;">
@@ -2158,39 +2166,47 @@
     el.style.display = 'block';
   }
 
-  // The sign-in box normally sits below the leaderboard. It moves up under the
-  // play buttons while a guest score is waiting or a new player needs a name.
+  // The sign-in box stays folded until someone asks for it. It opens by itself
+  // under the play buttons while a guest score is waiting or a new player needs a name.
   function placeAccountPanel(){
     const waiting = guestResultToday();
     const urgent = !account && (pendingAuthUser || (waiting && !waiting.status));
     const spot = document.getElementById(urgent ? 'lockedPanel' : 'acctHome');
     const panel = document.getElementById('acctPanel');
     if (spot.nextElementSibling !== panel) spot.after(panel);
+    if (urgent) panel.classList.remove('acct-folded');
   }
   ['signInLink', 'saveSignUpBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => {
-    document.getElementById('acctPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const panel = document.getElementById('acctPanel');
+    panel.classList.remove('acct-folded');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     const box = document.getElementById(pendingAuthUser ? 'acctNeedsNameInput' : 'acctName');
     box.focus({ preventScroll: true });
   }));
 
-  // Visitors see the lists under the play buttons, so Play stays on a phone's
-  // first screen. Players see them at the top.
-  function placeBoard(){
-    const top = document.getElementById('visitorTop');
-    const board = document.getElementById('lbPanel');
-    const lines = [document.getElementById('lbTarget'), top.querySelector('.lb-prize') || board.querySelector('.lb-prize')];
-    if (account){
-      document.getElementById('lbHeading').after(...lines);
-      if (top.nextElementSibling !== board) top.after(board);
-    } else {
-      top.append(...lines);
-      const card = document.getElementById('saveCard');
-      if (card.previousElementSibling !== board) card.before(board);
-    }
+  // Visitors: what the game is and Play first, then one card with every score.
+  // Players: today's board first, then the records and the play buttons.
+  const VISITOR_ORDER = ['choicePanel', 'lockedPanel', 'visitorTop', 'howPanel', 'guideCard', 'saveCard', 'acctHome', 'spreadPanel'];
+  const PLAYER_ORDER = ['lbPanel', 'topScores', 'choicePanel', 'lockedPanel', 'guideCard', 'howPanel', 'weeklyChamps', 'acctHome', 'spreadPanel'];
+  let sectionsFor = 'visitor';   // the order in the page's HTML
+  function placeSections(){
+    const el = id => document.getElementById(id);
+    const who = account ? 'player' : 'visitor';
+    if (who === sectionsFor) return;
+    sectionsFor = who;
+    const lines = [el('lbTarget'), document.querySelector('.lb-prize')];
+    if (account) el('lbHeading').after(...lines);
+    else el('visitorTop').append(...lines, el('topScores'), el('lbPanel'), el('weeklyChamps'));
+    (account ? PLAYER_ORDER : VISITOR_ORDER).forEach(id => el('gameArea').before(el(id)));
+    el('weeklyChamps').open = !!account;
+    const challenge = [el('homeChallengeBtn'), el('homeChallengeNote')];
+    if (account) el('playPracticeBtn').after(...challenge);
+    else el('shareFacebookBtn').before(...challenge);
+    if (window.placeChallengeBanner) window.placeChallengeBanner();
   }
 
   function renderAccountUI(){
-    placeBoard();
+    placeSections();
     placeAccountPanel();
     renderGuideCard();
     document.body.classList.toggle('signed-out', !account);
@@ -2870,7 +2886,7 @@
   function exitGame(){
     resetSessionState();
     if (window.vbCheckForUpdate) window.vbCheckForUpdate();
-    const lb = document.getElementById(account ? 'lbPanel' : 'visitorTop');
+    const lb = document.getElementById(account ? 'lbPanel' : 'choicePanel');
     if (lb && lb.scrollIntoView) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   // Turning the phone mid-round only changes the layout; the clock, letters and
@@ -3335,6 +3351,7 @@
     try { if (localStorage.getItem('vb_link_played_' + activeChallenge.hn) !== '1') return; } catch(e){ return; }
     document.getElementById('howPanel').before(document.getElementById('challengeBanner'));
   }
+  window.placeChallengeBanner = placeChallengeBanner;   // placeSections lives in another scope
 
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
