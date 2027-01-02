@@ -63,7 +63,7 @@ Reel is handed to Facebook, which publishes it at that time.
 
 ## Facebook daily challenge
 `.github/workflows/daily-challenge.yml` runs `scripts/facebook_daily.py` each day. It makes
-the "You have $10. Which do you buy?" picture from that day's real free vowel and vowel prices,
+the "You have $10,000. Which do you buy?" picture from that day's real free vowel and vowel prices,
 and hands it to Facebook a day ahead. Facebook publishes it at 7 PM Eastern.
 - To stop one day's post, delete it in Meta Business Suite (Planner). It won't be sent again.
 - To stop all of them: Actions → "Facebook daily challenge" → "..." → Disable workflow.
