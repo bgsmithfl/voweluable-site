@@ -12,9 +12,9 @@ who typed the words, because the game runs in the player's browser.
 import os, sys, datetime, urllib.error
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import PTS, TATER_RULE_HN, derive_board, hn_to_date, load_dictionary, sb_get
+from common import PTS, TATER_RULE_HN, derive_board, hn_to_date, load_dictionary, play_money, sb_get
 
-BUDGET = 10
+BUDGET = 10      # thousands, like every stored amount
 MAX_WORDS = 90   # 180-second round: more than this is under 2 seconds a word
 FIELDS = ("hand_number,name,combined_score,word_points,cash_bonus_points,"
           "leftover_cash,words_found,tile_emojis,rules_version,created_at")
@@ -72,7 +72,7 @@ def audit(row, dictionary):
     matching = [b for b in builds(derive_board(hn))
                 if abs(b[1] - leftover) < 0.005 and row.get("tile_emojis") in (None, "", b[2])]
     if not matching:
-        problems.append(f"the tiles and ${leftover:.2f} left over don't match any allowed purchase")
+        problems.append(f"the tiles and {play_money(leftover)} left over don't match any allowed purchase")
     else:
         misfits = min(([w for w in words if not set(w) <= b[0]] for b in matching), key=len)
         if misfits:
