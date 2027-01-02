@@ -7,7 +7,8 @@
 -- so 25 shows on the site as $25,000.
 begin;
 
--- Avatars and the Estate spend the same savings, so buy_avatar must count both.
+-- Avatars and the Estate spend the same savings. savings_spent in the avatar SQL
+-- adds up both (it counts estate_purchases once that exists), and buy_avatar uses it.
 do $$ begin
   if position('savings_spent' in pg_get_functiondef('public.buy_avatar(text, numeric)'::regprocedure)) = 0 then
     raise exception 'Run the new avatar SQL first: buy_avatar does not use savings_spent yet';
@@ -45,18 +46,7 @@ drop policy if exists "estates: players can see" on public.estate_purchases;
 create policy "estates: players can see" on public.estate_purchases
   for select to authenticated using (true);
 
--- 3) Everything a player has spent, on avatars and the Estate together.
-create or replace function public.savings_spent(p_user uuid)
-returns numeric
-language sql stable security definer
-set search_path = ''
-as $$
-  select coalesce((select sum(price) from public.avatar_purchases where user_id = p_user), 0)
-       + coalesce((select sum(price) from public.estate_purchases where user_id = p_user), 0);
-$$;
-revoke all on function public.savings_spent(uuid) from public, anon, authenticated;
-
--- A player's own total, so only they can see what they have left.
+-- 3) A player's own total, so only they can see what they have left.
 create or replace function public.my_savings_spent()
 returns numeric
 language sql stable security definer

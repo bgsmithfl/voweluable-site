@@ -1078,8 +1078,6 @@
   .avatar{width:28px; height:28px; flex:none; display:block;}
   .avatar-initial{border-radius:50%; display:flex; align-items:center; justify-content:center; box-sizing:border-box; background:#2a3852; border:1px solid rgba(245,239,224,0.25); color:var(--cream); font-size:13px; font-weight:700;}
   .avatar-framed{position:relative; display:flex; align-items:center; justify-content:center; width:36px; height:36px; flex:none;}
-  .avatar-framed .avatar{position:relative; z-index:1;}   /* ears and horns go over the frame */
-  .avatar-pic{overflow:visible;}
   .avatar-frame{position:absolute; inset:0; width:100%; height:100%;}
   .saver-badge{display:block; width:fit-content; margin-top:3px; padding:1px 7px; border:1px solid #3fd08a; border-radius:99px; background:#0f3d2b; color:#7df0b8; font-size:11px; font-weight:700; white-space:nowrap;}
   .saver-goal{margin:6px 0 0; text-align:left; font-size:13px; color:var(--muted);}
@@ -1483,7 +1481,7 @@
     <p class="shop-hint" style="margin-top:6px;">This pricing is officially known as <b>the Tater Rule</b> — adopted September 2026, after one player broke the all-time record four times in three weeks and the vowel market had to answer for it.</p>
     <p><b>Scoring:</b> word length pays off fast — 3 letters: 10 pts, 4 letters: 25 pts, 5 letters: 50 pts, 6 letters: 90 pts, 7 letters: 150 pts (the max, using every tile).</p>
     <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3,000 left over = 5 pts, $4,000 = 13 pts, $5,000 or more = 25 pts (the cap — saving beyond $5,000 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
-    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $25,000, silver at $100,000, gold at $500,000</b>. You can also spend savings on extra avatars. Buying one never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
+    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your avatar: <b>bronze at $25,000, silver at $100,000, gold at $500,000</b>. You can also spend savings on extra avatars, and on luxury items for <b>your Estate</b>, from a gold watch to a private island. Tap a name on the leaderboard to see what that player owns. Buying never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
     </details>
   </div>
@@ -1752,17 +1750,16 @@
   }
   /* Player avatars: a ready-made picture beside each name on the leaderboard.
      Names here match /avatars/ and sql/avatar_shop.sql. */
-  const AVATARS = ['fox','owl','cat','frog'];   // free
+  const AVATARS = ['teacher','chef','farmer','barber'];   // free
   // Bought with savings. Prices come from the database (sql/avatar_shop.sql);
   // until that has been run, the shop stays hidden.
-  const SHOP_AVATARS = ['panda','penguin','bunny','tiger','koala','raccoon','hedgehog','shark','lion','octopus','dinosaur','wolf','dragon','unicorn','bigfoot','snowman'];
+  const SHOP_AVATARS = ['builder','mechanic','artist','musician','coder','reporter','detective','scientist','doctor','lawyer','dentist','pilot','judge','banker','astronaut','ceo'];
   let shop = null;      // the signed-in player's shop: { id, prices, paid } (Maps of avatar -> price)
   let buying = '';      // the shop avatar they tapped
   const avatarOf = new Map();   // user id -> avatar name, or '' when none picked
   function avatarHtml(key, name){
-    // The circle is 1/1.14 of the picture, so ears and horns can stick out.
     return AVATARS.includes(key) || SHOP_AVATARS.includes(key)
-      ? '<svg class="avatar avatar-pic" viewBox="0 0 64 64" aria-hidden="true"><image href="/avatars/' + key + '.webp" x="-3.4" y="-3.4" width="70.8" height="70.8"/></svg>'
+      ? '<img class="avatar" src="/avatars/' + key + '.svg" alt="" width="28" height="28">'
       : '<span class="avatar avatar-initial" aria-hidden="true">' + escHtml(Array.from(String(name || '?').trim())[0] || '?').toUpperCase() + '</span>';
   }
   // Lifetime savings earn a frame around the avatar. Looks only, highest first.
@@ -1844,7 +1841,7 @@
   // 10 is shown as $10,000. Always show an amount through money(), and never
   // store or send the large number.
   function money(n){ return '$' + Math.round(Number(n) * 1000).toLocaleString('en-US'); }
-  function avatarName(key){ return key === 'snowman' ? 'Yeti' : key[0].toUpperCase() + key.slice(1); }
+  function avatarName(key){ return key === 'ceo' ? 'CEO' : key[0].toUpperCase() + key.slice(1); }
   function pickHtml(key, mine, price){
     const short = price && price > spendable();
     return '<button type="button" class="avatar-pick' + (short ? ' cant-afford' : '') + '" data-avatar="' + key + '" aria-pressed="' + (key === mine) + '">' +
@@ -1852,9 +1849,9 @@
   }
   function buyBoxHtml(){
     const price = shop.prices.get(buying), left = spendable() - price;
-    if (left < 0) return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>The ' + avatarName(buying) + ' costs ' + money(price) +
+    if (left < 0) return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>The ' + avatarName(buying) + ' avatar costs ' + money(price) +
       '. You need ' + money(-left) + ' more. Money you don\'t spend in official games adds up here.</p></div>';
-    return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>Buy the <b>' + avatarName(buying) + '</b> for ' + money(price) + '? You\'ll have ' +
+    return '<div class="avatar-buy" id="avatarBuy" tabindex="-1"><p>Buy the <b>' + avatarName(buying) + '</b> avatar for ' + money(price) + '? You\'ll have ' +
       money(left) + ' left to spend. It\'s yours to keep, and your frame and Top Savers spot won\'t change.</p>' +
       '<div class="avatar-buy-btns"><button type="button" class="acct-btn" data-buy="yes">Buy it</button>' +
       '<button type="button" class="acct-btn ghost" data-buy="no">Not now</button></div></div>';
