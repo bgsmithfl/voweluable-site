@@ -450,6 +450,8 @@
     box-shadow:0 0 0 1px #1a1200, 0 2px 4px rgba(0,0,0,0.5);
     white-space:nowrap;
   }
+  /* Seven tiles side by side leave little room for a tag like $2,500. */
+  @media (max-width: 559px){ .tile .cost{ padding:3px 2px; letter-spacing:-0.3px; } }
 
   .shop-panel{
     background:var(--ink-light);
