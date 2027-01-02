@@ -1,5 +1,5 @@
 // The Estate: luxury items bought with savings (see sql/estate.sql).
-// Signed-in players tap a name on the leaderboard to see what that player owns,
+// Signed-in players tap the Estate button beside a name to see what that player owns,
 // and buy items from their own Estate. Until the SQL has been run nothing shows.
 // Uses account, sbClient, money(), escHtml(), framedAvatarHtml(), loadAvatars()
 // and spendable() from index.html. Amounts are in thousands, like savings.
@@ -53,7 +53,7 @@
     return '<li class="estate-item' + (has ? '' : ' estate-missing') + (grey ? ' estate-grey' : '') + '">' +
       '<img src="/estate/' + it.item + '.webp" width="640" height="512" alt="">' +
       '<div class="estate-label"><b>' + NAMES[it.item] + '</b>' +
-      '<span class="estate-price">' + (has || isMine() ? money(it.price) : 'Not yet') + '</span>' +
+      '<span class="estate-price">' + (has || isMine() || !showing.owned.size ? money(it.price) : 'Not yet') + '</span>' +
       (isMine() ? (has ? '<span class="estate-owned">✓ Yours</span>' : buyHtml(it)) : '') +
       '</div></li>';
   }
@@ -66,11 +66,16 @@
       '<button type="button" class="estate-close" data-estate-close aria-label="Close">×</button>' +
       '<div class="estate-top">' + framedAvatarHtml(showing.id, showing.name) +
       '<h2 id="estateTitle">' + (mine ? 'Your Estate' : escHtml(showing.name) + '\'s Estate') + '</h2></div>' +
+      // An empty Estate says so and shows what there is to buy.
+      (!owned.length ? '<div class="estate-empty"><b>' + (mine ? 'Your Estate starts here' : 'This lot is still empty') + '</b>' +
+        (mine ? 'Pick your first purchase below. Everyone can see what you own.' :
+          escHtml(showing.name) + ' hasn\'t bought anything yet. Here\'s what there is to collect.') + '</div>' :
       '<div class="estate-value"><div><span>Estate value</span><b>' + money(value) + '</b></div>' +
-      '<div><span>Collected</span><i>' + owned.length + ' of ' + items.length + '</i></div></div>' +
+      '<div><span>Collected</span><i>' + owned.length + ' of ' + items.length + '</i></div></div>') +
       (mine ? '<p class="estate-hint">You have <b>' + money(spendable()) + '</b> to spend. It\'s play money, never real money. Buying never lowers your savings total or your Top Savers spot.</p>' : '') +
       '<p class="estate-msg" role="status">' + escHtml(message || '') + '</p>' +
-      '<ul class="estate-grid">' + owned.concat(rest).map(cardHtml).join('') + '</ul>';
+      '<ul class="estate-grid">' + owned.concat(rest).map(cardHtml).join('') + '</ul>' +
+      (mine ? '' : '<button type="button" class="acct-btn" data-estate-mine>Go to your own Estate</button>');
   }
   async function open(id, name) {
     var me = account;
@@ -115,6 +120,7 @@
   }
   box.addEventListener('click', function (e) {
     if (e.target === box || e.target.closest('[data-estate-close]')) { box.close(); return; }
+    if (e.target.closest('[data-estate-mine]')) { if (account) open(account.id, account.name); return; }
     var b = e.target.closest('[data-estate-buy], [data-estate-yes], [data-estate-no]');
     if (!b || !isMine()) return;
     if (b.dataset.estateYes) { buy(b.dataset.estateYes); return; }
@@ -134,36 +140,39 @@
     if (account !== me) return;
     link.style.display = owned ? '' : 'none';
     if (owned) link.textContent = '🏛️ Your Estate: ' + owned.size + ' of ' + items.length + ' collected';
-    linkNames();      // the board may have been drawn before they signed in
+    addButtons();      // the board may have been drawn before they signed in
   }
   link.addEventListener('click', function () { if (account) open(account.id, account.name); });
 
-  // Turns each name on the board into a button that opens that Estate.
-  async function linkNames() {
-    var hint = document.getElementById('estateTip');
-    if (!account || !await loadItems()) { hint.style.display = 'none'; return; }
-    var any = false;
-    document.querySelectorAll('#lbTableBody tr[data-uid]').forEach(function (tr) {
-      any = true;
-      if (tr.querySelector('.estate-name')) return;
-      var home = tr.querySelector('.lb-who > div') || tr.cells[1];
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'estate-name';
-      while (home.firstChild && !(home.firstChild.matches && home.firstChild.matches('.founder-caption, .saver-badge, .avatar-framed'))) btn.append(home.firstChild);
-      btn.dataset.name = btn.textContent.replace(/ \(you\)$/, '').trim();
-      btn.setAttribute('aria-label', 'See ' + btn.dataset.name + "'s Estate");
-      home.prepend(btn);
+  // Puts an Estate button beside each name on the board.
+  async function addButtons() {
+    var tip = document.getElementById('estateTip');
+    if (!account || !await loadItems()) { tip.style.display = 'none'; return; }
+    var rows = document.querySelectorAll('#lbTableBody tr[data-uid]');
+    rows.forEach(function (tr) {
+      var who = tr.querySelector('.lb-who') || tr.cells[1];
+      var btn = tr.querySelector('.estate-btn');
+      if (!btn) {
+        // The name without the lines under it, or the "(you)" after it.
+        var text = (tr.querySelector('.lb-who > div') || tr.cells[1]).cloneNode(true);
+        text.querySelectorAll('.founder-caption, .saver-badge').forEach(function (el) { el.remove(); });
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'estate-btn';
+        btn.dataset.name = text.textContent.replace(/ \(you\)$/, '').trim();
+        btn.setAttribute('aria-label', 'See ' + btn.dataset.name + "'s Estate");
+        btn.title = btn.dataset.name + "'s Estate";
+        btn.innerHTML = '<svg aria-hidden="true"><use href="#estateIcon"></use></svg><span>Estate</span>';
+      }
+      if (who.lastElementChild !== btn) who.append(btn);
     });
-    hint.style.display = any ? '' : 'none';
+    tip.style.display = rows.length ? '' : 'none';
   }
   document.getElementById('lbTableBody').addEventListener('click', function (e) {
-    var who = e.target.closest('.estate-name, .avatar-framed');
-    var tr = who && who.closest('tr[data-uid]');
-    var name = tr && tr.querySelector('.estate-name');
-    if (name) open(tr.dataset.uid, name.dataset.name);
+    var btn = e.target.closest('.estate-btn');
+    if (btn) open(btn.closest('tr').dataset.uid, btn.dataset.name);
   });
-  window.estate = { linkNames: linkNames, refreshLink: refreshLink };
-  linkNames();
+  window.estate = { addButtons: addButtons, refreshLink: refreshLink };
+  addButtons();
   refreshLink();
 })();
