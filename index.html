@@ -856,7 +856,7 @@
     border:1px solid rgba(245,239,224,0.25);
     color:var(--cream);
   }
-  #playPracticeBtn, #lockedPracticeBtn{
+  #playPracticeBtn.acct-btn, #lockedPracticeBtn{
     background:var(--silver);
     border:none;
     color:var(--ink);
@@ -903,8 +903,8 @@
   .code-row .acct-btn{ flex-shrink:0; width:auto; }
   .home-pitch{ font-family:'Space Grotesk',sans-serif; font-size:23px; line-height:1.2; margin:0 0 8px; text-align:center; }
   .home-pitch-sub{ font-size:16px; line-height:1.5; margin:0 0 14px; text-align:center; }
-  .new-here{ font-size:15px; line-height:1.45; margin:14px 0 8px; }
-  .new-here b, .challenge-how b{ color:var(--gold); }
+  .link-btn.practice-link{ display:block; margin:8px auto 0; padding:8px 12px; font-size:16px; }
+  .challenge-how b{ color:var(--gold); }
   .challenge-how{ margin-top:8px; line-height:1.45; }
   .link-btn{ background:none; border:0; padding:4px 0; color:var(--gold); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
   .how-panel{ background:linear-gradient(180deg, #1b2840 0%, #111a2c 100%); border:1px solid rgba(227,178,60,0.30); border-radius:14px; padding:18px 20px; margin-bottom:20px; color:var(--cream); }
@@ -986,12 +986,12 @@
   .acct-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #9a7220, 0 3px 8px rgba(11,18,32,0.30), inset 0 1px 0 rgba(255,255,255,0.5); }
   .acct-btn.ghost{ background:none; box-shadow:0 3px 10px rgba(11,18,32,0.14); }
   /* Silver practice buttons: same 3D treatment in silver */
-  #playPracticeBtn, #lockedPracticeBtn{
+  #playPracticeBtn.acct-btn, #lockedPracticeBtn{
     background:linear-gradient(180deg,#e7ebef 0%, #c7cdd4 55%, #a7afb8 100%);
     box-shadow:0 4px 0 #8d96a1, 0 7px 14px rgba(11,18,32,0.25), inset 0 1px 0 rgba(255,255,255,0.7);
     transition:transform 0.08s ease, box-shadow 0.08s ease;
   }
-  #playPracticeBtn:active, #lockedPracticeBtn:active{ transform:translateY(3px); box-shadow:0 1px 0 #8d96a1, 0 3px 8px rgba(11,18,32,0.25); }
+  #playPracticeBtn.acct-btn:active, #lockedPracticeBtn:active{ transform:translateY(3px); box-shadow:0 1px 0 #8d96a1, 0 3px 8px rgba(11,18,32,0.25); }
   /* Glossy green submit button */
   .submit-btn{
     background:linear-gradient(180deg,#5cf07a 0%, #2fd95e 52%, #17a847 100%);
@@ -1380,8 +1380,7 @@
     <h1 class="home-pitch">The daily word game where vowels cost fake money</h1>
     <p class="home-pitch-sub">Spend $10,000 in Vowel Bucks on vowels, then make as many words as you can in 3 minutes.</p>
     <button class="acct-btn play-btn" id="playOfficialBtn" style="width:100%; margin-bottom:10px;">🎮 Play today's game</button>
-    <p class="new-here" id="newHereNote"><b>New here?</b> Try a practice game first. Today's game can only be played once.</p>
-    <button class="acct-btn ghost play-btn" id="playPracticeBtn" style="width:100%;">🃏 Try a practice game</button>
+    <button type="button" class="link-btn practice-link" id="playPracticeBtn">Practice first</button>
     <div class="acct-error" id="playLockNote" style="display:none; margin-top:8px;"></div>
     <p class="shop-hint" style="margin-top:12px; margin-bottom:0;">Free, and no account needed. <span id="signInPrompt">Already have one? <button type="button" class="link-btn" id="signInLink">Sign in</button></span></p>
   </div>
@@ -2205,7 +2204,19 @@
     if (window.placeChallengeBanner) window.placeChallengeBanner();
   }
 
+  // Practice is a small link until today's game is played, then a full button.
+  async function sizePracticeButton(){
+    const who = account;
+    const played = !!challengeLockedToday() || (await checkAlreadyPlayed()).played;
+    if (who !== account) return;   // signed in or out meanwhile; that change runs this again
+    const btn = document.getElementById('playPracticeBtn');
+    btn.className = played ? 'acct-btn ghost play-btn' : 'link-btn practice-link';
+    btn.style.width = played ? '100%' : '';
+    btn.textContent = played ? '🃏 Play a practice game' : 'Practice first';
+  }
+
   function renderAccountUI(){
+    sizePracticeButton().catch(() => {});
     placeSections();
     placeAccountPanel();
     renderGuideCard();
@@ -2218,7 +2229,6 @@
     if (window.showHomeBoard) window.showHomeBoard();
     document.getElementById('statusBox').style.display = account ? 'block' : 'none';
     document.getElementById('signInPrompt').style.display = account ? 'none' : '';
-    document.getElementById('newHereNote').style.display = account ? 'none' : '';
     const stepSignup = document.getElementById('acctStepSignup');
     const stepWaiting = document.getElementById('acctStepWaiting');
     const stepDone = document.getElementById('acctStepDone');
@@ -2885,6 +2895,7 @@
 
   function exitGame(){
     resetSessionState();
+    sizePracticeButton().catch(() => {});
     if (window.vbCheckForUpdate) window.vbCheckForUpdate();
     const lb = document.getElementById(account ? 'lbPanel' : 'choicePanel');
     if (lb && lb.scrollIntoView) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
