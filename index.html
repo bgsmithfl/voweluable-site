@@ -868,7 +868,10 @@
   }
   .optin{ display:flex; gap:9px; align-items:flex-start; font-size:13px; line-height:1.45; margin:4px 0 12px; cursor:pointer; text-align:left; }
   .optin input{ width:18px; height:18px; margin:1px 0 0; flex-shrink:0; accent-color:var(--gold); }
-  #accountOptinRow{ margin:8px 0 0; }
+  #accountOptinRow, #accountRemindRow{ margin:8px 0 0; }
+  .remind-ask{ margin:12px 0 4px; padding:12px; border:1px solid var(--gold); border-radius:10px; text-align:left; font-size:15px; line-height:1.4; color:var(--cream); }
+  .remind-ask-btns{ display:flex; gap:10px; margin-top:10px; }
+  .remind-ask-btns .acct-btn{ flex:1; min-width:0; padding-left:8px; padding-right:8px; }
   .code-row{ display:flex; gap:8px; margin-top:10px; }
   .code-row input{ flex:1; min-width:0; font-size:18px; letter-spacing:2px; padding:10px 12px; border-radius:10px; border:1px solid rgba(219,181,84,0.5); background:#0B1220; color:#F5EFE0; }
   .code-row input::placeholder{ font-size:14px; letter-spacing:0; }
@@ -1318,6 +1321,13 @@
     <div id="topSignedInStatus" style="display:none;">✓ Signed in as <b id="topSignedInName"></b>
       <span id="topSignOutBtn" style="color:var(--gold); text-decoration:underline; cursor:pointer; margin-left:8px;">(sign out)</span>
       <label class="optin" id="accountOptinRow" style="display:none;"><input type="checkbox" id="accountOptin"> <span>Send me occasional Voweluable emails</span></label>
+      <label class="optin" id="accountRemindRow" style="display:none;"><input type="checkbox" id="accountRemind"> <span>Remind me daily when the new board is up<span class="remind-soon"> (starting soon)</span></span></label>
+      <!-- Asked once, of players who joined before the sign-up checkbox (sql/remind_me_daily.sql). -->
+      <div class="remind-ask" id="remindAsk" style="display:none;">
+        <div id="remindAskText"><b>Want a daily reminder?</b> One short email each morning when the new board is up. Unsubscribe any time.<span class="remind-soon"> Starting soon.</span></div>
+        <div class="remind-ask-btns"><button type="button" class="acct-btn" id="remindYesBtn">Yes, remind me daily</button><button type="button" class="acct-btn ghost" id="remindNoBtn">No thanks</button></div>
+        <div class="acct-error" id="remindAskError"></div>
+      </div>
       <!-- Shown once sql/player_avatars.sql has been run (see showMyAvatar). -->
       <div id="avatarBox" style="display:none;">
         <!-- Shown to a daily winner until they close it (sql/champion_bonus.sql). -->
@@ -1528,6 +1538,7 @@
       <div class="acct-field"><label>Display name</label><input id="acctName" placeholder="e.g. WordWolf"></div>
       <div class="acct-field"><label>Email</label><input id="acctEmail" type="email" placeholder="you@example.com"></div>
       <label class="optin"><input type="checkbox" id="acctOptin"> <span>Send me occasional Voweluable emails about new features and challenges. Unsubscribe any time.</span></label>
+      <label class="optin"><input type="checkbox" id="acctRemind"> <span>Remind me daily: one short email each morning when the new board is up. Unsubscribe any time.<span class="remind-soon"> Starting soon.</span></span></label>
       <button class="acct-btn" id="sendLinkBtn">Email me a sign-in code</button>
       <div class="acct-error" id="acctError"></div>
     </div>
@@ -1668,6 +1679,7 @@
         <div class="acct-field"><label for="guestName">Display name</label><input id="guestName" maxlength="24" placeholder="e.g. WordWolf"></div>
         <div class="acct-field"><label for="guestEmail">Email</label><input id="guestEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
         <label class="optin"><input type="checkbox" id="guestOptin"> <span>Send me occasional Voweluable emails about new features and challenges. Unsubscribe any time.</span></label>
+        <label class="optin"><input type="checkbox" id="guestRemind"> <span>Remind me daily: one short email each morning when the new board is up. Unsubscribe any time.<span class="remind-soon"> Starting soon.</span></span></label>
         <button class="acct-btn" id="guestSaveBtn" style="width:100%;">Save my score</button>
         <div class="shop-hint" style="margin-top:6px;">We'll email you a sign-in code, no password needed. Already have an account? Use the same email.</div>
       </div>
@@ -2005,6 +2017,7 @@
         hydrateProfile(session.user).then(()=>{
           renderAccountUI();
           loadOptin();
+          loadReminder();
           claimGuestResult();
         });
       }
@@ -2098,7 +2111,7 @@
     }
     if (profile){
       account = {
-        id: user.id, name: profile.name, email: user.email,
+        id: user.id, name: profile.name, email: user.email, createdAt: user.created_at,
         currentStreak: profile.current_streak || 0,
         longestStreak: profile.longest_streak || 0,
         lastPlayedHand: profile.last_played_hand || null,
@@ -2331,6 +2344,14 @@
       else localStorage.removeItem('vb_optin_email');
     } catch(e){}
   }
+  // Only a ticked box is carried over, so signing in again never switches a
+  // reminder off. Off is the box under your name, or any unsubscribe link.
+  function rememberReminder(boxId, email){
+    try {
+      if (document.getElementById(boxId).checked) localStorage.setItem('vb_remind_email', email.toLowerCase());
+      else localStorage.removeItem('vb_remind_email');
+    } catch(e){}
+  }
   async function setOptin(on){
     const { error } = await sbClient.from('email_optins')
       .upsert({ user_id: account.id, opted_in: on, updated_at: new Date().toISOString() });
@@ -2359,6 +2380,70 @@
     box.disabled = false;
   });
 
+  // ---- Daily reminder: only for people who said yes ----
+  const REMIND_BOX_SINCE = '2027-01-03';   // later sign-ups saw the checkbox, so they aren't asked again
+  async function setReminder(on){
+    const { error } = await sbClient.from('email_optins')
+      .upsert({ user_id: account.id, daily_reminder: on, updated_at: new Date().toISOString() });
+    return !error;
+  }
+  async function loadReminder(){
+    const row = document.getElementById('accountRemindRow');
+    const ask = document.getElementById('remindAsk');
+    if (!account || !sbClient){ row.style.display = ask.style.display = 'none'; return; }
+    try {
+      const wanted = localStorage.getItem('vb_remind_email');
+      if (wanted && wanted === String(account.email || '').toLowerCase() && await setReminder(true)){
+        localStorage.removeItem('vb_remind_email');
+      }
+      const { data, error } = await sbClient.from('email_optins').select('daily_reminder').eq('user_id', account.id).maybeSingle();
+      if (error || !account) return;
+      const on = !!(data && data.daily_reminder);
+      document.getElementById('accountRemind').checked = on;
+      row.style.display = 'flex';
+      const older = account.createdAt && account.createdAt < REMIND_BOX_SINCE;
+      if (on || !older){ ask.style.display = 'none'; return; }
+      // Refused until sql/remind_me_daily.sql has been run; then nobody is asked.
+      const { data: seen, error: askError } = await sbClient.from('reminder_answers').select('user_id').eq('user_id', account.id).maybeSingle();
+      if (askError || seen || !account) ask.style.display = 'none';
+      else { ask.style.display = 'block'; row.style.display = 'none'; }   // one or the other
+    } catch(e){ /* a bonus; never block sign-in */ }
+  }
+  document.getElementById('accountRemind').addEventListener('change', async e => {
+    const box = e.target;
+    box.disabled = true;
+    let ok = false;
+    try { ok = await setReminder(box.checked); } catch(err){}
+    if (!ok) box.checked = !box.checked;
+    else if (box.checked) document.getElementById('remindAsk').style.display = 'none';
+    box.disabled = false;
+  });
+  async function answerReminder(yes){
+    const btns = [document.getElementById('remindYesBtn'), document.getElementById('remindNoBtn')];
+    const errEl = document.getElementById('remindAskError');
+    errEl.textContent = '';
+    btns.forEach(b => { b.disabled = true; });
+    let ok = false;
+    try {
+      ok = !yes || await setReminder(true);
+      if (ok){
+        const { error } = await sbClient.from('reminder_answers').insert({ user_id: account.id, said_yes: yes });
+        ok = !error || error.code === '23505';   // already answered on another device
+      }
+    } catch(e){ ok = false; }
+    btns.forEach(b => { b.disabled = false; });
+    if (!ok){ errEl.textContent = "Couldn't save that. Please try again."; return; }
+    document.getElementById('accountRemind').checked = yes;
+    document.getElementById('accountRemindRow').style.display = 'flex';
+    document.getElementById('remindAsk').style.display = 'none';
+  }
+  document.getElementById('remindYesBtn').addEventListener('click', () => answerReminder(true));
+  document.getElementById('remindNoBtn').addEventListener('click', () => answerReminder(false));
+  // Drop "starting soon" by itself once sending is switched on.
+  if (sbClient) Promise.resolve(sbClient.rpc('reminders_sending')).then(r => {
+    if (r && r.data === true) document.querySelectorAll('.remind-soon').forEach(el => el.remove());
+  }).catch(() => {});
+
   document.getElementById('sendLinkBtn').addEventListener('click', async ()=>{
     const name = document.getElementById('acctName').value.trim();
     const email = document.getElementById('acctEmail').value.trim();
@@ -2366,6 +2451,7 @@
     const ok = await sendMagicLink(name, email, errEl);
     if (!ok) return;
     rememberOptin('acctOptin', email);
+    rememberReminder('acctRemind', email);
     document.getElementById('acctCodeRow').style.display = 'flex';
     document.getElementById('sentToEmail').textContent = email;
     document.getElementById('acctStepSignup').style.display = 'none';
@@ -2437,6 +2523,8 @@
       lastPlayedHand: inserted.last_played_hand || null
     };
     renderAccountUI();
+    loadOptin();
+    loadReminder();
     claimGuestResult();
   });
 
@@ -2445,6 +2533,7 @@
     account = null;
     pendingAuthUser = null;
     loadOptin();
+    loadReminder();
     document.getElementById('acctName').value = '';
     document.getElementById('acctEmail').value = '';
     renderAccountUI();
@@ -2709,6 +2798,7 @@
     btn.disabled = false;
     if (!ok) return;
     rememberOptin('guestOptin', email);
+    rememberReminder('guestRemind', email);
     const note = document.getElementById('guestSaveNote');
     note.textContent = '📬 We sent a sign-in code to ' + email + '. Type it below before midnight and your score is saved. Not there? Check your spam folder.';
     document.getElementById('guestCodeRow').style.display = 'flex';
@@ -2782,6 +2872,7 @@
     }
     renderAccountUI();
     loadOptin();
+    loadReminder();
     claimGuestResult();
   }
 
