@@ -670,21 +670,20 @@
   .challenge-result{ margin:6px 0 10px; font-weight:700; color:var(--cream); text-align:center; }
   .challenge-result.win{ color:var(--mint); }
   .challenge-result.lose{ color:var(--orange); }
-  .champ-banner{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-    background:linear-gradient(90deg, rgba(227,178,60,0.14), rgba(227,178,60,0.05), rgba(227,178,60,0.14));
-    border:1px solid var(--gold);
-    border-radius:12px;
-    padding:12px 18px;
-    margin-bottom:20px;
-    text-align:center;
-    font-size:14px;
+  /* Yesterday's champion and the record, side by side. Kept short so Play still
+     shows on a phone's first screen. */
+  .top-scores{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px; margin-bottom:20px; }
+  .champ-banner, .alltime-best{ padding:10px 12px; border:1px solid var(--gold); border-radius:12px; text-align:center; font-size:14px; line-height:1.35; }
+  .champ-banner{ background:linear-gradient(90deg, rgba(227,178,60,0.14), rgba(227,178,60,0.05), rgba(227,178,60,0.14)); }
+  .alltime-best{ border-color:var(--mint); background:linear-gradient(90deg, rgba(52,199,123,0.14), rgba(52,199,123,0.05), rgba(52,199,123,0.14)); }
+  .top-scores b{ display:block; font-size:15px; font-family:'Space Grotesk',sans-serif; color:var(--gold); overflow-wrap:anywhere; }
+  .alltime-best b{ color:var(--mint); }
+  @media (max-width:480px){
+    .top-scores{ gap:8px; margin:-8px 0 12px; }
+    .champ-banner, .alltime-best{ padding:7px 4px; font-size:12.5px; }
+    .top-scores b{ font-size:14px; }
+    .top-scores .wide-only{ display:none; }
   }
-  .champ-banner .trophy{font-size:18px;}
-  .champ-banner b{color:var(--gold); font-family:'Space Grotesk',sans-serif;}
 
   .weekly-champs{
     background:var(--ink-light);
@@ -709,22 +708,6 @@
   }
   .weekly-champ-row .day{color:var(--muted);}
   .weekly-champ-row b{color:var(--gold); font-weight:600;}
-
-  .alltime-best{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-    background:linear-gradient(90deg, rgba(52,199,123,0.14), rgba(52,199,123,0.05), rgba(52,199,123,0.14));
-    border:1px solid var(--mint);
-    border-radius:12px;
-    padding:12px 18px;
-    margin-bottom:20px;
-    text-align:center;
-    font-size:14px;
-  }
-  .alltime-best .trophy{font-size:18px;}
-  .alltime-best b{color:var(--mint); font-family:'Space Grotesk',sans-serif;}
 
   .intro{
     background:var(--ink-light);
@@ -1373,6 +1356,17 @@
     <button type="button" class="link-btn lb-more" id="lbMoreBtn">See all scores, streaks and savers</button>
   </div>
 
+  <div class="top-scores">
+    <div class="champ-banner">
+      <span>🏆 Yesterday's Champion</span>
+      <b id="champBannerText">Loading…</b>
+    </div>
+    <div class="alltime-best" id="alltimeBest">
+      <span>🏅 All Time Best Score</span>
+      <b id="alltimeBestText">Loading…</b>
+    </div>
+  </div>
+
 <div class="choice-panel" id="choicePanel">
     <h1 class="home-pitch">The daily word game where vowels cost fake money</h1>
     <p class="home-pitch-sub">Spend $10,000 in Vowel Bucks on vowels, then make as many words as you can in 3 minutes.</p>
@@ -1511,16 +1505,6 @@
     <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. <b>The day's top score also earns a $5,000 savings bonus</b>, added the next morning (if players tie for first, each one gets it). Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your profession picture: <b>bronze at $25,000, silver at $100,000, gold at $500,000</b>. You can also spend savings on new professions, and on luxury items for <b>your Estate</b>, from a gold watch to a private island. Tap a name on the leaderboard to see what that player owns. Buying never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
     </details>
-  </div>
-
-<div class="champ-banner">
-    <span class="trophy">🏆</span>
-    <span>Yesterday's Champion: <b id="champBannerText">Loading…</b></span>
-  </div>
-
-<div class="alltime-best" id="alltimeBest" style="display:none;">
-    <span class="trophy">🏅</span>
-    <span>All Time Best Score: <b id="alltimeBestText">Loading…</b></span>
   </div>
 
   <div class="weekly-champs" id="weeklyChamps" style="display:none;">
@@ -2805,7 +2789,7 @@
       document.querySelector('.champ-banner').style.display = 'none';
       return;
     }
-    el.innerHTML = renderName(data.champion_name) + ' — ' + Number(data.champion_score).toFixed(0) + ' pts';
+    el.innerHTML = renderName(data.champion_name) + ' — ' + Number(data.champion_score).toFixed(0) + '<span class="wide-only"> pts</span>';
   }
 
   async function renderWeeklyChampions(){
@@ -2876,8 +2860,7 @@
       return;
     }
     el.innerHTML = renderName(data.name) + ' — ' + Number(data.combined_score).toFixed(0) +
-      ' pts (Voweluable #' + displayGameNumber(data.hand_number) + ')';
-    container.style.display = 'block';
+      '<span class="wide-only"> pts (#' + displayGameNumber(data.hand_number) + ')</span>';
   }
 
   async function loadAccount(){
