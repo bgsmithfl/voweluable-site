@@ -27,7 +27,7 @@
   const go = document.getElementById('go'), text = document.getElementById('text'), title = document.getElementById('title');
   if (!/^[0-9a-f-]{36}$/i.test(token)){
     title.textContent = "This link isn't complete";
-    text.textContent = 'Open the unsubscribe link from the email again, or sign in on the game page and turn emails off there.';
+    text.textContent = 'Open the unsubscribe link from the email again.';
     go.style.display = 'none';
   }
   go.addEventListener('click', async () => {
