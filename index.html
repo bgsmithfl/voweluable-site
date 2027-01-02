@@ -1181,11 +1181,6 @@
   .guide-card .founding-sub strong{ color:#1a1305; }
   .guide-card .founding-btn{ background:#10182b; color:#ffd766; font-size:18px; padding:15px 12px; box-shadow:0 4px 0 #050914; }
   .guide-card .founding-note{ font-size:13px; line-height:1.4; color:#3a2a06; }
-  .guide-strip{ display:flex; align-items:center; gap:12px; margin:0 0 16px; padding:8px 12px; border-radius:12px; border:2px solid #fff0b8; background:linear-gradient(160deg,#ffe08a 0%,#f2b632 70%,#e3a42a 100%); color:#1a1305; text-decoration:none; font-family:'Space Grotesk',sans-serif; font-size:17px; line-height:1.2; }
-  .guide-strip img{ flex:none; width:32px; height:auto; border-radius:3px; transform:rotate(-4deg); }
-  .guide-strip span{ flex:1; min-width:0; }
-  .guide-strip small{ display:block; font-family:'Inter',sans-serif; font-size:14px; color:#1a1305; margin-top:2px; }
-  .guide-strip em{ flex:none; font-style:normal; font-weight:700; background:#10182b; color:#ffd766; border-radius:999px; padding:7px 12px; }
   @media (max-width:480px){
     .guide-card{ gap:14px; padding:18px 14px; }
     .guide-card img{ width:112px; }
@@ -1316,12 +1311,6 @@
 </div>
 
 <div class="wrap">
-
-  <a class="guide-strip" id="guideStrip" href="#guideCard" style="display:none;">
-    <img src="winning-guide-cover.webp" width="264" height="342" alt="">
-    <span><b>Want a higher score?</b><small>Get The Winning Guide</small></span>
-    <em>$4.99</em>
-  </a>
 
   <div class="status-box" id="statusBox" style="display:none;">
     <div id="topSignedInStatus" style="display:none;">✓ Signed in as <b id="topSignedInName"></b>
@@ -2020,7 +2009,7 @@
     const owned = !!account && !!supporterTitle(account.name);
     document.getElementById('guideBtn').href = SUPPORTER_PAYMENT_URL;
     document.getElementById('guideGuestNote').style.display = account ? 'none' : '';
-    for (const id of ['guideCard', 'guideStrip']) document.getElementById(id).style.display = owned ? 'none' : '';
+    document.getElementById('guideCard').style.display = owned ? 'none' : '';
   }
   let account = null;
   let gameMode = null;
