@@ -749,11 +749,12 @@
   .lb-collapsed .lb-table td{ padding-top:3px; padding-bottom:3px; }
   .leaderboard-panel.lb-collapsed{ padding-top:12px; padding-bottom:8px; }
   .leaderboard-panel.lb-collapsed h2{ margin-bottom:6px; }
-  /* Signed out: just the score to beat. A near-empty list puts new visitors off. */
-  .signed-out .leaderboard-panel{ padding:12px 14px; text-align:center; }
-  .signed-out .leaderboard-panel h2, .signed-out .lb-tabs, .signed-out .leaderboard-panel .lb-table, .signed-out .leaderboard-panel .lb-more,
-  .signed-out #weeklyChamps, .signed-out #challengeListBtn, .signed-out #challengeList{ display:none !important; }
-  .signed-out .leaderboard-panel .lb-target{ margin:0; font-size:18px; text-wrap:balance; }
+  /* Signed out: the score to beat on top, and the lists under the play buttons (placeBoard). */
+  #visitorTop{ padding:12px 14px; text-align:center; text-wrap:balance; }
+  #visitorTop .lb-target{ margin:0; }
+  #visitorTop .lb-prize{ margin:4px 0 0; }
+  body:not(.signed-out) #visitorTop{ display:none; }
+  .signed-out #lbPanel:not(.lb-collapsed) h2{ display:none; }   /* the tabs name the list */
   .lb-score{ white-space:nowrap; }
   .lb-more{ display:none; font-size:14px; margin-top:4px; }
   .lb-collapsed .lb-more{ display:block; }
@@ -1064,7 +1065,6 @@
   .saver-badge{display:block; width:fit-content; margin-top:3px; padding:1px 7px; border:1px solid #3fd08a; border-radius:99px; background:#0f3d2b; color:#7df0b8; font-size:11px; font-weight:700; white-space:nowrap;}
   .lb-prize{margin:0 0 12px; font-size:15px; line-height:1.4; color:var(--cream);}
   .lb-prize b{color:var(--mint);}
-  .signed-out .leaderboard-panel .lb-prize{margin:4px 0 0; text-wrap:balance;}
   .winner-note{display:flex; align-items:center; gap:10px; margin:12px 0; padding:10px 12px; border:1px solid var(--gold); border-radius:10px; text-align:left; font-size:15px; line-height:1.4; color:var(--cream);}
   .winner-note span{flex:1;}
   .saver-goal{margin:6px 0 0; text-align:left; font-size:13px; color:var(--muted);}
@@ -1096,7 +1096,7 @@
   /* The Estate: luxury items bought with savings (estate.js) */
   .estate-link{display:block; margin-top:6px; font-size:14px;}
   .estate-tip{margin:0 0 8px; font-size:14px; color:var(--muted);}
-  .lb-collapsed .estate-tip, .signed-out .estate-tip{display:none;}
+  .lb-collapsed .estate-tip{display:none;}
   .estate-btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:none; margin:0 0 0 8px; padding:0 11px; height:34px; border:1px solid rgba(243,203,103,0.6); border-radius:99px; background:linear-gradient(180deg,rgba(227,178,60,0.22),rgba(227,178,60,0.08)); color:#f3cb67; font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:700; cursor:pointer;}
   .estate-btn:hover{background:rgba(227,178,60,0.34);}
   .estate-btn svg, .estate-tip svg{width:18px; height:18px; flex:none;}
@@ -1146,6 +1146,9 @@
   .estate-empty{margin:18px 0 14px; padding:16px; border:1.5px dashed rgba(227,178,60,0.6); border-radius:14px; background:rgba(6,110,52,0.22); text-align:center;}
   .estate-empty b{display:block; margin-bottom:4px; font-family:'Space Grotesk',sans-serif; font-size:19px; color:var(--gold);}
   .estate-box > .acct-btn{width:100%; margin-top:16px;}
+  .estate-join{margin-top:16px; padding:16px; border:1px solid rgba(227,178,60,0.4); border-radius:14px; background:#111a2c; text-align:center;}
+  .estate-join p{margin:0 0 12px; font-size:16px; line-height:1.45; text-wrap:pretty;}
+  .estate-join .acct-btn{width:100%;}
   .estate-grid{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;}
   .estate-item{display:flex; flex-direction:column; overflow:hidden; border:1.5px solid rgba(245,190,46,0.75); border-radius:14px; background:#070b09;}
   .estate-item img{display:block; width:100%; height:auto;}
@@ -1360,11 +1363,14 @@
     </div>
   </div>
 
-  <div class="leaderboard-panel lb-collapsed" id="lbPanel">
-    <h2 id="lbHeading">Today's leaderboard</h2>
+  <!-- Visitors only. placeBoard moves these lines into the leaderboard for players. -->
+  <div class="leaderboard-panel" id="visitorTop">
     <p class="lb-target" id="lbTarget" style="display:none;"></p>
     <!-- The amount is set in sql/champion_bonus.sql. -->
     <p class="lb-prize">🏆 Today's winner gets <b>$5,000 in Vowel Bucks</b> added to their savings.</p>
+  </div>
+  <div class="leaderboard-panel lb-collapsed" id="lbPanel">
+    <h2 id="lbHeading">Top Savers</h2>
     <div class="lb-tabs">
       <button class="lb-tab active" id="lbTabScores">Today's Scores</button>
       <button class="lb-tab" id="lbTabStreaks">Longest Streaks</button>
@@ -1374,7 +1380,7 @@
     <table class="lb-table">
       <thead><tr><th>#</th><th>Player</th><th>Streak</th><th id="lbHeadScore">Score</th></tr></thead>
       <tbody id="lbTableBody">
-        <tr><td colspan="4" class="shop-hint">Loading today's scores…</td></tr>
+        <tr><td colspan="4" class="shop-hint">Loading…</td></tr>
       </tbody>
     </table>
     <button type="button" class="link-btn lb-more" id="lbMoreBtn">See all scores, streaks and savers</button>
@@ -1542,7 +1548,7 @@
   <div id="acctHome"></div>
 <div class="acct-panel" id="acctPanel">
     <h2 id="acctHeading">Join the leaderboard</h2>
-    <p class="shop-hint" id="acctHint" style="margin-top:4px;">You can <b>play today's game without an account</b>. Sign in to save your scores, build a streak and see the full leaderboard.</p>
+    <p class="shop-hint" id="acctHint" style="margin-top:4px;">You can <b>play today's game without an account</b>. Sign in to save your scores, build a streak and start your own Estate.</p>
     <div id="acctStepSignup">
       <div class="acct-field"><label>Display name</label><input id="acctName" placeholder="e.g. WordWolf"></div>
       <div class="acct-field"><label>Email</label><input id="acctEmail" type="email" placeholder="you@example.com"></div>
@@ -2167,14 +2173,33 @@
     box.focus({ preventScroll: true });
   }));
 
+  // Visitors see the lists under the play buttons, so Play stays on a phone's
+  // first screen. Players see them at the top.
+  function placeBoard(){
+    const top = document.getElementById('visitorTop');
+    const board = document.getElementById('lbPanel');
+    const lines = [document.getElementById('lbTarget'), top.querySelector('.lb-prize') || board.querySelector('.lb-prize')];
+    if (account){
+      document.getElementById('lbHeading').after(...lines);
+      if (top.nextElementSibling !== board) top.after(board);
+    } else {
+      top.append(...lines);
+      const card = document.getElementById('saveCard');
+      if (card.previousElementSibling !== board) card.before(board);
+    }
+  }
+
   function renderAccountUI(){
+    placeBoard();
     placeAccountPanel();
     renderGuideCard();
     document.body.classList.toggle('signed-out', !account);
     ['backToBoardBtn', 'backToBoardBtn2'].forEach(id => {
       document.getElementById(id).textContent = account ? '🏆 Back to the leaderboard' : '🏠 Back to the homepage';
     });
+    document.getElementById('lbHeading').textContent = account ? "Today's leaderboard" : 'Top Savers';
     if (window.renderScoreToBeat) window.renderScoreToBeat();
+    if (window.showHomeBoard) window.showHomeBoard();
     document.getElementById('statusBox').style.display = account ? 'block' : 'none';
     document.getElementById('signInPrompt').style.display = account ? 'none' : '';
     document.getElementById('newHereNote').style.display = account ? 'none' : '';
@@ -2845,7 +2870,7 @@
   function exitGame(){
     resetSessionState();
     if (window.vbCheckForUpdate) window.vbCheckForUpdate();
-    const lb = document.querySelector('.leaderboard-panel');
+    const lb = document.getElementById(account ? 'lbPanel' : 'visitorTop');
     if (lb && lb.scrollIntoView) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   // Turning the phone mid-round only changes the layout; the clock, letters and
@@ -2920,7 +2945,6 @@
   document.getElementById('handLabelHeader').textContent = 'Voweluable #' + displayGameNumber(handNumber());
   document.getElementById('billSerialTR').textContent = formatBillSerial(handNumber());
   document.getElementById('billSerialBL').textContent = formatBillSerial(handNumber());
-  document.getElementById('lbHeading').textContent = "Today's leaderboard";
 
   accountReady = loadAccount().catch(() => {});
   renderChampBanner();
@@ -3720,10 +3744,40 @@
     document.getElementById('lbPanel').classList.remove('lb-collapsed');
   });
 
-  async function renderLeaderboard(hn, mode){
-    await drawLeaderboard(hn, mode);
-    await showBoardAvatars();
-    if (window.estate) window.estate.addButtons();
+  // One at a time, so a slow list never lands on top of a newer one.
+  let boardQueue = Promise.resolve();
+  function renderLeaderboard(hn, mode){
+    const turn = boardQueue.then(async () => {
+      // With no tab picked, players see today's scores and visitors see Top Savers.
+      if (!mode){
+        mode = account ? 'scores' : 'savers';
+        setLbTab(account ? 'lbTabScores' : 'lbTabSavers');
+        if (!account) loadScoreToBeat(hn);
+      }
+      await drawLeaderboard(hn, mode);
+      await showBoardAvatars();
+      if (window.estate) window.estate.addButtons();
+    });
+    boardQueue = turn.catch(() => {});
+    return turn;
+  }
+  async function loadScoreToBeat(hn){
+    if (!sbClient) return;
+    const { data, error } = await sbClient.from('leaderboard_public')
+      .select('name, combined_score, user_id').eq('hand_number', hn)
+      .order('combined_score', { ascending: false })
+      .order('current_streak', { ascending: false }).limit(1);
+    if (error) return;
+    todaysLeader = data && data[0] || null;
+    renderScoreToBeat();
+  }
+  // The list on the homepage, drawn again when someone signs in or out.
+  let boardShownTo;
+  function showHomeBoard(){
+    const who = account ? account.id : null;
+    if (boardShownTo === who) return;
+    boardShownTo = who;
+    renderLeaderboard(handNumber());
   }
 
   async function drawLeaderboard(hn, mode){
@@ -4318,7 +4372,11 @@
     }
     startRound();
   });
-  renderLeaderboard(handNumber());
+  // After the saved session is checked, so players don't see the visitors' list first.
+  waitForAccount().then(() => {
+    window.showHomeBoard = showHomeBoard;   // renderAccountUI calls it from now on
+    showHomeBoard();
+  });
 </script>
 <dialog class="estate-box" id="estateBox" aria-labelledby="estateTitle"></dialog>
 <script src="/estate.js"></script>

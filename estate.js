@@ -1,6 +1,6 @@
 // The Estate: luxury items bought with savings (see sql/estate.sql).
-// Signed-in players tap the Estate button beside a name to see what that player owns,
-// and buy items from their own Estate. Until the SQL has been run nothing shows.
+// Anyone can tap the Estate button beside a name to see what that player owns.
+// Signed-in players buy items from their own Estate. Until the SQL has been run nothing shows.
 // Uses account, sbClient, money(), escHtml(), framedAvatarHtml(), loadAvatars()
 // and spendable() from index.html. Amounts are in thousands, like savings.
 (function () {
@@ -75,15 +75,18 @@
       (mine ? '<p class="estate-hint">You have <b>' + money(spendable()) + '</b> to spend. It\'s play money, never real money. Buying never lowers your savings total or your Top Savers spot.</p>' : '') +
       '<p class="estate-msg" role="status">' + escHtml(message || '') + '</p>' +
       '<ul class="estate-grid">' + owned.concat(rest).map(cardHtml).join('') + '</ul>' +
-      (mine ? '' : '<button type="button" class="acct-btn" data-estate-mine>Go to your own Estate</button>');
+      (mine ? '' : account ? '<button type="button" class="acct-btn" data-estate-mine>Go to your own Estate</button>' :
+        '<div class="estate-join"><p>Want an Estate of your own? Play the daily game with a free account, and the Vowel Bucks you don\'t spend are yours to buy these with.</p>' +
+        '<button type="button" class="acct-btn" data-estate-join>Create a free account</button></div>');
   }
   async function open(id, name) {
     var me = account;
-    if (!me || !await loadItems()) return;
-    var loaded = await Promise.all([loadOwned(id), loadAvatars([id]), id === me.id ? loadShop(id) : null]);
+    if (!await loadItems()) return;
+    var mine = !!me && id === me.id;
+    var loaded = await Promise.all([loadOwned(id), loadAvatars([id]), mine ? loadShop(id) : null]);
     if (account !== me || !loaded[0]) return;
     // Their own money to spend has to be known before anything is offered.
-    if (id === me.id && (!shop || shop.id !== id)) return;
+    if (mine && (!shop || shop.id !== id)) return;
     showing = { id: id, name: name, owned: loaded[0] };
     confirming = '';
     draw('');
@@ -120,6 +123,11 @@
   }
   box.addEventListener('click', function (e) {
     if (e.target === box || e.target.closest('[data-estate-close]')) { box.close(); return; }
+    if (e.target.closest('[data-estate-join]')) {
+      box.close();
+      document.getElementById('saveSignUpBtn').click();   // goes to the sign-up box
+      return;
+    }
     if (e.target.closest('[data-estate-mine]')) { if (account) open(account.id, account.name); return; }
     var b = e.target.closest('[data-estate-buy], [data-estate-yes], [data-estate-no]');
     if (!b || !isMine()) return;
@@ -147,7 +155,7 @@
   // Puts an Estate button beside each name on the board.
   async function addButtons() {
     var tip = document.getElementById('estateTip');
-    if (!account || !await loadItems()) { tip.style.display = 'none'; return; }
+    if (!await loadItems()) { tip.style.display = 'none'; return; }
     var rows = document.querySelectorAll('#lbTableBody tr[data-uid]');
     rows.forEach(function (tr) {
       var who = tr.querySelector('.lb-who') || tr.cells[1];
