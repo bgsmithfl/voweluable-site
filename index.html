@@ -1102,6 +1102,14 @@
   .avatar-buy-btns{display:flex; gap:10px;}
   .avatar-buy-btns .acct-btn{flex:1;}
   .avatar-pick:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  /* Signed-out homepage: what saving is for */
+  .save-card{ padding:16px 20px 18px; margin-bottom:20px; border:1px solid rgba(227,178,60,0.30); border-radius:14px; background:linear-gradient(180deg,#1b2840 0%,#111a2c 100%); color:var(--cream); text-align:center; }
+  body:not(.signed-out) .save-card{ display:none; }
+  .save-card h2{ margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:20px; line-height:1.2; color:var(--gold); text-wrap:balance; }
+  .save-card p{ margin:0 0 14px; font-size:16px; line-height:1.5; text-wrap:pretty; }
+  .save-pics{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  .save-pics img{ display:block; width:100%; height:auto; border:1px solid rgba(245,190,46,0.6); border-radius:10px; }
+  .save-card .acct-btn{ width:100%; }
   /* The Estate: luxury items bought with savings (estate.js) */
   .estate-link{display:block; margin-top:6px; font-size:14px;}
   .estate-tip{margin:0 0 8px; font-size:14px; color:var(--muted);}
@@ -1386,6 +1394,18 @@
     <button class="acct-btn" id="lockedChallengeBtn" style="width:100%; margin-top:10px;">⚔️ Challenge a friend</button>
     <div class="shop-hint" id="lockedChallengeCopied" style="display:none; margin-top:6px;"></div>
     <button class="acct-btn" id="lockedShareResultBtn" style="width:100%; margin-top:8px;">📋 Share your result</button>
+  </div>
+
+  <!-- Signed-out visitors only. Savings need an account and an official game. -->
+  <div class="save-card" id="saveCard">
+    <h2>Save your Vowel Bucks. Build your Estate.</h2>
+    <p>With a free account, any Vowel Bucks left over from the daily game go into your savings account. Use them to choose a profession and build your Estate.</p>
+    <div class="save-pics">
+      <img src="/estate/car.webp" width="640" height="512" loading="lazy" alt="Red sports car">
+      <img src="/estate/yacht.webp" width="640" height="512" loading="lazy" alt="Yacht">
+      <img src="/estate/mansion.webp" width="640" height="512" loading="lazy" alt="Mansion">
+    </div>
+    <button type="button" class="acct-btn" id="saveSignUpBtn">Create a free account</button>
   </div>
 
   <!-- Hidden for players who already have the guide or badge: see renderGuideCard. -->
@@ -2148,11 +2168,11 @@
     const panel = document.getElementById('acctPanel');
     if (spot.nextElementSibling !== panel) spot.after(panel);
   }
-  document.getElementById('signInLink').addEventListener('click', () => {
+  ['signInLink', 'saveSignUpBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => {
     document.getElementById('acctPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
     const box = document.getElementById(pendingAuthUser ? 'acctNeedsNameInput' : 'acctName');
     box.focus({ preventScroll: true });
-  });
+  }));
 
   function renderAccountUI(){
     placeAccountPanel();
