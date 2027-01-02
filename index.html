@@ -1843,7 +1843,8 @@
   // 10 is shown as $10,000. Always show an amount through money(), and never
   // store or send the large number.
   function money(n){ return '$' + Math.round(Number(n) * 1000).toLocaleString('en-US'); }
-  function avatarName(key){ return key === 'ceo' ? 'CEO' : key[0].toUpperCase() + key.slice(1); }
+  // The Air Marshal is stored as 'pilot', its first name, so owners keep it.
+  function avatarName(key){ return key === 'ceo' ? 'CEO' : key === 'pilot' ? 'Air Marshal' : key[0].toUpperCase() + key.slice(1); }
   function pickHtml(key, mine, price){
     const short = price && price > spendable();
     return '<button type="button" class="avatar-pick' + (short ? ' cant-afford' : '') + '" data-avatar="' + key + '" aria-pressed="' + (key === mine) + '">' +
