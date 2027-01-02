@@ -1082,6 +1082,8 @@
   .avatar-framed{position:relative; display:flex; align-items:center; justify-content:center; width:36px; height:36px; flex:none;}
   .avatar-frame{position:absolute; inset:0; width:100%; height:100%;}
   .saver-badge{display:block; width:fit-content; margin-top:3px; padding:1px 7px; border:1px solid #3fd08a; border-radius:99px; background:#0f3d2b; color:#7df0b8; font-size:11px; font-weight:700; white-space:nowrap;}
+  .winner-note{display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:10px 12px; border:1px solid var(--gold); border-radius:10px; text-align:left; font-size:15px; line-height:1.4; color:var(--cream);}
+  .winner-note span{flex:1;}
   .saver-goal{margin:6px 0 0; text-align:left; font-size:13px; color:var(--muted);}
   .lb-who{display:flex; align-items:center; gap:8px;}
   .avatar-toggle{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:14px;}
@@ -1316,6 +1318,8 @@
       <label class="optin" id="accountOptinRow" style="display:none;"><input type="checkbox" id="accountOptin"> <span>Send me occasional Voweluable emails</span></label>
       <!-- Shown once sql/player_avatars.sql has been run (see showMyAvatar). -->
       <div id="avatarBox" style="display:none;">
+        <!-- Shown to a daily winner until they close it (sql/champion_bonus.sql). -->
+        <div class="winner-note" id="winnerNote" role="status" style="display:none;"><span id="winnerNoteText"></span><button type="button" class="link-btn" id="winnerNoteBtn">Got it</button></div>
         <button type="button" class="link-btn avatar-toggle" id="avatarToggle" aria-expanded="false" aria-controls="avatarPicker"></button>
         <p class="saver-goal" id="saverGoal"></p>
         <button type="button" class="link-btn estate-link" id="estateLink" style="display:none;"></button>
@@ -1483,7 +1487,7 @@
     <p class="shop-hint" style="margin-top:6px;">This pricing is officially known as <b>the Tater Rule</b> — adopted September 2026, after one player broke the all-time record four times in three weeks and the vowel market had to answer for it.</p>
     <p><b>Scoring:</b> word length pays off fast — 3 letters: 10 pts, 4 letters: 25 pts, 5 letters: 50 pts, 6 letters: 90 pts, 7 letters: 150 pts (the max, using every tile).</p>
     <p><b>Skip a vowel, keep the cash — it still counts for something.</b> Any Vowel Bucks you don't spend get converted to bonus points at the end of the round: $3,000 left over = 5 pts, $4,000 = 13 pts, $5,000 or more = 25 pts (the cap — saving beyond $5,000 doesn't earn extra). It's a real fallback if the letters aren't cooperating, but it's always worth less than finding even one more short word — so treat it as a safety net, not a strategy.</p>
-    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your profession picture: <b>bronze at $25,000, silver at $100,000, gold at $500,000</b>. You can also spend savings on new professions, and on luxury items for <b>your Estate</b>, from a gold watch to a private island. Tap a name on the leaderboard to see what that player owns. Buying never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
+    <p><b>Every leftover dollar goes in your savings bank. 🏦</b> In official games, whatever you don't spend is also added to your lifetime savings, a running total that never resets. You still get the bonus points above. <b>The day's top score also earns a $5,000 savings bonus</b>, added the next morning (if players tie for first, each one gets it). Check the <b>Top Savers</b> tab on the leaderboard to see who's stacked the most. Savings also earn a frame around your profession picture: <b>bronze at $25,000, silver at $100,000, gold at $500,000</b>. You can also spend savings on new professions, and on luxury items for <b>your Estate</b>, from a gold watch to a private island. Tap a name on the leaderboard to see what that player owns. Buying never lowers your lifetime total, your frame or your Top Savers spot. (Looks and bragging rights only — savings never affect scores and can never be spent on vowels.)</p>
     <p><b>You get one official attempt per day.</b> Practice rounds don't touch the leaderboard, so play as many as you want without spending your one shot.</p>
     </details>
   </div>
@@ -1873,6 +1877,36 @@
           '<span style="grid-column:1 / -1;"></span>';
       }).join('');
   }
+  // Tells a daily winner about their savings bonus until they close the note.
+  // Looks back a week, so a new phone doesn't bring up old wins.
+  const BONUS_SEEN_KEY = 'vb_bonus_seen_';
+  let bonusNoteUpTo = 0;
+  async function showWinnerNote(){
+    const me = account, note = document.getElementById('winnerNote');
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    const from = weekAgo.getFullYear() * 10000 + (weekAgo.getMonth() + 1) * 100 + weekAgo.getDate();
+    let wins = [];
+    try{
+      const seen = Number(localStorage.getItem(BONUS_SEEN_KEY + me.id)) || 0;
+      const { data, error } = await sbClient.from('champion_bonuses').select('hand_number, amount')
+        .eq('user_id', me.id).gt('hand_number', Math.max(seen, from)).order('hand_number', { ascending: false });
+      if (!error && data) wins = data;
+    } catch(e){}
+    if (account !== me) return;
+    if (!wins.length){ note.style.display = 'none'; return; }
+    bonusNoteUpTo = wins[0].hand_number;
+    const hn = String(bonusNoteUpTo);
+    const day = new Date(hn.slice(0, 4), hn.slice(4, 6) - 1, hn.slice(6)).toLocaleDateString('en-US', { weekday: 'long' });
+    const total = money(wins.reduce((sum, w) => sum + Number(w.amount), 0));
+    document.getElementById('winnerNoteText').textContent = '🏆 You won ' +
+      (wins.length === 1 ? day + "'s game! " : wins.length + ' daily games! ') + total + ' was added to your savings.';
+    note.style.display = 'flex';
+  }
+  document.getElementById('winnerNoteBtn').addEventListener('click', () => {
+    document.getElementById('winnerNote').style.display = 'none';
+    try { if (account) localStorage.setItem(BONUS_SEEN_KEY + account.id, bonusNoteUpTo); } catch(e){}
+  });
   // The signed-in player's own avatar and the picker under their name.
   async function showMyAvatar(){
     const me = account;
@@ -1888,6 +1922,7 @@
       'Choose your profession';
     document.getElementById('avatarGrid').innerHTML = avatarGridHtml(mine);
     document.getElementById('avatarBox').style.display = 'block';
+    showWinnerNote();
   }
   function toggleAvatarPicker(open){
     document.getElementById('avatarPicker').style.display = open ? 'block' : 'none';
@@ -2489,8 +2524,8 @@
     if (window.vbGameFinished) window.vbGameFinished();
   }
 
-  // Savings bank: all Vowel Bucks left over in official games. The database adds
-  // them up when the game is saved (sql/savings_bank.sql); this reads the new
+  // Savings bank: all Vowel Bucks left over in official games, plus the daily
+  // winner's bonus (sql/champion_bonus.sql). The database adds them up; this reads the new
   // total. Bragging rights only: savings are never spendable.
   async function refreshSavings(leftoverCash){
     if (!account || !sbClient || !(leftoverCash > 0)) return 0;
