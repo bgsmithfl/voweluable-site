@@ -1,4 +1,4 @@
-// Computer rivals: Robo Penny, Robo Buck and Robo Ben play each day's official
+// Computer rivals: Robo Penny and Robo Buck play each day's official
 // letters so there is always a score to beat. They are not players: each score
 // is worked out here from the day's number and never saved, so a rival can't
 // take a rank, be champion, win the daily bonus or count as a player.
@@ -8,7 +8,8 @@
   const RIVALS = [
     { name: 'Robo Penny', level: 'Easy', max: 12, spot: { 3: .20, 4: .14, 5: .08, 6: .035, 7: .02 } },
     { name: 'Robo Buck', level: 'Medium', max: 18, spot: { 3: .32, 4: .25, 5: .16, 6: .08, 7: .045 } },
-    { name: 'Robo Ben', level: 'Hard', max: 24, spot: { 3: .42, 4: .36, 5: .27, 6: .16, 7: .10 } },
+    // Resting for now. Take out resting to bring Ben back.
+    { name: 'Robo Ben', resting: true, level: 'Hard', max: 24, spot: { 3: .42, 4: .36, 5: .27, 6: .16, 7: .10 } },
   ];
 
   // The day's letters, dealt the same way as generateRound().
@@ -58,8 +59,8 @@
     const found = new Set();
     return RIVALS.map(r => {
       tries.forEach(t => { if (found.size < r.max && t.luck < r.spot[t.word.length]) found.add(t.word); });
-      return { name: r.name, level: r.level, score: wordPoints([...found]) + cashBonusPoints(left) };
-    });
+      return { name: r.name, level: r.level, resting: r.resting, score: wordPoints([...found]) + cashBonusPoints(left) };
+    }).filter(r => !r.resting);
   }
 
   const ROBOT = '<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M14 3v4" stroke="#8fd3ff" stroke-width="2"/><circle cx="14" cy="3" r="2" fill="#8fd3ff"/><rect x="4" y="7" width="20" height="16" rx="4" fill="#8fd3ff"/><path d="M1 12h3v6H1zM24 12h3v6h-3z" fill="#5aa9d8"/><circle cx="10" cy="14" r="2.3" fill="#0B1220"/><circle cx="18" cy="14" r="2.3" fill="#0B1220"/><path d="M10 19h8" stroke="#0B1220" stroke-width="2"/></svg>';
